@@ -45,7 +45,7 @@ export type Film = {
     items: readonly string[]
     now?: string
     /** 결과(선정 등) — 먹색 강조 상자. facts 는 그때 회사 숫자(첫 번째를 살구색으로) */
-    result?: { badge: string; date: string; title: string; em: string; factsLabel: string; facts: readonly string[] }
+    result?: { badge: string; date: string; title: string; em: string; factsLabel: string; facts: readonly string[]; more?: { href: string; label: string } }
   }
   lead: string
   points: readonly string[]
@@ -325,6 +325,16 @@ function ResultBox({ r }: { r: FilmResult }) {
           </li>
         ))}
       </ul>
+      {r.more && (
+        // 선정까지의 과정(사례 기록 페이지) — 핵심 요약 + 눌러서 펼치는 자세히 보기
+        <Link
+          to={r.more.href}
+          data-film-result-more
+          className="relative mt-3.5 flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-[#E8894F] px-3.5 text-[0.98rem] font-black text-[#171B20] transition-colors hover:bg-[#E8B89A]"
+        >
+          {r.more.label} <span aria-hidden>→</span>
+        </Link>
+      )}
     </div>
   )
 }

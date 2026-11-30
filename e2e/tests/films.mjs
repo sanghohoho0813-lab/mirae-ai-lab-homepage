@@ -1,6 +1,7 @@
 // 영상 구간 — 컨설턴트 페이지는 '준비 중'(재생 안 함) · AX 페이지 끝 실제 프로젝트 영상 · 출시 알림 신청 폼
 import { launch, newPage, go, S, ok, h, done, text, overflow, BASE } from '../lib/qa.mjs'
 const AX = '/business-services/ax-start'
+const CASE = '/business-services/cases/medical-waste'
 const DLG = '[role="dialog"][aria-label="전체 메뉴"]'
 const size = async (p, u) => { const r = await p.request.fetch(BASE + u, { method: 'HEAD' }); return r.ok() ? Number(r.headers()['content-length'] || 0) : -r.status() }
 const b = await launch()
@@ -144,7 +145,7 @@ for (const W of [390, 1280]) {
       '3 AX MVP 설계 + 반응형 홈페이지 제작',
       '4 벤처기업확인(혁신성장유형) 완료',
     ].join('|') && !done.in2, JSON.stringify(done?.items))
-    ok('1편 결과: 2026년 11월 19일 신용보증기금 뉴본펭귄 최종 선정(최대 10억원 보증) · 선정 당시 부채비율 6,925% · 업력 4년차 · 연매출 5억대', done?.result === '🎉 최종 선정 2026년 11월 19일 신용보증기금 뉴본펭귄 최대 10억원 보증 선정 당시 회사 부채비율 6,925% 업력 4년차 연매출 5억대' && done.now === null && !/리틀펭귄|심사 중/.test(body), done?.result)
+    ok('1편 결과: 2026년 11월 19일 신용보증기금 뉴본펭귄 최종 선정(최대 10억원 보증) · 선정 당시 부채비율 6,925% · 업력 4년차 · 연매출 5억대', done?.result === '🎉 최종 선정 2026년 11월 19일 신용보증기금 뉴본펭귄 최대 10억원 보증 선정 당시 회사 부채비율 6,925% 업력 4년차 연매출 5억대 선정까지 229일, 자세히 보기 →' && done.now === null && !/리틀펭귄|심사 중/.test(body), done?.result)
     const winOf = () => p.evaluate(async () => {
       const box = document.querySelector('#real-project-1 [data-film-result]')
       box.scrollIntoView({ block: 'center' }); await new Promise((r) => setTimeout(r, 900))
@@ -157,6 +158,8 @@ for (const W of [390, 1280]) {
     const winMove = await winOf()
     ok('1편 강조: 보통 설정이면 보일 때 폭죽 · 테두리 빛 시작', winMove.anim === 'win-spark' && winMove.glow === 'win-glow', JSON.stringify(winMove))
     await p.emulateMedia({ reducedMotion: 'reduce' })
+    const more = await p.evaluate(() => { const a = document.querySelector('#real-project-1 [data-film-result] [data-film-result-more]'); return a && { href: a.getAttribute('href'), t: a.innerText.replace(/\s+/g, ' ').trim(), in2: !!document.querySelector('#real-project-2 [data-film-result-more]') } })
+    ok('1편 결과 상자: [선정까지 229일, 자세히 보기] → 사례 기록 페이지 · 2편에는 없음', more?.href === CASE && more.t === '선정까지 229일, 자세히 보기 →' && !more.in2, JSON.stringify(more))
     ok('실제 프로젝트 구간: 회사 이름·금지 표현 없음(특허는 출원만 · 벤처인증 표현 없음)', !/비원미래|BEONEMIRAE|KPJK|특허 등록|벤처인증|무조건|보장/i.test(body))
     const f1 = p.locator('#real-project-1'), f2 = p.locator('#real-project-2')
     const v1 = f1.locator('video'), v2 = f2.locator('video')
@@ -268,6 +271,44 @@ for (const W of [390, 1280]) {
     const card = await slot('[data-first-come-row]')
     ok('서비스 선택 01 카드: 선착순 5개사(남은 칸 1개) · 마지막 1개사 남음 · 한 줄', card?.text === '선착순 5개사 마지막 1개사 남음' && card.slots === FIVE_ONE && (await p.evaluate(() => document.querySelector('[data-first-come-row]').getBoundingClientRect().height)) < 30, JSON.stringify(card))
     ok('서비스 선택: 가로 넘침 없음', (await overflow(p)) <= 0)
+    await ctx.close()
+  }
+}
+for (const W of [390, 1280]) {
+  h(`실제 프로젝트 1편 사례 기록 — 요약은 늘 보이고 나머지는 눌러서 펼침 · 내려받기·저장소 주소·실명 없음 · ${W}px`)
+  {
+    const { ctx, p, errs } = await newPage(b, W, W < 768 ? 844 : 900)
+    await go(p, AX)
+    await p.locator('#real-project-1 [data-film-result-more]').scrollIntoViewIfNeeded()
+    await p.locator('#real-project-1 [data-film-result-more]').click()
+    await p.waitForURL(`**${CASE}`); await p.waitForTimeout(600)
+    ok('AX 페이지 [자세히 보기] → 사례 기록 페이지 맨 위', new URL(p.url()).pathname === CASE && (await p.evaluate(() => scrollY)) < 5)
+    ok('제목: 부채비율 6,925% 회사가 신용보증기금 뉴본펭귄에 선정되기까지', (await text(p, 'h1')) === '부채비율 6,925% 회사가 신용보증기금 뉴본펭귄에 선정되기까지')
+    const top = await p.evaluate(() => ({
+      answer: document.querySelector('[data-case-answer]')?.innerText.includes('11월 19일, 신보 뉴본펭귄에 최종 선정됐습니다.'),
+      brief: !!document.querySelector('[data-case-brief]') && document.querySelector('[data-case-brief]').getBoundingClientRect().height > 200,
+      folds: [...document.querySelectorAll('[data-case-fold]')].map((d) => d.id).join(','),
+      open: document.querySelectorAll('[data-case-fold][open]').length,
+      final: document.querySelector('[data-case-final]')?.innerText.replace(/\s+/g, ' ').includes('신용보증기금 뉴본펭귄 최대 10억원 프로그램'),
+    }))
+    ok('결론 · 3분 요약은 늘 보임 · 자세히 보기 6칸(날짜별 · 일한 기록 · 대화 · 신보 · 시스템 · 자료)은 접혀 있음 · 맨 끝 최종 선정', top.answer && top.brief && top.folds === 'timeline,work,scenes,kodit,system,made' && top.open === 0 && top.final, JSON.stringify(top))
+    await p.locator('#scenes > summary').click(); await p.waitForTimeout(250)
+    const sc = await p.evaluate(() => ({ open: document.getElementById('scenes').open, n: document.querySelectorAll('[data-case-scene]').length, vis: document.querySelector('[data-case-scene]').getBoundingClientRect().height > 50 }))
+    ok('대화 장면 칸 누르면 펼쳐짐(장면 7개)', sc.open && sc.n === 7 && sc.vis, JSON.stringify(sc))
+    await p.locator('#scenes > summary').click(); await p.waitForTimeout(200)
+    ok('한 번 더 누르면 접힘', (await p.evaluate(() => document.getElementById('scenes').open)) === false)
+    for (const id of ['timeline', 'work', 'scenes', 'kodit', 'system', 'made']) await p.locator(`#${id} > summary`).click()
+    await p.waitForTimeout(400)
+    const all = await p.evaluate(() => document.querySelector('[data-case-page] main').innerText)
+    ok('날짜별로 한 일: 4.10부터 11.24 보증 약정까지', (await p.locator('[data-case-tl]').count()) === 39 && all.includes('주요 날짜 39개') && /11\.19[\s\S]*신용보증기금 뉴본펭귄 최종 선정/.test(all) && all.includes('보증 약정 체결'))
+    ok('일한 기록: 개발 547건 · 밤 134건 · 주말 128건 · 가장 늦은 05:52', ['547건', '134건', '128건', '05:52'].every((x) => all.includes(x)))
+    ok('사업계획서 33쪽 구성 · 흐림 처리한 서류 사진 한 장', all.includes('사업계획서 33쪽, 그중 24쪽이 사업 추진계획') && (await p.locator('#kodit img').count()) === 1 && (await p.locator('#kodit img').evaluate(async (i) => { i.scrollIntoView(); i.loading = 'eager'; if (!i.complete || !i.naturalWidth) await new Promise((r) => { i.onload = i.onerror = r; setTimeout(r, 4000) }); return i.naturalWidth })) > 1000)
+    ok('이 기간에 만든 자료 21건', (await p.locator('#made li').count()) === 21)
+    ok('활동 그래프·달력·원고·내려받기 없음', (await p.locator('svg[role=img], [data-case-page] canvas, a[download]').count()) === 0 && !/\.(pdf|png|md)(\?|$)/.test((await p.locator('[data-case-page] a').evaluateAll((as) => as.map((a) => a.getAttribute('href')).join(' '))) || '') && !/원고|내려받기/.test(all))
+    ok('회사·사람 이름 · 번호 · 금액 · 저장소 주소 · 금지 표현 없음', !/비원|beonemirae|KPJK|github|vercel|○○|●|TAO-|2026D|10-2026|\d{3}-\d{2}-\d{5}|010-?\d|@[a-z]|2억|3억|무조건|보장|특허 등록|벤처인증/i.test(all))
+    ok('가로 넘침 없음(모두 펼친 뒤)', (await overflow(p)) <= 0)
+    ok('오류 없음', errs.length === 0, errs.join('|'))
+    await p.screenshot({ path: `${S}/case-medwaste-${W}.png`, fullPage: false })
     await ctx.close()
   }
 }

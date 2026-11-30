@@ -12,6 +12,7 @@
 //  나머지 앱 모양 화면은 예시 데이터로 다시 그렸다. 영상 원본·자막: media/ax-videos/v31/real-ep1 · real-ep2(영상 스타일 v3.1 · 장면표 v31/SCENES.md).
 import { Link } from 'react-router-dom'
 import { DEEP_PROJECTS } from '../../data/realProjectsDeep'
+import { CASE_MEDWASTE_PATH } from '../../data/caseMedwaste'
 import { AX_COST_ID, SHOW_COST_FILM } from '../../data/axCostFilm'
 import { scrollToSection } from '../../lib/businessPageScroll'
 import { END_PRIMARY, END_REPLAY, END_SECONDARY, FilmBlock, playFilm, type Film } from './AxFilms'
@@ -57,6 +58,8 @@ const REAL: readonly [Film, Film] = [
         em: '최대 10억원 보증',
         factsLabel: '선정 당시 회사',
         facts: ['부채비율 6,925%', '업력 4년차', '연매출 5억대'],
+        // 선정까지 229일의 핵심(요약 + 자세히 보기) — pages/CaseMedwastePage
+        more: { href: CASE_MEDWASTE_PATH, label: '선정까지 229일, 자세히 보기' },
       },
     },
     caption: CAPTION,

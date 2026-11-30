@@ -45,6 +45,7 @@ const BusinessDiagnosisPage = lazyPage(() => import('./pages/BusinessDiagnosisPa
 const BusinessDiagnosisResultsPage = lazyPage(() => import('./pages/BusinessDiagnosisResultsPage'))
 const BusinessServicesPage = lazyPage(() => import('./pages/BusinessServicesPage'))
 const AxStartPage = lazyPage(() => import('./pages/AxStartPage'))
+const CaseMedwastePage = lazyPage(() => import('./pages/CaseMedwastePage'))
 const VentureMvpPage = lazyPage(() => import('./pages/VentureMvpPage'))
 const BusinessAxGuidePage = lazyPage(() => import('./pages/BusinessAxGuidePage'))
 const AxIndustryDetailPage = lazyPage(() => import('./pages/AxIndustryDetailPage'))
@@ -131,6 +132,8 @@ createRoot(document.getElementById('root')!).render(
               <Route path="/business-services/venture-mvp" element={<VentureMvpPage />} />
               {/* 직접 만든 샘플 모아보기(산업별 AX + 아이디어 MVP) — 상품 페이지와 따로 둔 중립 페이지 */}
               <Route path="/business-services/samples" element={<SamplesPage />} />
+              {/* 실제 프로젝트 1편 사례 기록(핵심 요약 + 자세히 보기) — AX 페이지 결과 상자의 [자세히 보기]에서 온다 */}
+              <Route path="/business-services/cases/medical-waste" element={<CaseMedwastePage />} />
               {/* 스토리 04~12 + Preview·MVP·실제 프로젝트·FAQ — 잠시 숨김(SHOW_AX_GUIDE). 숨긴 동안에는 AX 페이지로 보낸다 */}
               <Route path="/business-services/ax" element={SHOW_AX_GUIDE ? <BusinessAxGuidePage /> : <AxGuideHidden />} />
               <Route path="/ax-industries/:slug" element={<AxIndustryDetailPage />} />
