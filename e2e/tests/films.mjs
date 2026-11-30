@@ -316,7 +316,7 @@ for (const W of [390, 1280]) {
     ok('날짜별로 한 일: 4.10부터 11.24 보증 약정까지', (await p.locator('[data-case-tl]').count()) === 39 && all.includes('주요 날짜 39개') && /11\.19[\s\S]*신용보증기금 뉴본펭귄 최종 선정/.test(all) && all.includes('보증 약정 체결'))
     ok('일한 기록: 개발 547건 · 밤 134건 · 주말 128건 · 가장 늦은 05:52', ['547건', '134건', '128건', '05:52'].every((x) => all.includes(x)))
     const imgs = await p.locator('#kodit img').evaluateAll((is) => Promise.all(is.map(async (i) => { i.scrollIntoView(); i.loading = 'eager'; if (!i.complete || !i.naturalWidth) await new Promise((r) => { i.onload = i.onerror = r; setTimeout(r, 4000) }); return i.naturalWidth })))
-    ok('사업계획서 33쪽 구성 · 흐림 처리한 서류 사진 두 장(사업계획서 · 증빙 3종)', all.includes('사업계획서 33쪽, 그중 24쪽이 사업 추진계획') && imgs.length === 2 && imgs.every((w) => w > 1000), JSON.stringify(imgs))
+    ok('사업계획서 33쪽 구성 · 흐림 처리한 서류 사진 두 장(사업계획서 · 증빙 3종)', all.includes('사업계획서 33쪽, 그중 24쪽이 사업 추진계획') && imgs.length === 2 && imgs.every((w) => w > 1000) && all.includes('주소는 경기도까지만 보이게 했습니다'), JSON.stringify(imgs))
     const ops = await p.locator('#system [data-case-ops] img').evaluateAll((is) => Promise.all(is.map(async (i) => { i.scrollIntoView(); i.loading = 'eager'; if (!i.complete || !i.naturalWidth) await new Promise((r) => { i.onload = i.onerror = r; setTimeout(r, 4000) }); return i.naturalWidth })))
     ok('운영 시스템(AX·플랫폼) 실제 화면 두 장(대시보드 · 병원 휴대전화) · 예시 데이터 · 이름·금액 가림 안내', all.includes('직접 만든 운영 시스템(AX·플랫폼)') && ops.length === 2 && ops.every((w) => w >= 880) && all.includes('숫자는 예시 데이터로 띄웠습니다') && all.includes('흐리게 가렸습니다'), JSON.stringify(ops))
     await p.locator('#kodit [data-case-zoom]').first().click(); await p.waitForTimeout(300)
