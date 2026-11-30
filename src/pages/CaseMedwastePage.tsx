@@ -6,6 +6,7 @@
 // 뒤로 가기: 칸을 펼치거나 서류를 크게 볼 때 · 양식 미리 보기를 열 때 표시 칸(miraeFold · miraeZoom · miraeForm)을 하나 쌓아, 뒤로 가면 페이지를 떠나지 않고 방금 연 것만 닫힌다.
 // 내용은 data/caseMedwaste.ts — 회사·사람 이름, 연락처, 번호, 금액, 저장소 주소는 넣지 않는다. 내려받기 없음.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import HeaderAccount from '../components/account/HeaderAccount'
 import KakaoFloat from '../components/KakaoFloat'
@@ -47,14 +48,14 @@ const DOCS: Record<DocKey, { title: string; sub: string; pages: number; src: (n:
   form: {
     title: '신보 사업계획서 양식(혁신스타트업용)',
     sub: '작성 전 빈 양식',
-    pages: 24,
+    pages: 21,
     src: (n) => `/business/ax/case-medwaste-form/p${pad2(n)}.webp`,
     memo: {
-      page: 16,
+      page: 15,
       ring: 'left-[13.5%] top-[9.3%] h-[4.6%] w-[73%]',
       note: 'left-[26%] top-[19.5%]',
-      text: "처음 받은 양식이라 '리틀펭귄 / 퍼스트펭귄 / Pre-ICON 보증용'으로 적혀 있어요. 그 뒤 신보에서 뉴본펭귄용 양식을 다시 보내 주셔서, 실제 제출본 26쪽에는 '뉴본펭귄 보증용'으로 적혀 있습니다.",
-      jump: '16쪽 메모 보기',
+      text: "처음 받은 양식이라 '리틀펭귄 / 퍼스트펭귄 / Pre-ICON 보증용'으로 적혀 있어요. 신보에서 착오로 잘못 보내 주셨던 양식이고, 다시 받은 뉴본펭귄용 양식으로 쓴 실제 제출본 26쪽에는 '뉴본펭귄 보증용'으로 적혀 있습니다.",
+      jump: '메모 쪽 보기',
     },
   },
   plan: {
@@ -126,13 +127,31 @@ function Fold({ no, title, sub, children, id, open, onToggle }: { no: number; ti
   )
 }
 
+const KIM_PHOTO = '/assets/profile/ceo-avatar.webp'
+/** 카카오톡 프로필 — 김 팀장은 실제 사진, 고객사 대표님·이사님은 실제 얼굴 대신 그림 아이콘 */
+function Avatar({ who, hidden = false }: { who: 'me' | '대표' | '이사' | undefined; hidden?: boolean }) {
+  if (hidden) return <span aria-hidden className="h-9 w-9 shrink-0" />
+  if (who === 'me') return <img src={KIM_PHOTO} width={200} height={200} alt="" aria-hidden loading="lazy" data-avatar="kim" className="h-9 w-9 shrink-0 rounded-[13px] object-cover ring-1 ring-black/5" />
+  const bg = who === '대표' ? '#8FA9C2' : '#C7A497'
+  return (
+    <svg aria-hidden viewBox="0 0 36 36" data-avatar={who ?? 'client'} className="h-9 w-9 shrink-0 rounded-[13px]">
+      <rect width="36" height="36" fill={bg} />
+      <circle cx="18" cy="14" r="6.4" fill="#fff" fillOpacity="0.92" />
+      <path d="M5.5 34c1.4-7.6 6.5-11.6 12.5-11.6S29.1 26.4 30.5 34z" fill="#fff" fillOpacity="0.92" />
+      {who === '대표' ? <path d="M18 23.4l-1.7 2.3L18 32l1.7-6.3z" fill={bg} /> : <path d="M13.6 23.6L18 28l4.4-4.4" fill="none" stroke={bg} strokeWidth="1.6" />}
+    </svg>
+  )
+}
+
 /** 카카오톡 모양 말풍선 — 노란색 김 팀장(오른쪽), 흰색 고객사(왼쪽). 시각은 말풍선 옆 */
-function Bubble({ m }: { m: ChatMsg }) {
+function Bubble({ m, first = true }: { m: ChatMsg; first?: boolean }) {
   const me = m.r === 'me'
   const time = <span className="shrink-0 pb-0.5 text-[0.7rem] tabular-nums text-[#4E5968]">{m.hm}</span>
   return (
-    <div className={`flex flex-col ${me ? 'items-end' : 'items-start'}`}>
-      <p className="mb-1 text-[0.76rem] font-semibold text-[#3B4654]">{me ? '김 팀장' : m.who ? `고객사 ${m.who}님` : '고객사'}</p>
+    <div className={`flex items-start gap-2 ${me ? 'flex-row-reverse' : ''}`}>
+      <Avatar who={me ? 'me' : m.who} hidden={!first} />
+      <div className={`flex min-w-0 flex-1 flex-col ${me ? 'items-end' : 'items-start'}`}>
+      {first && <p className="mb-1 text-[0.76rem] font-semibold text-[#3B4654]">{me ? '김 팀장' : m.who ? `고객사 ${m.who}님` : '고객사'}</p>}
       <div className={`flex max-w-[94%] items-end gap-1.5 ${me ? 'flex-row' : 'flex-row-reverse'}`}>
         {time}
         <div className={`rounded-[14px] px-3 py-2 text-[0.92rem] leading-relaxed text-[#191919] shadow-[0_1px_1px_rgba(0,0,0,0.06)] ${me ? 'rounded-tr-[4px] bg-[#FEE500]' : 'rounded-tl-[4px] bg-white'}`}>
@@ -146,11 +165,123 @@ function Bubble({ m }: { m: ChatMsg }) {
           )}
         </div>
       </div>
+      </div>
     </div>
   )
 }
 
 type Zoom = { src: string; alt: string } | null
+
+// 뉴본펭귄 용어 풀이 — 신보 공식 누리집에는 설명이 없어, 선정 기사에 실린 정의 문장을 그대로 옮기고 출처를 밝힌다
+const NEWBORN_DEF = {
+  body: [
+    '신용보증기금이 유망 스타트업을 조기에 발굴해 보증과 투자를 연계 지원하는 프로그램입니다.',
+    "창업 5년 이하 연구·개발(R&D) 단계 기업을 대상으로 하며, 이후 초기사업화 단계의 '리틀펭귄', 본격성장 단계의 '퍼스트펭귄'으로 이어지는 단계별 성장 지원 체계의 첫 관문입니다.",
+  ],
+  facts: '이 사례: 최대 10억원(딥테크형 20억원) · 보증 비율 100% · 보증료 0.7%',
+  source: '정의 출처: 머니투데이 2026년 8월 5일 보도',
+}
+
+/** 밑줄 + 작은 ⓘ(물음표) — 마우스를 올리거나 누르면 뉴본펭귄 정의가 뜬다. 창은 본문 밖(body)에 띄워 1.1배 확대와 상관없이 화면 안에 둔다 */
+function TermHint({ children, tone }: { children: ReactNode; tone: 'dark' | 'light' }) {
+  const btn = useRef<HTMLButtonElement>(null)
+  const pop = useRef<HTMLDivElement>(null)
+  const timer = useRef<number | undefined>(undefined)
+  const [mode, setMode] = useState<null | 'hover' | 'click'>(null)
+  const [pos, setPos] = useState<{ left: number; top: number; w: number; above: boolean } | null>(null)
+  const place = () => {
+    const r = btn.current?.getBoundingClientRect()
+    if (!r) return
+    const w = Math.min(340, window.innerWidth - 24)
+    const left = Math.max(12, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 12))
+    const above = r.bottom + 260 > window.innerHeight && r.top > 260
+    setPos({ left, top: above ? r.top - 10 : r.bottom + 10, w, above })
+  }
+  const show = (m: 'hover' | 'click') => {
+    window.clearTimeout(timer.current)
+    place()
+    setMode(m)
+  }
+  const hideSoon = () => {
+    window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => setMode((m) => (m === 'hover' ? null : m)), 160)
+  }
+  useEffect(() => {
+    if (!mode) return
+    const close = () => setMode(null)
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as Node
+      if (!btn.current?.contains(t) && !pop.current?.contains(t)) close()
+    }
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close()
+    window.addEventListener('pointerdown', onDown)
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('scroll', close, { passive: true })
+    window.addEventListener('resize', close)
+    return () => {
+      window.removeEventListener('pointerdown', onDown)
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('scroll', close)
+      window.removeEventListener('resize', close)
+    }
+  }, [mode])
+  useEffect(() => () => window.clearTimeout(timer.current), [])
+  const dark = tone === 'dark'
+  return (
+    <>
+      <button
+        ref={btn}
+        type="button"
+        data-term="newborn"
+        aria-expanded={!!mode}
+        aria-describedby={mode ? 'term-newborn' : undefined}
+        onClick={() => (mode === 'click' ? setMode(null) : show('click'))}
+        onPointerEnter={(e) => e.pointerType === 'mouse' && !mode && show('hover')}
+        onPointerLeave={(e) => e.pointerType === 'mouse' && hideSoon()}
+        className={`inline cursor-help appearance-none border-0 bg-transparent p-0 text-left [color:inherit] [font:inherit] [letter-spacing:inherit] underline decoration-2 underline-offset-[0.2em] ${dark ? 'decoration-[#D8A871]/80 hover:decoration-[#E6C396]' : 'decoration-[#C99257] hover:decoration-[#8B5A2B]'}`}
+      >
+        {children}
+        <span
+          aria-hidden
+          data-term-icon
+          className={`ml-[0.12em] inline-grid h-[0.5em] min-h-[11px] w-[0.5em] min-w-[11px] -translate-y-[0.55em] place-items-center rounded-full border text-[0.34em] font-black leading-none no-underline [text-decoration:none] after:content-['?'] ${dark ? 'border-[#E6C396]/80 text-[#E6C396]' : 'border-[#C99257] text-[#8B5A2B]'}`}
+        />
+      </button>
+      {mode &&
+        pos &&
+        createPortal(
+          <div
+            ref={pop}
+            id="term-newborn"
+            role="tooltip"
+            data-term-pop
+            onPointerEnter={() => window.clearTimeout(timer.current)}
+            onPointerLeave={(e) => e.pointerType === 'mouse' && hideSoon()}
+            style={{ left: pos.left, top: pos.top, width: pos.w }}
+            className={`fixed z-[60] rounded-xl bg-white px-4 py-3.5 text-left text-[#343B44] shadow-[0_12px_32px_rgba(11,14,18,0.28)] ring-1 ring-[#E7E1D8] [font-family:'Noto_Sans_KR','Apple_SD_Gothic_Neo','Malgun_Gothic',sans-serif] [word-break:keep-all] ${pos.above ? '-translate-y-full' : ''}`}
+          >
+            <div className="flex items-center gap-2">
+              <p className="text-[0.98rem] font-extrabold text-[#171B20]">뉴본펭귄이란?</p>
+              <span className="rounded-full bg-[#FBF6EE] px-2 py-px text-[0.7rem] font-bold text-[#8B5A2B] ring-1 ring-[#EADBC4]">용어 풀이</span>
+              {mode === 'click' && (
+                <button type="button" onClick={() => setMode(null)} className="ml-auto min-h-8 rounded-full px-2 text-[0.8rem] font-bold text-[#646E78] hover:bg-[#F7F4EF]" aria-label="용어 풀이 닫기">
+                  닫기 ✕
+                </button>
+              )}
+            </div>
+            {NEWBORN_DEF.body.map((t) => (
+              <p key={t} className="mt-1.5 text-[0.88rem] leading-relaxed">
+                {t}
+              </p>
+            ))}
+            <p className="mt-2 rounded-lg bg-[#F7F4EF] px-2.5 py-1.5 text-[0.8rem] font-semibold text-[#171B20]">{NEWBORN_DEF.facts}</p>
+            <p className="mt-1.5 text-[0.74rem] text-[#8A939D]">{NEWBORN_DEF.source}</p>
+          </div>,
+          document.body,
+        )}
+    </>
+  )
+}
 
 function ProofHead({ n, title }: { n: number; title: string }) {
   return (
@@ -164,7 +295,7 @@ function ProofHead({ n, title }: { n: number; title: string }) {
 }
 
 /** 신보 양식 미리 보기 — 스크롤(마우스 휠·손가락)로 쭉 내리면 한 쪽씩 넘어간다. 이전·다음 단추도 있다.
- *  내려받기 링크 없음 · 길게 눌러 저장·끌어 놓기 막음. 16쪽에는 김 팀장 메모 */
+ *  내려받기 링크 없음 · 길게 눌러 저장·끌어 놓기 막음. 리틀펭귄 표시 쪽·제출본 26쪽에는 김 팀장 메모 */
 function FormViewer({ doc, page, onClose }: { doc: DocKey; page: number; onClose: () => void }) {
   const D = DOCS[doc]
   const FORM_PAGES = D.pages
@@ -263,7 +394,10 @@ function FormViewer({ doc, page, onClose }: { doc: DocKey; page: number; onClose
                 <>
                   <span aria-hidden className={`pointer-events-none absolute ${D.memo.ring} rounded-md ring-[3px] ring-[#E0A53C]`} />
                   <div data-case-form-memo className={`absolute ${D.memo.note} w-[min(72%,400px)] -rotate-1 rounded-md bg-[#FFF1A8] px-3.5 py-2.5 text-[#3A2E12] shadow-[0_6px_18px_rgba(0,0,0,0.35)] sm:py-3`}>
-                    <p className="text-[0.86rem] font-extrabold sm:text-[0.95rem]">메모 · 김 팀장</p>
+                    <p className="flex items-center gap-1.5 text-[0.86rem] font-extrabold sm:text-[0.95rem]">
+                      <img src={KIM_PHOTO} width={200} height={200} alt="" aria-hidden className="h-5 w-5 rounded-full object-cover sm:h-6 sm:w-6" />
+                      메모 · 김 팀장
+                    </p>
                     <p className="mt-1 break-keep text-[0.86rem] leading-snug sm:text-[0.98rem]">
                       {D.memo.text}
                     </p>
@@ -441,10 +575,14 @@ export default function CaseMedwastePage() {
               MIRAE AI LAB · 고객 사례
             </p>
             <h1 className="break-keep text-[1.7rem] font-extrabold leading-[1.32] tracking-tight sm:text-[2.15rem]">
-              부채비율 6,925% 회사가 신용보증기금 뉴본펭귄(최대 10억)에 선정되기까지
+              부채비율 6,925% 회사가 신용보증기금 <TermHint tone="dark">뉴본펭귄</TermHint>(최대 10억)에 선정되기까지
             </h1>
             <p className="max-w-[60ch] break-keep text-[1rem] leading-relaxed text-slate-300">
               의료폐기물 수거·운반 기업과 4월 10일부터 11월 24일 보증 약정까지 함께한 {S.spanDays}일의 기록입니다.
+            </p>
+            <p data-case-byline className="flex items-center gap-2 text-[0.88rem] font-semibold text-slate-300">
+              <img src={KIM_PHOTO} width={200} height={200} alt="김 팀장 프로필 사진" className="h-8 w-8 rounded-full object-cover ring-2 ring-[#D8A871]/60" />
+              기록·정리 <span className="text-white">김 팀장</span> <span className="font-normal text-slate-400">· 미래AI랩</span>
             </p>
           </div>
         </section>
@@ -456,7 +594,9 @@ export default function CaseMedwastePage() {
               <span aria-hidden className="grid h-[32px] w-[32px] shrink-0 place-items-center rounded-full bg-[#171B20] text-[1rem] text-[#E6C396]">
                 ✓
               </span>
-              11월 19일, 신보 뉴본펭귄에 최종 선정됐습니다.
+              <span>
+                11월 19일, 신보 <TermHint tone="light">뉴본펭귄</TermHint>에 최종 선정됐습니다.
+              </span>
             </p>
             <div data-case-analogy className="rounded-xl border border-[#EADBC4] bg-[#FBF6EE] px-4 py-3">
               <p className={`text-[0.84rem] font-bold ${BRONZE}`}>쉽게 말하면</p>
@@ -603,7 +743,7 @@ export default function CaseMedwastePage() {
                   />
                 </li>
                 <li className="flex flex-col gap-3">
-                  <ProofHead n={1} title="신보가 보낸 사업계획서 양식(혁신스타트업용) 24쪽" />
+                  <ProofHead n={1} title="신보가 보낸 사업계획서 양식(혁신스타트업용)" />
                   <p className="break-keep leading-relaxed text-[#4A535D]">
                     일반 보증 신청 서류와는 다른 혁신스타트업용 양식입니다. 핵심기술, 기술개발 과정, 독창성, 매출 전망과 근거까지 쓰게 되어 있습니다. 저희가 채우기 전의 빈 양식을 1쪽부터 그대로 넘겨 볼 수 있습니다.
                   </p>
@@ -622,13 +762,13 @@ export default function CaseMedwastePage() {
                 <li className="flex flex-col gap-3">
                   <ProofHead n={2} title="처음 받은 양식과 실제 제출본의 머리말" />
                   <p className="break-keep leading-relaxed text-[#4A535D]">
-                    처음 받은 양식 16쪽 위에는 <b className="text-[#171B20]">'리틀펭귄 / 퍼스트펭귄 / Pre-ICON 보증용'</b>이라고 적혀 있었습니다. 그 뒤 신보에서 뉴본펭귄용 양식을 다시 보내 주셨고(10월 28일 대화 “뉴본펭귄으로 된걸로 왔더라구요”), 실제 제출한 사업계획서 26쪽 위에는 <b className="text-[#171B20]">'뉴본펭귄 보증용 (사업계획서 별첨)'</b>이라고 적혀 있습니다.
+                    처음에는 신보에서 착오로 다른 펭귄 프로그램용 양식을 잘못 보내 주셔서, 추정매출액·고용창출·소요자금 계획서 쪽 위에 <b className="text-[#171B20]">'리틀펭귄 / 퍼스트펭귄 / Pre-ICON 보증용'</b>이라고 적혀 있었습니다. 그 뒤 뉴본펭귄용 양식을 다시 보내 주셨고, 실제 제출한 사업계획서 26쪽 위에는 <b className="text-[#171B20]">'뉴본펭귄 보증용 (사업계획서 별첨)'</b>이라고 적혀 있습니다.
                   </p>
                   <div data-case-form-heads className="grid gap-3 sm:grid-cols-2">
-                    <button type="button" onClick={() => openForm(DOCS.form.memo.page)} className="flex flex-col gap-1.5 rounded-xl bg-[#ECE6DC] p-2 text-left transition-shadow hover:shadow-md" aria-label="처음 받은 양식 16쪽을 미리 보기로 열기">
-                      <img src="/business/ax/case-medwaste-form-p16-head.webp" width={830} height={168} loading="lazy" alt="처음 받은 양식 16쪽 머리말: 리틀펭귄 / 퍼스트펭귄 / Pre-ICON 보증용 (사업계획서 별첨)" className="block h-auto w-full rounded-lg bg-white" />
+                    <button type="button" onClick={() => openForm(DOCS.form.memo.page)} className="flex flex-col gap-1.5 rounded-xl bg-[#ECE6DC] p-2 text-left transition-shadow hover:shadow-md" aria-label="처음 받은 양식의 리틀펭귄 표시 쪽을 미리 보기로 열기">
+                      <img src="/business/ax/case-medwaste-form-p16-head.webp" width={830} height={168} loading="lazy" alt="처음 받은 양식 머리말: 리틀펭귄 / 퍼스트펭귄 / Pre-ICON 보증용 (사업계획서 별첨)" className="block h-auto w-full rounded-lg bg-white" />
                       <span className="px-1 text-[0.86rem] text-[#646E78]">
-                        처음 받은 양식 · 16쪽 <span className={`font-semibold ${BRONZE}`}>· 눌러서 양식 보기</span>
+                        처음 받은 양식(착오로 받은 양식) <span className={`font-semibold ${BRONZE}`}>· 눌러서 양식 보기</span>
                       </span>
                     </button>
                     <figure className="flex flex-col gap-1.5 rounded-xl bg-[#ECE6DC] p-2">
@@ -711,8 +851,8 @@ export default function CaseMedwastePage() {
                       <h3 className="text-[1rem] font-extrabold text-[#191919]">{s.title}</h3>
                     </header>
                     <div className="flex flex-col gap-2.5">
-                      {s.msgs.map((m) => (
-                        <Bubble key={m.hm + m.text.slice(0, 8)} m={m} />
+                      {s.msgs.map((m, i) => (
+                        <Bubble key={m.hm + m.text.slice(0, 8)} m={m} first={i === 0 || s.msgs[i - 1].r !== m.r || s.msgs[i - 1].who !== m.who} />
                       ))}
                     </div>
                   </article>
