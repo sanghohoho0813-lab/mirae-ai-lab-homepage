@@ -302,7 +302,19 @@ for (const W of [390, 1280]) {
     const all = await p.evaluate(() => document.querySelector('[data-case-page] main').innerText)
     ok('날짜별로 한 일: 4.10부터 11.24 보증 약정까지', (await p.locator('[data-case-tl]').count()) === 39 && all.includes('주요 날짜 39개') && /11\.19[\s\S]*신용보증기금 뉴본펭귄 최종 선정/.test(all) && all.includes('보증 약정 체결'))
     ok('일한 기록: 개발 547건 · 밤 134건 · 주말 128건 · 가장 늦은 05:52', ['547건', '134건', '128건', '05:52'].every((x) => all.includes(x)))
-    ok('사업계획서 33쪽 구성 · 흐림 처리한 서류 사진 한 장', all.includes('사업계획서 33쪽, 그중 24쪽이 사업 추진계획') && (await p.locator('#kodit img').count()) === 1 && (await p.locator('#kodit img').evaluate(async (i) => { i.scrollIntoView(); i.loading = 'eager'; if (!i.complete || !i.naturalWidth) await new Promise((r) => { i.onload = i.onerror = r; setTimeout(r, 4000) }); return i.naturalWidth })) > 1000)
+    const imgs = await p.locator('#kodit img').evaluateAll((is) => Promise.all(is.map(async (i) => { i.scrollIntoView(); i.loading = 'eager'; if (!i.complete || !i.naturalWidth) await new Promise((r) => { i.onload = i.onerror = r; setTimeout(r, 4000) }); return i.naturalWidth })))
+    ok('사업계획서 33쪽 구성 · 흐림 처리한 서류 사진 두 장(사업계획서 · 증빙 3종)', all.includes('사업계획서 33쪽, 그중 24쪽이 사업 추진계획') && imgs.length === 2 && imgs.every((w) => w > 1000), JSON.stringify(imgs))
+    await p.locator('#kodit [data-case-zoom]').first().click(); await p.waitForTimeout(300)
+    const zv = await p.evaluate(() => { const d = document.querySelector('[data-case-zoom-view]'); const i = d?.querySelector('img'); return d && { w: i.getBoundingClientRect().width, vw: innerWidth } })
+    ok('서류 사진 누르면 크게 보기 · Esc 로 닫힘', !!zv && zv.w > zv.vw * 0.6, JSON.stringify(zv))
+    await p.keyboard.press('Escape'); await p.waitForTimeout(200)
+    ok('크게 보기 닫힘', (await p.locator('[data-case-zoom-view]').count()) === 0)
+    const look = await p.evaluate(() => ({
+      me: getComputedStyle(document.querySelector('[data-case-scene] .bg-\\[\\#FEE500\\]')).backgroundColor,
+      openHead: getComputedStyle(document.querySelector('#timeline > summary')).backgroundColor,
+    }))
+    ok('대화는 카카오톡 색(노란 말풍선) · 펼친 칸 제목 줄은 먹색', look.me === 'rgb(254, 229, 0)' && look.openHead === 'rgb(23, 27, 32)', JSON.stringify(look))
+    ok('컨설턴트 대신 김 팀장 · 쉬운 비유(지역 대회 → 국가대표 선발 명단) · 여정 요약 · 예전 표현 없음', all.includes('김 팀장') && !/컨설턴트|조기축구|동네|일곱 걸음|월정액|시스템이 잰|단체 대화방 원문/.test(all) && (await text(p, '[data-case-analogy]')).includes('국가대표 선발 명단에 교체 멤버로') && all.includes('229일의 여정 한눈에 보기'))
     ok('이 기간에 만든 자료 21건', (await p.locator('#made li').count()) === 21)
     ok('활동 그래프·달력·원고·내려받기 없음', (await p.locator('svg[role=img], [data-case-page] canvas, a[download]').count()) === 0 && !/\.(pdf|png|md)(\?|$)/.test((await p.locator('[data-case-page] a').evaluateAll((as) => as.map((a) => a.getAttribute('href')).join(' '))) || '') && !/원고|내려받기/.test(all))
     ok('회사·사람 이름 · 번호 · 금액 · 저장소 주소 · 금지 표현 없음', !/비원|beonemirae|KPJK|github|vercel|○○|●|TAO-|2026D|10-2026|\d{3}-\d{2}-\d{5}|010-?\d|@[a-z]|2억|3억|무조건|보장|특허 등록|벤처인증/i.test(all))
