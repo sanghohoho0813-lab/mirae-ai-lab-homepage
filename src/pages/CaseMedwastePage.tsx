@@ -773,7 +773,7 @@ export default function CaseMedwastePage() {
                     </button>
                     <figure className="flex flex-col gap-1.5 rounded-xl bg-[#ECE6DC] p-2">
                       <img src="/business/ax/case-medwaste-final-p26-head.webp" width={830} height={168} loading="lazy" alt="실제 제출한 사업계획서 26쪽 머리말: 뉴본펭귄 보증용 (사업계획서 별첨)" className="block h-auto w-full rounded-lg bg-white" />
-                      <figcaption className="px-1 text-[0.86rem] text-[#646E78]">실제 제출본 · 26쪽 (11월 5일 최종본, 머리말만)</figcaption>
+                      <figcaption className="px-1 text-[0.86rem] text-[#646E78]">실제 제출본 · 26쪽 (최종 제출본, 머리말만)</figcaption>
                     </figure>
                   </div>
                 </li>
