@@ -3,7 +3,7 @@
 // 보존했고, 여기서는 "지금 필요한 변화가 어느 쪽인지" 만 고르게 한다 — 선택은 즉시, 설명은 선택 이후에.
 // 두 트랙 모두 결국 같은 3분 진단 → 결과 → 상담 퍼널로 합류한다.
 //
-// 순서: 01 = 2주 기술사업 빌드(BASIC · 정상가 500만원, 런칭 파트너 특가 300만원), 02 = Full AX 구축(ADVANCED · 500만원부터 · 대표 상품).
+// 순서: 01 = 2주 기술사업 빌드(BASIC · 정상가 500만원, 런칭 파트너 특가 300만원), 02 = Full AX 구축(ADVANCED · 비용은 상담 때 안내 · 대표 상품). 대표님 요청(2026-11-30): 입증 자료가 쌓일 때까지 AX 가격은 숨긴다.
 //   더 큰 상품·메인 상품이 02 라는 게 한눈에 읽히게 02 를 어두운 카드 + 샴페인 골드로, 01 은 밝은 카드로 둔다.
 //   폰 첫 화면에서 02 머리(ADVANCED)가 살짝 보이도록 01 과 위 안내를 폰에서만 조밀하게 한다.
 //   data-track 값(ax / venture-mvp)은 유입 구분에 쓰이므로 순서가 바뀌어도 그대로 둔다.
@@ -266,7 +266,7 @@ export default function BusinessServicesPage() {
           <Link
             to={AX_START_PATH}
             data-track="ax"
-            aria-label="02 ADVANCED Full AX 구축 — AX 도입으로 정책자금·지원사업·투자에서 경쟁력 있는 회사로. 대표 상품, 500만원부터. AX 도입 알아보기"
+            aria-label="02 ADVANCED Full AX 구축 — AX 도입으로 정책자금·지원사업·투자에서 경쟁력 있는 회사로. 대표 상품, 비용은 상담 때 안내. AX 도입 알아보기"
             className="hero-anim group relative flex flex-col overflow-hidden rounded-3xl border border-[#D8A871]/50 bg-gradient-to-br from-[#12161B] via-[#1B2027] to-[#2C3138] p-4 pt-5 text-white shadow-xl shadow-[#171B20]/30 ring-1 ring-inset ring-[#E6C396]/15 transition duration-200 hover:-translate-y-1 hover:border-[#E6C396]/85 hover:shadow-2xl hover:shadow-[#171B20]/40 [animation-delay:300ms] sm:p-7"
           >
             <span aria-hidden className="pointer-events-none absolute -left-16 -top-20 h-56 w-56 rounded-full bg-[#D8A871]/25 opacity-80 blur-3xl transition-opacity group-hover:opacity-100" />
@@ -299,10 +299,9 @@ export default function BusinessServicesPage() {
                   <span className="text-[#E6C396]">경쟁력 있는 회사로</span>
                 </h2>
               </CardHead>
-              {/* 가격 — 범위(MVP · 플랫폼 · 풀 패키지)에 따라 달라서 '부터'로만 적는다 */}
-              <p className="mt-5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                <span className="text-[1.5rem] font-black leading-none tracking-tight text-white sm:text-[1.75rem]">500만원</span>
-                <span className="text-[1.05rem] font-black text-[#E6C396]">부터</span>
+              {/* 가격 — 입증 자료가 쌓일 때까지 숨긴다(대표님 요청 2026-11-30). 범위는 진단과 상담 뒤에 정한다 */}
+              <p data-ax-price className="mt-5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <span className="text-[1.3rem] font-black leading-none tracking-tight text-white sm:text-[1.5rem]">비용은 상담 때 안내</span>
                 <span className="text-[0.86rem] font-semibold text-slate-400">· 범위는 3분 진단과 상담 뒤에 정해요</span>
               </p>
             </div>

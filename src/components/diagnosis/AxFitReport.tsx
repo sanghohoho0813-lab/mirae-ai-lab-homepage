@@ -298,7 +298,7 @@ export default function AxFitReportView({ report, submitted, consultationConsent
           <p className="text-[0.76rem] font-black tracking-[0.16em] text-[#D8A871] print:text-[#9A5F2F]">추천 시작</p>
           <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
             <p className="text-[1.7rem] font-black leading-tight tracking-tight text-white print:text-slate-900">{report.gradeLabel}</p>
-            <p className="text-[1.08rem] font-black tabular-nums text-[#E6C396] print:text-[#9A5F2F]">{report.priceFrom}</p>
+            <p data-ax-price className="text-[0.98rem] font-black text-[#E6C396] print:text-[#9A5F2F]">비용은 상담 때 안내</p>
           </div>
           <p className="mt-1.5 break-keep text-[0.98rem] leading-relaxed text-slate-300 print:text-slate-700">{report.gradeDesc}</p>
         </div>
@@ -322,7 +322,6 @@ export default function AxFitReportView({ report, submitted, consultationConsent
               >
                 <span className="block text-[0.7rem] font-bold opacity-80">{isStart ? '여기서 시작' : isTarget ? '목표' : `STEP ${i + 1}`}</span>
                 <span className="mt-0.5 block text-[0.9rem] font-black sm:text-[0.98rem]">{PACKAGE_META[g].label}</span>
-                <span className="mt-0.5 block text-[0.68rem] font-semibold tabular-nums opacity-80 sm:text-[0.74rem]">{PACKAGE_META[g].price}</span>
               </li>
             )
           })}

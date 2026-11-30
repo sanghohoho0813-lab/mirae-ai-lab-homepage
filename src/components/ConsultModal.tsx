@@ -543,7 +543,7 @@ export default function ConsultModal({
       {isAx && (
         <>
           <p className="mt-2.5 rounded-lg bg-white px-3 py-2 text-[0.78rem] leading-relaxed text-slate-500 ring-1 ring-blue-100">
-            컨설팅비 100만원으로 기업 분석, 자금 전략, AX 실행 설계를 먼저 진행합니다. 본개발비는 자금 조달 뒤 구현 수준에 맞춰 정산합니다. 조달 결과와 금액은 기관 심사에 따라 달라집니다. 상담 접수만으로는 비용이 들지 않으며, 유료 컨설팅은 적합성 검토 후 별도 계약과 결제로 시작합니다.
+            기업 분석, 자금 전략, AX 실행 설계를 먼저 진행하고, 비용은 상담 때 안내해 드립니다. 본개발비는 자금 조달 뒤 구현 수준에 맞춰 정산합니다. 조달 결과와 금액은 기관 심사에 따라 달라집니다. 상담 접수만으로는 비용이 들지 않으며, 유료 컨설팅은 적합성 검토 후 별도 계약과 결제로 시작합니다.
           </p>
           <div className="mt-3">
             <p className="mb-1.5 text-[0.82rem] font-semibold text-slate-500">희망 구현단계 <span className="font-normal text-slate-400">(선택 · 진단 후 정해도 돼요)</span></p>

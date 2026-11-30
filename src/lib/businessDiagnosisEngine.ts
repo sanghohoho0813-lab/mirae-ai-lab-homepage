@@ -1,6 +1,6 @@
 // 3분 AX Fit — 추천 엔진.
 // 답을 보고 세 가지 상품 중 '어디서 시작할지'와 '결국 어디까지 갈지'를 정한다.
-//   MVP 500만원부터 · 플랫폼형 1,500만원부터 · 풀 패키지(AX + 플랫폼) 3,000만원부터
+//   MVP · 플랫폼형 · 풀 패키지(AX + 플랫폼). 가격은 입증 자료가 쌓일 때까지 화면에 내지 않는다(대표님 요청 2026-11-30) — '비용은 상담 때 안내'
 // ⚠️ 승인·선정 가능성을 판단하지 않는다. 상담 전에 범위를 맞추기 위한 안내다.
 //
 // 규칙
@@ -34,7 +34,7 @@ export const PACKAGE_META: Record<AxFitGrade, { label: string; ro: string; short
     label: 'MVP',
     ro: 'MVP로',
     short: '보여 줄 시제품',
-    price: '500만원부터',
+    price: '비용은 상담 때 안내',
     desc: '꼭 필요한 기능만 담아 실제로 눌러 볼 수 있게 만든 화면이에요. 심사·투자 자리에서도 켜서 보여 줄 수 있어요.',
     headline: '작게, 꼭 필요한 화면 하나부터 만드는 게 맞아요.',
   },
@@ -42,7 +42,7 @@ export const PACKAGE_META: Record<AxFitGrade, { label: string; ro: string; short
     label: '플랫폼형',
     ro: '플랫폼형으로',
     short: '고객이 쓰는 화면',
-    price: '1,500만원부터',
+    price: '비용은 상담 때 안내',
     desc: '고객·거래처가 직접 주문하고 예약하는 화면이에요. 쓰는 만큼 데이터가 쌓여요.',
     headline: '고객이 쓰는 플랫폼부터 여는 게 맞아요.',
   },
@@ -50,7 +50,7 @@ export const PACKAGE_META: Record<AxFitGrade, { label: string; ro: string; short
     label: '풀 패키지',
     ro: '풀 패키지로',
     short: 'AX + 플랫폼',
-    price: '3,000만원부터',
+    price: '비용은 상담 때 안내',
     desc: '회사 운영(AX)과 고객 플랫폼을 한 번에 이어요. 회사 현황과 AI 판단이 대표님 폰 한 화면에 나와요.',
     headline: 'AX와 플랫폼을 함께 잇는 풀 패키지가 맞아요.',
   },

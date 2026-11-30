@@ -35,7 +35,6 @@ export default function DiagnosisStart({ hasSaved, onStart, onResume }: Props) {
             <span className="text-[0.72rem] font-black tracking-[0.12em] text-[#94602F] sm:text-[0.78rem]">STEP {i + 1}</span>
             <span className="mt-1 break-keep text-[1.02rem] font-black leading-tight text-slate-900 sm:text-[1.2rem]">{c.label}</span>
             <span className="mt-0.5 break-keep text-[0.8rem] font-semibold leading-snug text-slate-500 sm:text-[0.9rem]">{c.short}</span>
-            <span className="mt-auto pt-2 text-[0.8rem] font-black tabular-nums text-[#9A5F2F] sm:text-[0.92rem]">{c.price}</span>
           </li>
         ))}
       </ol>

@@ -92,7 +92,7 @@ function Bubble({ m }: { m: ChatMsg }) {
   const time = <span className="shrink-0 pb-0.5 text-[0.7rem] tabular-nums text-[#4E5968]">{m.hm}</span>
   return (
     <div className={`flex flex-col ${me ? 'items-end' : 'items-start'}`}>
-      <p className="mb-1 text-[0.76rem] font-semibold text-[#3B4654]">{me ? '김 팀장' : '고객사'}</p>
+      <p className="mb-1 text-[0.76rem] font-semibold text-[#3B4654]">{me ? '김 팀장' : `고객사 ${m.who ?? ''}`.trim()}</p>
       <div className={`flex max-w-[94%] items-end gap-1.5 ${me ? 'flex-row' : 'flex-row-reverse'}`}>
         {time}
         <div className={`rounded-[14px] px-3 py-2 text-[0.92rem] leading-relaxed text-[#191919] shadow-[0_1px_1px_rgba(0,0,0,0.06)] ${me ? 'rounded-tr-[4px] bg-[#FEE500]' : 'rounded-tl-[4px] bg-white'}`}>
@@ -396,7 +396,7 @@ export default function CaseMedwastePage() {
             </Fold>
 
             <Fold id="scenes" open={open.has('scenes')} onToggle={toggle} no={3} title={`그날의 대화 ${CASE_SCENES.length}장면`} sub="거절을 미리 예상한 날부터 약정 소식까지">
-              <p className="text-[0.92rem] text-[#646E78]">노란 말풍선이 김 팀장, 흰 말풍선이 고객사입니다.</p>
+              <p className="text-[0.92rem] text-[#646E78]">노란 말풍선이 김 팀장, 흰 말풍선이 고객사(대표님·이사님)입니다.</p>
               <div className="grid items-start gap-3 sm:grid-cols-2">
                 {CASE_SCENES.map((s) => (
                   <article key={s.date} data-case-scene className="flex flex-col gap-3 rounded-xl bg-[#B2C7D9] p-3.5">
@@ -452,11 +452,39 @@ export default function CaseMedwastePage() {
               />
             </Fold>
 
-            <Fold id="system" open={open.has('system')} onToggle={toggle} no={5} title="직접 만든 운영 시스템" sub="사무 업무 하루 3~4시간 → 약 1시간">
+            <Fold id="system" open={open.has('system')} onToggle={toggle} no={5} title="직접 만든 운영 시스템(AX·플랫폼)" sub="사무 업무 하루 3~4시간 → 약 1시간">
               <p className="leading-relaxed text-[#4A535D]">심사에서 설명할 근거가 필요했고, 무엇보다 현장의 반복 업무가 많았습니다. 김 팀장이 설계부터 개발·검증까지 직접 맡았습니다.</p>
               <div data-case-motto className="rounded-xl bg-[#171B20] px-5 py-4 text-white">
                 <p className="text-[0.82rem] font-bold text-[#E6C396]">이 시스템을 만든 이유</p>
                 <p className="mt-1.5 break-keep text-[1.12rem] font-extrabold leading-snug">현장에서 한 번 입력한 정보가 회사의 다음 업무까지 이어지게.</p>
+              </div>
+              <SubHead>실제 화면</SubHead>
+              <p className="leading-relaxed text-[#4A535D]">
+                화면은 실제 운영 시스템 그대로이고, 숫자는 예시 데이터로 띄웠습니다. 회사·병원 이름과 금액, 로고는 흐리게 가렸습니다.
+              </p>
+              <div data-case-ops className="flex flex-col gap-4">
+                <ZoomFigure
+                  src="/business/ax/case-medwaste-ops-pc.webp"
+                  w={2000}
+                  h={1000}
+                  alt="대표님·직원이 쓰는 운영 대시보드 — PC 화면과 휴대전화 화면을 나란히 보는 모습(이름·금액 가림)"
+                  caption="대표님·직원이 쓰는 운영 화면. PC와 휴대전화 화면을 나란히 띄워, 한쪽에서 옮기면 다른 쪽도 따라갑니다"
+                  onOpen={openZoom}
+                />
+                <div className="flex flex-col gap-4 sm:grid sm:grid-cols-[13rem_minmax(0,1fr)] sm:items-center">
+                  <div className="w-[13rem] max-w-full self-center sm:w-auto">
+                    <ZoomFigure src="/business/ax/case-medwaste-ops-hospital.webp" w={880} h={2000} alt="병원 담당자가 보는 휴대전화 화면(병원 이름 가림)" caption="병원 담당자 화면" onOpen={openZoom} />
+                  </div>
+                  <div className="flex min-w-0 flex-col gap-2 rounded-xl bg-[#F7F4EF] px-4 py-4 sm:px-5">
+                    <p className="break-keep font-extrabold text-[#171B20]">병원 담당자는 휴대전화로 봅니다</p>
+                    <ul className="flex flex-col gap-1.5 text-[0.94rem] leading-relaxed text-[#4A535D]">
+                      <li className="break-keep">· 다음 수거일을 지난 수거일과 수거 주기로 계산해 먼저 보여 줍니다</li>
+                      <li className="break-keep">· 긴급수거·추가수거·자재 요청을 전화 대신 바로 보냅니다</li>
+                      <li className="break-keep">· 수거 이력, 정산·청구, 증빙자료를 병원이 직접 찾아봅니다</li>
+                      <li className="break-keep">· 병원에서 보낸 요청은 회사 PC 요청함에 바로 뜹니다</li>
+                    </ul>
+                  </div>
+                </div>
               </div>
               <SubHead>업무가 이어지는 순서</SubHead>
               <ol className="flex flex-wrap items-center gap-1.5" aria-label="업무 흐름">

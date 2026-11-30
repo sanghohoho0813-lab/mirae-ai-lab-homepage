@@ -417,10 +417,11 @@ export const FUNDING_TARGET_CHOICES = ['1억원 미만', '1억원 이상', '2억
 
 /** 상담 모달 — 선택형 구현단계(선택사항).
  *  운영형 본개발 3단계(axPackages.AX_BUILD_STAGES)와 같은 이름·금액을 쓴다. 권장 표시는 두지 않는다. */
+// 상담 창 '희망 구현단계' — 가격은 상담 때 안내(대표님 요청 2026-11-30: 입증 자료가 쌓일 때까지 AX 가격은 숨긴다)
 export const BUILD_LEVEL_CHOICES = [
-  'STEP 1 시연형 화면 완성 (500만원)',
-  'STEP 2 핵심업무 작동형 (1,000만원)',
-  'STEP 3 운영형 확장 (1,500만원)',
+  'STEP 1 시연형 화면 완성',
+  'STEP 2 핵심업무 작동형',
+  'STEP 3 운영형 확장',
   '진단 후 결정',
 ] as const
 
