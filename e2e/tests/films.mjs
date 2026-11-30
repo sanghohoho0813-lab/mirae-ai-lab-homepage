@@ -339,7 +339,7 @@ for (const W of [390, 1280]) {
       openHead: getComputedStyle(document.querySelector('#timeline > summary')).backgroundColor,
     }))
     ok('대화는 카카오톡 색(노란 말풍선) · 펼친 칸 제목 줄은 먹색', look.me === 'rgb(254, 229, 0)' && look.openHead === 'rgb(23, 27, 32)', JSON.stringify(look))
-    ok('컨설턴트 대신 김 팀장 · 쉬운 비유(지역 대회 → 국가대표 선발 명단) · 여정 요약 · 예전 표현 없음', all.includes('김 팀장') && !/컨설턴트|조기축구|동네|일곱 걸음|월정액|시스템이 잰|단체 대화방 원문/.test(all) && (await text(p, '[data-case-analogy]')).includes('국가대표 선발 명단에 벤치 교체 멤버로') && (await text(p, '[data-case-analogy]')).includes('저희의 다음 목표') && all.includes('229일의 여정 한눈에 보기'))
+    ok('컨설턴트 대신 김 팀장 · 쉬운 비유(처음으로 국가대표 발탁 → 다음 목표 리틀·퍼스트펭귄 → 최종 목표 유니콘) · 여정 요약 · 예전 표현 없음', all.includes('김 팀장') && !/컨설턴트|조기축구|동네|일곱 걸음|월정액|시스템이 잰|단체 대화방 원문/.test(all) && (await (async () => { const a = await text(p, '[data-case-analogy]'); return ['성장 잠재력을 인정받아 처음으로 국가대표에 발탁된 셈', '리틀펭귄·퍼스트펭귄', '저희의 다음 목표', '세계 무대에서 활약하는 유니콘', '저희의 최종 목표'].every((k) => a.includes(k)) && !a.includes('벤치') })()) && all.includes('229일의 여정 한눈에 보기'))
     ok('이 기간에 만든 자료 21건', (await p.locator('#made li').count()) === 21)
     const whole = await p.evaluate(() => document.querySelector('[data-case-page] main').textContent)
     // 출발점 · 쌓은 근거 · 결과 — ①② 번호, 한 줄에 하나씩(가운뎃점 없음)
@@ -368,7 +368,7 @@ for (const W of [390, 1280]) {
     ok('양식 미리 보기: 24쪽을 스크롤로 넘김(휠 → 2쪽, 다음 → 3쪽, 16쪽 메모) · 이전·다음 단추 안 가려짐 · 메모 글자 크게 · 내려받기 링크 없음 · 저장 막음', f1?.count === '1 / 24' && f1.sheets === 24 && f1.w > 800 && f1.barVisible && fw?.count === '2 / 24' && fw.top > f1.top && f3?.count === '3 / 24' && f16?.count === '16 / 24' && f16.barVisible && memo?.t.includes('뉴본펭귄용 양식을 다시') && memo.fs >= 13.5 && f1.links === 0 && f1.drag === 'false' && noSave, JSON.stringify([f1, fw, f3, f16, memo, noSave]))
     await p.goBack(); await p.waitForTimeout(400)
     ok('양식 미리 보기 중 뒤로 가기 → 미리 보기만 닫히고 페이지 그대로', (await p.locator('[data-case-form-view]').count()) === 0 && new URL(p.url()).pathname === CASE, p.url())
-    ok('IR: 김 팀장은 개발자로서 대표님·이사님과 함께 참관 · 현장 실사 뒤 보완 · 8월 5일 대표님/이사님 구분', whole.includes('김 팀장은 개발자로서 대표님·이사님과 함께 참관했습니다.') && whole.includes('현장 실사 뒤 사업계획서 보완') && whole.includes('고객사 대표님') && whole.includes('고객사 이사님') && !whole.includes('거절 사유를 미리 맞') && whole.includes('예상되는 거절 사유를 미리 안내드렸다') && !/대표님 내외|대표 내외/.test(whole))
+    ok('IR: 김 팀장은 개발자로서 대표님·이사님과 함께 참관 · 현장 실사 뒤 보완 · 8월 5일 대표님/이사님 구분', whole.includes('김 팀장은 개발자로서 대표님·이사님과 함께 참관했습니다.') && whole.includes('현장 실사 뒤 사업계획서 보완') && whole.includes('고객사 대표님') && whole.includes('고객사 이사님') && !whole.includes('거절 사유를 미리 맞') && whole.includes('예상되는 거절 사유를 미리 안내드렸다'))
     ok('활동 그래프·달력·원고·내려받기 없음', (await p.locator('svg[role=img], [data-case-page] canvas, a[download]').count()) === 0 && !/\.(pdf|png|md)(\?|$)/.test((await p.locator('[data-case-page] a').evaluateAll((as) => as.map((a) => a.getAttribute('href')).join(' '))) || '') && !/원고|내려받기/.test(all))
     ok('회사·사람 이름 · 번호 · 금액 · 저장소 주소 · 금지 표현 없음', !/비원|beonemirae|KPJK|github|vercel|○○|●|TAO-|2026D|10-2026|\d{3}-\d{2}-\d{5}|010-?\d|@[a-z]|2억|3억|무조건|보장|특허 등록|벤처인증/i.test(all))
     ok('가로 넘침 없음(모두 펼친 뒤)', (await overflow(p)) <= 0)

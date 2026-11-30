@@ -461,7 +461,10 @@ export default function CaseMedwastePage() {
             <div data-case-analogy className="rounded-xl border border-[#EADBC4] bg-[#FBF6EE] px-4 py-3">
               <p className={`text-[0.84rem] font-bold ${BRONZE}`}>쉽게 말하면</p>
               <p className="mt-1 break-keep leading-relaxed text-[#171B20]">
-                지역 대회에서 뛰던 무명 선수가 <b>국가대표 선발 명단에 벤치 교체 멤버로 이름을 올린 셈</b>입니다. 주전 멤버라고 볼 수 있는 퍼스트펭귄·유니콘이 저희의 다음 목표입니다 <span aria-hidden>🐧</span>
+                지역 대회에서 뛰던 무명 선수가 <b>성장 잠재력을 인정받아 처음으로 국가대표에 발탁된 셈</b>입니다.
+              </p>
+              <p className="mt-2 break-keep leading-relaxed text-[#343B44]">
+                이제 이 기업을 대표님 내외와 함께 국가대표 주전에 비유할 수 있는 <b className="text-[#171B20]">리틀펭귄·퍼스트펭귄</b> 기업으로 성장시키는 것이 저희의 다음 목표이며, 나아가 세계 무대에서 활약하는 <b className="text-[#171B20]">유니콘</b> 기업으로 성장시키는 것이 저희의 최종 목표입니다. <span aria-hidden>🐧</span>
               </p>
             </div>
             <p className="leading-[1.8] text-[#343B44]">
