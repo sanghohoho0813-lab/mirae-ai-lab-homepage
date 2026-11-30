@@ -1,9 +1,9 @@
 // 실제 프로젝트 1편 사례 기록 — /business-services/cases/medical-waste
 // AX 페이지 '실제 프로젝트 1편' 결과 상자의 [자세히 보기]에서 온다.
 // 색: 미래AI랩 브랜드(먹색 · 아이보리 · 샴페인 골드). 번호는 먹색 바탕에 골드 숫자. 대화만 카카오톡 색.
-// 순서: 결론(+ 쉬운 비유) → 출발점·근거·결과 세 칸 → 3분 요약(229일의 여정) → '자세히 보기' 여섯 칸(눌러서 펼침) → 최종 선정.
+// 순서: 결론(+ 쉬운 비유) → 출발점·근거·결과 세 칸(①② 번호 줄바꿈) → 3분 요약(229일의 여정) → 선정 확인 자료(선정서는 따로 없음 · IR 직후 메일 · 양식 미리 보기) → '자세히 보기' 여섯 칸(눌러서 펼침) → 최종 선정.
 // 글자는 다른 페이지보다 1.1배(머리띠·본문에 zoom) · 글꼴은 노토산스(Noto Sans KR). 펼친 칸은 제목 줄이 먹색으로 바뀌어 칸마다 확실히 구분된다.
-// 뒤로 가기: 칸을 펼치거나 서류를 크게 볼 때 표시 칸(miraeFold · miraeZoom)을 하나 쌓아, 뒤로 가면 페이지를 떠나지 않고 방금 연 것만 닫힌다.
+// 뒤로 가기: 칸을 펼치거나 서류를 크게 볼 때 · 양식 미리 보기를 열 때 표시 칸(miraeFold · miraeZoom · miraeForm)을 하나 쌓아, 뒤로 가면 페이지를 떠나지 않고 방금 연 것만 닫힌다.
 // 내용은 data/caseMedwaste.ts — 회사·사람 이름, 연락처, 번호, 금액, 저장소 주소는 넣지 않는다. 내려받기 없음.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
@@ -32,6 +32,17 @@ const LINE = 'border-[#E7E1D8]'
 const card = `rounded-2xl border ${LINE} bg-white`
 const BRONZE = 'text-[#8B5A2B]' // 밝은 바탕 위 골드 글자(읽히는 진한 골드)
 const TL_COUNT = CASE_TIMELINE.reduce((n, g) => n + g.rows.length, 0)
+const CIRCLED = ['①', '②', '③', '④', '⑤', '⑥']
+// 결론 아래 세 칸 — 가운뎃점으로 잇지 않고 ①② 번호를 붙여 한 줄에 하나씩
+const STATUS = [
+  { t: '출발점', dot: 'bg-[#9AA3AD]', items: ['부채비율 6,925%', '업력 4년차', '매출 5억대', '자본잠식 막 해소', '정책자금 2회 거절'] },
+  { t: '쌓은 근거', dot: 'bg-[#D8A871]', items: ['연구전담부서(4.20)', '특허 출원(6.4)', '운영 시스템(6.30~)', '벤처기업확인(8.5)'] },
+  { t: '결과', dot: 'bg-[#171B20]', items: ['뉴본펭귄 최종 선정(11.19)', '보증 약정(11.24)', '보증 100%', '보증료 0.7%'] },
+]
+// 신보가 IR 직후 보낸 사업계획서 양식(혁신스타트업용) — 작성 전 빈 양식. 미리 보기만(내려받기 링크 없음)
+const FORM_PAGES = 24
+const FORM_MEMO_PAGE = 16
+const formSrc = (n: number) => `/business/ax/case-medwaste-form/p${String(n).padStart(2, '0')}.webp`
 
 function Num({ v, label, strong = false }: { v: string; label: string; strong?: boolean }) {
   return (
@@ -112,6 +123,108 @@ function Bubble({ m }: { m: ChatMsg }) {
 
 type Zoom = { src: string; alt: string } | null
 
+function ProofHead({ n, title }: { n: number; title: string }) {
+  return (
+    <h3 className="grid grid-cols-[30px_minmax(0,1fr)] items-center gap-2.5 text-[1.06rem] font-extrabold text-[#171B20]">
+      <span aria-hidden className="grid h-[30px] w-[30px] place-items-center rounded-full bg-[#171B20] text-[1rem] font-extrabold text-[#E6C396]">
+        {CIRCLED[n]}
+      </span>
+      <span className="break-keep">{title}</span>
+    </h3>
+  )
+}
+
+/** 신보 양식 미리 보기 — 한 쪽씩 넘겨 본다. 내려받기 링크 없음 · 길게 눌러 저장·끌어 놓기 막음. 16쪽에는 메모 */
+function FormViewer({ page, onPage, onClose }: { page: number; onPage: (n: number) => void; onClose: () => void }) {
+  const go = (d: number) => onPage(Math.min(FORM_PAGES, Math.max(1, page + d)))
+  const touchX = useRef<number | null>(null)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+      else if (e.key === 'ArrowRight') go(1)
+      else if (e.key === 'ArrowLeft') go(-1)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+  useEffect(() => {
+    // 다음·이전 쪽을 미리 받아 둔다
+    for (const n of [page - 1, page + 1]) if (n >= 1 && n <= FORM_PAGES) new Image().src = formSrc(n)
+  }, [page])
+  useEffect(() => {
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = prev
+    }
+  }, [])
+  const memo = page === FORM_MEMO_PAGE
+  return (
+    <div role="dialog" aria-modal="true" aria-label="신보 사업계획서 양식(혁신스타트업용) 미리 보기" data-case-form-view className="fixed inset-0 z-50 flex flex-col bg-[#0B0E12] text-white [font-family:'Noto_Sans_KR','Apple_SD_Gothic_Neo','Malgun_Gothic',sans-serif]">
+      <div className="flex items-center gap-3 border-b border-white/10 px-4 py-2.5">
+        <p className="min-w-0 flex-1 break-keep text-[0.92rem] font-bold leading-snug text-slate-200">
+          신보 사업계획서 양식(혁신스타트업용) <span className="font-normal text-slate-400">· 작성 전 빈 양식</span>
+        </p>
+        <button type="button" onClick={onClose} className="min-h-11 shrink-0 rounded-full bg-white/15 px-4 font-bold text-white ring-1 ring-white/30 hover:bg-white/25">
+          닫기 ✕
+        </button>
+      </div>
+      <div
+        className="flex min-h-0 flex-1 items-center justify-center p-3 select-none [-webkit-touch-callout:none]"
+        onContextMenu={(e) => e.preventDefault()}
+        onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
+        onTouchEnd={(e) => {
+          if (touchX.current === null) return
+          const dx = e.changedTouches[0].clientX - touchX.current
+          touchX.current = null
+          if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1)
+        }}
+      >
+        <div className="relative max-h-full max-w-full">
+          <img
+            key={page}
+            src={formSrc(page)}
+            width={910}
+            height={1287}
+            alt={`양식 ${page}쪽`}
+            draggable={false}
+            data-case-form-page={page}
+            className="block h-auto max-h-[calc(100dvh-140px)] w-auto max-w-full rounded-md bg-white shadow-2xl"
+          />
+          {memo && (
+            <>
+              <span aria-hidden className="pointer-events-none absolute left-[13.5%] top-[9.3%] h-[4.6%] w-[73%] rounded-md ring-[3px] ring-[#E0A53C]" />
+              <div data-case-form-memo className="absolute left-[33%] top-[19.5%] w-[min(64%,330px)] -rotate-1 rounded-md bg-[#FFF1A8] px-3 py-2 sm:py-2.5 text-[#3A2E12] shadow-[0_6px_18px_rgba(0,0,0,0.35)]">
+                <p className="text-[0.78rem] font-extrabold">메모 · 김 팀장</p>
+                <p className="mt-0.5 break-keep text-[0.76rem] leading-snug sm:text-[0.82rem]">
+                  처음 받은 양식이라 '리틀펭귄 / 퍼스트펭귄 / Pre-ICON 보증용'으로 적혀 있어요. 그 뒤 신보에서 뉴본펭귄용 양식을 다시 보내 주셔서, 실제 제출본 26쪽에는 '뉴본펭귄 보증용'으로 적혀 있습니다.
+                </p>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-2 border-t border-white/10 px-4 py-2.5">
+        <button type="button" onClick={() => go(-1)} disabled={page <= 1} aria-label="이전 쪽" className="min-h-11 rounded-full bg-white/15 px-4 font-bold ring-1 ring-white/25 disabled:opacity-35">
+          ‹ 이전
+        </button>
+        <span data-case-form-count className="min-w-[4.5em] text-center font-bold tabular-nums">
+          {page} / {FORM_PAGES}
+        </span>
+        <button type="button" onClick={() => go(1)} disabled={page >= FORM_PAGES} aria-label="다음 쪽" className="min-h-11 rounded-full bg-white/15 px-4 font-bold ring-1 ring-white/25 disabled:opacity-35">
+          다음 ›
+        </button>
+        {!memo && (
+          <button type="button" data-case-form-jump onClick={() => onPage(FORM_MEMO_PAGE)} className="min-h-11 rounded-full bg-[#D8A871] px-4 font-bold text-[#171B20]">
+            16쪽 메모 보기
+          </button>
+        )}
+        <p className="w-full text-center text-[0.76rem] text-slate-400">미리 보기 전용 · 한글 파일을 화면용으로 바꾼 것이라 글꼴·줄 간격은 원본과 조금 다를 수 있습니다</p>
+      </div>
+    </div>
+  )
+}
+
 function ZoomFigure({ src, w, h, alt, caption, onOpen }: { src: string; w: number; h: number; alt: string; caption: string; onOpen: (z: Zoom) => void }) {
   return (
     <figure className="flex flex-col gap-2">
@@ -125,7 +238,7 @@ function ZoomFigure({ src, w, h, alt, caption, onOpen }: { src: string; w: numbe
   )
 }
 
-type HistoryMark = { miraeFold?: string; miraeZoom?: boolean } | null
+type HistoryMark = { miraeFold?: string; miraeZoom?: boolean; miraeForm?: boolean } | null
 
 /** 자세히 보기 칸 열림 — 펼칠 때마다 표시 칸을 쌓고, 뒤로 가면 마지막에 연 칸부터 닫는다 */
 function useFolds() {
@@ -206,6 +319,23 @@ export default function CaseMedwastePage() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [zoom])
+  // 양식 미리 보기 — 열 때 표시 칸(miraeForm)을 하나 쌓아, 뒤로 가면 미리 보기만 닫힌다
+  const [formPage, setFormPage] = useState<number | null>(null)
+  const openForm = (n: number) => {
+    if (!(window.history.state as HistoryMark)?.miraeForm) window.history.pushState({ ...(window.history.state ?? {}), miraeForm: true }, '')
+    setFormPage(n)
+  }
+  const closeForm = () => {
+    setFormPage(null)
+    if ((window.history.state as HistoryMark)?.miraeForm) window.history.back()
+  }
+  useEffect(() => {
+    const onPop = () => {
+      if (!(window.history.state as HistoryMark)?.miraeForm) setFormPage(null)
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
   // 노토산스 — 이 페이지에서만 불러온다
   useEffect(() => {
     if (document.getElementById('font-noto-sans-kr')) return
@@ -292,18 +422,23 @@ export default function CaseMedwastePage() {
           </div>
 
           {/* 출발점 · 근거 · 결과 */}
-          <div className="grid gap-2.5 sm:grid-cols-3">
-            {[
-              ['출발점', 'bg-[#9AA3AD]', '부채비율 6,925% · 업력 4년차 · 매출 5억대 · 자본잠식 막 해소 · 정책자금 2회 거절'],
-              ['쌓은 근거', 'bg-[#D8A871]', '연구전담부서(4.20) · 특허 출원(6.4) · 운영 시스템(6.30~) · 벤처기업확인(8.5)'],
-              ['결과', 'bg-[#171B20]', '뉴본펭귄 최종 선정(11.19) · 보증 약정(11.24) · 보증 100% · 보증료 0.7%'],
-            ].map(([t, c, b]) => (
+          <div data-case-status className="grid gap-2.5 sm:grid-cols-3">
+            {STATUS.map(({ t, dot, items }) => (
               <div key={t} className={`${card} rounded-xl px-4 py-3`}>
                 <p className="flex items-center gap-2 text-[1rem] font-extrabold">
-                  <span aria-hidden className={`h-2.5 w-2.5 rounded-full ${c}`} />
+                  <span aria-hidden className={`h-2.5 w-2.5 rounded-full ${dot}`} />
                   {t}
                 </p>
-                <p className="mt-1 break-keep text-[0.9rem] leading-relaxed text-[#4A535D]">{b}</p>
+                <ol className="mt-1.5 flex flex-col gap-1 text-[0.92rem] leading-snug text-[#4A535D]">
+                  {items.map((x, i) => (
+                    <li key={x} className="grid grid-cols-[1.25em_minmax(0,1fr)] gap-1">
+                      <span aria-hidden className={`font-bold ${BRONZE}`}>
+                        {CIRCLED[i]}
+                      </span>
+                      <span className="break-keep">{x}</span>
+                    </li>
+                  ))}
+                </ol>
               </div>
             ))}
           </div>
@@ -343,6 +478,79 @@ export default function CaseMedwastePage() {
                   </li>
                 ))}
               </ol>
+            </div>
+          </section>
+
+          {/* 선정 확인 자료 — 늘 보인다. 따로 나온 선정서가 없어서, 일반 지점 보증과 다른 길이었다는 자료를 모았다 */}
+          <section data-case-proof id="proof" aria-labelledby="case-proof-h" className={`${card} overflow-hidden`}>
+            <div className="flex flex-wrap items-center gap-2.5 bg-[#171B20] px-5 py-3.5 sm:px-6">
+              <h2 id="case-proof-h" className="text-[1.16rem] font-extrabold text-white">
+                선정서는 따로 있나요?
+              </h2>
+              <span className="rounded-full bg-[#D8A871] px-2.5 py-px text-[0.76rem] font-bold text-[#171B20]">확인 자료</span>
+            </div>
+            <div className="flex flex-col gap-5 p-5 sm:p-6">
+              <p className="break-keep rounded-xl border border-[#EADBC4] bg-[#FBF6EE] px-4 py-3.5 leading-[1.75] text-[#343B44]">
+                <b className="text-[#171B20]">따로 발급된 선정서는 없습니다.</b> 보증 내역에도 '뉴본펭귄'이라는 이름은 적혀 있지 않습니다. 그래서 일반 지점 보증과 다른 길이었다는 것을 확인할 수 있는 자료를 남아 있는 그대로 모았습니다.
+              </p>
+              <ol className="flex flex-col gap-6">
+                <li className="flex flex-col gap-3">
+                  <ProofHead n={0} title="IR 직후 신보 스타트업지점에서 온 서류 안내 메일" />
+                  <p className="break-keep leading-relaxed text-[#4A535D]">
+                    10월 16일(금) 10시 53분, IR 발표·시연 한 시간쯤 뒤에 보증심사 서류 안내 메일이 왔습니다. 첨부는 <b className="text-[#171B20]">혁신스타트업용 사업계획서 양식</b>, 채권·채무 현황, 자료제출 매뉴얼, 제출서류 안내 4종입니다. 메일은 이사님이 받아 김 팀장에게 전달해 주신 한 통입니다.
+                  </p>
+                  <ZoomFigure
+                    src="/business/ax/case-medwaste-kodit-mail.webp"
+                    w={890}
+                    h={1088}
+                    alt="신용보증기금 보증심사 서류 안내 메일과 첨부 4종(보낸 사람·받는 사람 이름과 연락처, 회사명 가림)"
+                    caption="보낸 사람·받는 사람 이름과 연락처, 회사명은 가렸습니다"
+                    onOpen={openZoom}
+                  />
+                </li>
+                <li className="flex flex-col gap-3">
+                  <ProofHead n={1} title="신보가 보낸 사업계획서 양식(혁신스타트업용) 24쪽" />
+                  <p className="break-keep leading-relaxed text-[#4A535D]">
+                    일반 보증 신청 서류와는 다른 혁신스타트업용 양식입니다. 핵심기술, 기술개발 과정, 독창성, 매출 전망과 근거까지 쓰게 되어 있습니다. 저희가 채우기 전의 빈 양식을 1쪽부터 그대로 넘겨 볼 수 있습니다.
+                  </p>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      data-case-form-open
+                      onClick={() => openForm(1)}
+                      className="min-h-11 rounded-full bg-[#171B20] px-5 text-[0.98rem] font-bold text-[#E6C396] ring-1 ring-[#D8A871]/50 transition hover:bg-[#2C3138]"
+                    >
+                      양식 미리 보기 · {FORM_PAGES}쪽
+                    </button>
+                    <span className="text-[0.86rem] text-[#646E78]">미리 보기 전용이에요. 파일은 받을 수 없습니다</span>
+                  </div>
+                </li>
+                <li className="flex flex-col gap-3">
+                  <ProofHead n={2} title="처음 받은 양식과 실제 제출본의 머리말" />
+                  <p className="break-keep leading-relaxed text-[#4A535D]">
+                    처음 받은 양식 16쪽 위에는 <b className="text-[#171B20]">'리틀펭귄 / 퍼스트펭귄 / Pre-ICON 보증용'</b>이라고 적혀 있었습니다. 그 뒤 신보에서 뉴본펭귄용 양식을 다시 보내 주셨고(10월 28일 대화 “뉴본펭귄으로 된걸로 왔더라구요”), 실제 제출한 사업계획서 26쪽 위에는 <b className="text-[#171B20]">'뉴본펭귄 보증용 (사업계획서 별첨)'</b>이라고 적혀 있습니다.
+                  </p>
+                  <div data-case-form-heads className="grid gap-3 sm:grid-cols-2">
+                    <button type="button" onClick={() => openForm(FORM_MEMO_PAGE)} className="flex flex-col gap-1.5 rounded-xl bg-[#ECE6DC] p-2 text-left transition-shadow hover:shadow-md" aria-label="처음 받은 양식 16쪽을 미리 보기로 열기">
+                      <img src="/business/ax/case-medwaste-form-p16-head.webp" width={830} height={168} loading="lazy" alt="처음 받은 양식 16쪽 머리말: 리틀펭귄 / 퍼스트펭귄 / Pre-ICON 보증용 (사업계획서 별첨)" className="block h-auto w-full rounded-lg bg-white" />
+                      <span className="px-1 text-[0.86rem] text-[#646E78]">
+                        처음 받은 양식 · 16쪽 <span className={`font-semibold ${BRONZE}`}>· 눌러서 양식 보기</span>
+                      </span>
+                    </button>
+                    <figure className="flex flex-col gap-1.5 rounded-xl bg-[#ECE6DC] p-2">
+                      <img src="/business/ax/case-medwaste-final-p26-head.webp" width={830} height={168} loading="lazy" alt="실제 제출한 사업계획서 26쪽 머리말: 뉴본펭귄 보증용 (사업계획서 별첨)" className="block h-auto w-full rounded-lg bg-white" />
+                      <figcaption className="px-1 text-[0.86rem] text-[#646E78]">실제 제출본 · 26쪽 (11월 5일 최종본, 머리말만)</figcaption>
+                    </figure>
+                  </div>
+                </li>
+                <li className="flex flex-col gap-3">
+                  <ProofHead n={3} title="선정 소식과 보증 약정" />
+                  <p className="break-keep leading-relaxed text-[#4A535D]">
+                    11월 19일 오전에 결재가 진행 중이라는 소식을 들었고, 그날 오후 선정됐습니다(선정 소식은 다음 날 전달받았습니다). 11월 24일 보증 약정을 맺었고, 보증 비율 100%·보증료 0.7%로 일반 보증(보통 90% 내외)과 조건이 다릅니다.
+                  </p>
+                </li>
+              </ol>
+              <p className="text-[0.86rem] text-[#646E78]">자료는 이름·연락처·번호를 가린 것 말고는 손대지 않았습니다.</p>
             </div>
           </section>
 
@@ -584,6 +792,8 @@ export default function CaseMedwastePage() {
 
       <LegalFooter />
       <KakaoFloat />
+
+      {formPage !== null && <FormViewer page={formPage} onPage={setFormPage} onClose={closeForm} />}
 
       {/* 서류 크게 보기 */}
       {zoom && (
