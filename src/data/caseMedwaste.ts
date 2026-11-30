@@ -139,7 +139,7 @@ export const CASE_SCENES: readonly { date: string; wd: string; title: string; ni
   {
     date: '4월 15일',
     wd: '수',
-    title: '거절 사유를 미리 맞혔다',
+    title: '예상되는 거절 사유를 미리 안내드렸다',
     msgs: [
       { r: 'me', hm: '14:58', cut: true, text: "그리고 기관에서 지금 유일하게 거절할만한 사유는\n앞서 말씀드렸듯이 '부채비율' 이 현재로서는 거의 유일해보입니다." },
       { r: 'them', who: '이사', hm: '15:28', text: '네 알겠습니다! 고생하셨어요~~~~' },

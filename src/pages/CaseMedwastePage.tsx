@@ -40,9 +40,38 @@ const STATUS = [
   { t: '결과', dot: 'bg-[#171B20]', items: ['뉴본펭귄 최종 선정(11.19)', '보증 약정(11.24)', '보증 100%', '보증료 0.7%'] },
 ]
 // 신보가 IR 직후 보낸 사업계획서 양식(혁신스타트업용) — 작성 전 빈 양식. 미리 보기만(내려받기 링크 없음)
-const FORM_PAGES = 24
-const FORM_MEMO_PAGE = 16
-const formSrc = (n: number) => `/business/ax/case-medwaste-form/p${String(n).padStart(2, '0')}.webp`
+const pad2 = (n: number) => String(n).padStart(2, '0')
+type DocKey = 'form' | 'plan'
+type Memo = { page: number; ring: string; note: string; text: string; jump: string }
+const DOCS: Record<DocKey, { title: string; sub: string; pages: number; src: (n: number) => string; memo: Memo }> = {
+  form: {
+    title: '신보 사업계획서 양식(혁신스타트업용)',
+    sub: '작성 전 빈 양식',
+    pages: 24,
+    src: (n) => `/business/ax/case-medwaste-form/p${pad2(n)}.webp`,
+    memo: {
+      page: 16,
+      ring: 'left-[13.5%] top-[9.3%] h-[4.6%] w-[73%]',
+      note: 'left-[26%] top-[19.5%]',
+      text: "처음 받은 양식이라 '리틀펭귄 / 퍼스트펭귄 / Pre-ICON 보증용'으로 적혀 있어요. 그 뒤 신보에서 뉴본펭귄용 양식을 다시 보내 주셔서, 실제 제출본 26쪽에는 '뉴본펭귄 보증용'으로 적혀 있습니다.",
+      jump: '16쪽 메모 보기',
+    },
+  },
+  plan: {
+    title: '신보에 낸 사업계획서(혁신스타트업용) 33쪽',
+    sub: '양식 글자만 보이고, 작성한 내용은 흐리게',
+    pages: 33,
+    src: (n) => `/business/ax/case-medwaste-plan/p${pad2(n)}.webp`,
+    memo: {
+      page: 26,
+      ring: 'left-[9.5%] top-[9.6%] h-[4.4%] w-[43%]',
+      note: 'left-[30%] top-[48%]',
+      text: "뉴본펭귄용으로 다시 받은 양식에 작성한 제출본이라, 26쪽 위에 '뉴본펭귄 보증용'이라고 적혀 있어요.",
+      jump: '26쪽 메모 보기',
+    },
+  },
+}
+const planThumb = (n: number) => `/business/ax/case-medwaste-plan/s/p${pad2(n)}.webp`
 
 function Num({ v, label, strong = false }: { v: string; label: string; strong?: boolean }) {
   return (
@@ -103,7 +132,7 @@ function Bubble({ m }: { m: ChatMsg }) {
   const time = <span className="shrink-0 pb-0.5 text-[0.7rem] tabular-nums text-[#4E5968]">{m.hm}</span>
   return (
     <div className={`flex flex-col ${me ? 'items-end' : 'items-start'}`}>
-      <p className="mb-1 text-[0.76rem] font-semibold text-[#3B4654]">{me ? '김 팀장' : `고객사 ${m.who ?? ''}`.trim()}</p>
+      <p className="mb-1 text-[0.76rem] font-semibold text-[#3B4654]">{me ? '김 팀장' : m.who ? `고객사 ${m.who}님` : '고객사'}</p>
       <div className={`flex max-w-[94%] items-end gap-1.5 ${me ? 'flex-row' : 'flex-row-reverse'}`}>
         {time}
         <div className={`rounded-[14px] px-3 py-2 text-[0.92rem] leading-relaxed text-[#191919] shadow-[0_1px_1px_rgba(0,0,0,0.06)] ${me ? 'rounded-tr-[4px] bg-[#FEE500]' : 'rounded-tl-[4px] bg-white'}`}>
@@ -136,7 +165,11 @@ function ProofHead({ n, title }: { n: number; title: string }) {
 
 /** 신보 양식 미리 보기 — 스크롤(마우스 휠·손가락)로 쭉 내리면 한 쪽씩 넘어간다. 이전·다음 단추도 있다.
  *  내려받기 링크 없음 · 길게 눌러 저장·끌어 놓기 막음. 16쪽에는 김 팀장 메모 */
-function FormViewer({ page, onClose }: { page: number; onClose: () => void }) {
+function FormViewer({ doc, page, onClose }: { doc: DocKey; page: number; onClose: () => void }) {
+  const D = DOCS[doc]
+  const FORM_PAGES = D.pages
+  const formSrc = D.src
+  const FORM_MEMO_PAGE = D.memo.page
   const box = useRef<HTMLDivElement>(null)
   const [cur, setCur] = useState(page)
   const [h, setH] = useState(0)
@@ -197,10 +230,10 @@ function FormViewer({ page, onClose }: { page: number; onClose: () => void }) {
   }, [])
   const sheetH = Math.max(240, h - 28)
   return (
-    <div role="dialog" aria-modal="true" aria-label="신보 사업계획서 양식(혁신스타트업용) 미리 보기" data-case-form-view className="fixed inset-0 z-50 flex flex-col bg-[#0B0E12] text-white [font-family:'Noto_Sans_KR','Apple_SD_Gothic_Neo','Malgun_Gothic',sans-serif]">
+    <div role="dialog" aria-modal="true" aria-label={`${D.title} 미리 보기`} data-case-form-view={doc} className="fixed inset-0 z-50 flex flex-col bg-[#0B0E12] text-white [font-family:'Noto_Sans_KR','Apple_SD_Gothic_Neo','Malgun_Gothic',sans-serif]">
       <div className="flex shrink-0 items-center gap-3 border-b border-white/10 px-4 py-2.5 pt-[max(0.625rem,env(safe-area-inset-top))]">
         <p className="min-w-0 flex-1 break-keep text-[0.92rem] font-bold leading-snug text-slate-200">
-          신보 사업계획서 양식(혁신스타트업용) <span className="font-normal text-slate-400">· 작성 전 빈 양식 · 스크롤하면 넘어가요</span>
+          {D.title} <span className="font-normal text-slate-400">· {D.sub} · 스크롤하면 넘어가요</span>
         </p>
         <button type="button" onClick={onClose} className="min-h-11 shrink-0 rounded-full bg-white/15 px-4 font-bold text-white ring-1 ring-white/30 hover:bg-white/25">
           닫기 ✕
@@ -228,11 +261,11 @@ function FormViewer({ page, onClose }: { page: number; onClose: () => void }) {
               />
               {n === FORM_MEMO_PAGE && (
                 <>
-                  <span aria-hidden className="pointer-events-none absolute left-[13.5%] top-[9.3%] h-[4.6%] w-[73%] rounded-md ring-[3px] ring-[#E0A53C]" />
-                  <div data-case-form-memo className="absolute left-[26%] top-[19.5%] w-[min(72%,400px)] -rotate-1 rounded-md bg-[#FFF1A8] px-3.5 py-2.5 text-[#3A2E12] shadow-[0_6px_18px_rgba(0,0,0,0.35)] sm:py-3">
+                  <span aria-hidden className={`pointer-events-none absolute ${D.memo.ring} rounded-md ring-[3px] ring-[#E0A53C]`} />
+                  <div data-case-form-memo className={`absolute ${D.memo.note} w-[min(72%,400px)] -rotate-1 rounded-md bg-[#FFF1A8] px-3.5 py-2.5 text-[#3A2E12] shadow-[0_6px_18px_rgba(0,0,0,0.35)] sm:py-3`}>
                     <p className="text-[0.86rem] font-extrabold sm:text-[0.95rem]">메모 · 김 팀장</p>
                     <p className="mt-1 break-keep text-[0.86rem] leading-snug sm:text-[0.98rem]">
-                      처음 받은 양식이라 '리틀펭귄 / 퍼스트펭귄 / Pre-ICON 보증용'으로 적혀 있어요. 그 뒤 신보에서 뉴본펭귄용 양식을 다시 보내 주셔서, 실제 제출본 26쪽에는 '뉴본펭귄 보증용'으로 적혀 있습니다.
+                      {D.memo.text}
                     </p>
                   </div>
                 </>
@@ -253,10 +286,12 @@ function FormViewer({ page, onClose }: { page: number; onClose: () => void }) {
         </button>
         {cur !== FORM_MEMO_PAGE && (
           <button type="button" data-case-form-jump onClick={() => goto(FORM_MEMO_PAGE)} className="min-h-11 rounded-full bg-[#D8A871] px-4 font-bold text-[#171B20]">
-            16쪽 메모 보기
+            {D.memo.jump}
           </button>
         )}
-        <p className="w-full text-center text-[0.76rem] text-slate-400">미리 보기 전용 · 한글 파일을 화면용으로 바꾼 것이라 글꼴·줄 간격은 원본과 조금 다를 수 있습니다</p>
+        <p className="w-full text-center text-[0.76rem] text-slate-400">
+          {doc === 'form' ? '미리 보기 전용 · 한글 파일을 화면용으로 바꾼 것이라 글꼴·줄 간격은 원본과 조금 다를 수 있습니다' : '미리 보기 전용 · 회사·사람 이름, 번호, 금액과 작성한 내용은 모두 흐리게 가렸습니다'}
+        </p>
       </div>
     </div>
   )
@@ -357,18 +392,19 @@ export default function CaseMedwastePage() {
     return () => window.removeEventListener('keydown', onKey)
   }, [zoom])
   // 양식 미리 보기 — 열 때 표시 칸(miraeForm)을 하나 쌓아, 뒤로 가면 미리 보기만 닫힌다
-  const [formPage, setFormPage] = useState<number | null>(null)
-  const openForm = (n: number) => {
+  const [formView, setFormView] = useState<{ doc: DocKey; page: number } | null>(null)
+  const openDoc = (doc: DocKey, page: number) => {
     if (!(window.history.state as HistoryMark)?.miraeForm) window.history.pushState({ ...(window.history.state ?? {}), miraeForm: true }, '')
-    setFormPage(n)
+    setFormView({ doc, page })
   }
+  const openForm = (n: number) => openDoc('form', n)
   const closeForm = () => {
-    setFormPage(null)
+    setFormView(null)
     if ((window.history.state as HistoryMark)?.miraeForm) window.history.back()
   }
   useEffect(() => {
     const onPop = () => {
-      if (!(window.history.state as HistoryMark)?.miraeForm) setFormPage(null)
+      if (!(window.history.state as HistoryMark)?.miraeForm) setFormView(null)
     }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
@@ -575,7 +611,7 @@ export default function CaseMedwastePage() {
                       onClick={() => openForm(1)}
                       className="min-h-11 rounded-full bg-[#171B20] px-5 text-[0.98rem] font-bold text-[#E6C396] ring-1 ring-[#D8A871]/50 transition hover:bg-[#2C3138]"
                     >
-                      양식 미리 보기 · {FORM_PAGES}쪽
+                      양식 미리 보기 · {DOCS.form.pages}쪽
                     </button>
                     <span className="text-[0.86rem] text-[#646E78]">미리 보기 전용이에요. 파일은 받을 수 없습니다</span>
                   </div>
@@ -586,7 +622,7 @@ export default function CaseMedwastePage() {
                     처음 받은 양식 16쪽 위에는 <b className="text-[#171B20]">'리틀펭귄 / 퍼스트펭귄 / Pre-ICON 보증용'</b>이라고 적혀 있었습니다. 그 뒤 신보에서 뉴본펭귄용 양식을 다시 보내 주셨고(10월 28일 대화 “뉴본펭귄으로 된걸로 왔더라구요”), 실제 제출한 사업계획서 26쪽 위에는 <b className="text-[#171B20]">'뉴본펭귄 보증용 (사업계획서 별첨)'</b>이라고 적혀 있습니다.
                   </p>
                   <div data-case-form-heads className="grid gap-3 sm:grid-cols-2">
-                    <button type="button" onClick={() => openForm(FORM_MEMO_PAGE)} className="flex flex-col gap-1.5 rounded-xl bg-[#ECE6DC] p-2 text-left transition-shadow hover:shadow-md" aria-label="처음 받은 양식 16쪽을 미리 보기로 열기">
+                    <button type="button" onClick={() => openForm(DOCS.form.memo.page)} className="flex flex-col gap-1.5 rounded-xl bg-[#ECE6DC] p-2 text-left transition-shadow hover:shadow-md" aria-label="처음 받은 양식 16쪽을 미리 보기로 열기">
                       <img src="/business/ax/case-medwaste-form-p16-head.webp" width={830} height={168} loading="lazy" alt="처음 받은 양식 16쪽 머리말: 리틀펭귄 / 퍼스트펭귄 / Pre-ICON 보증용 (사업계획서 별첨)" className="block h-auto w-full rounded-lg bg-white" />
                       <span className="px-1 text-[0.86rem] text-[#646E78]">
                         처음 받은 양식 · 16쪽 <span className={`font-semibold ${BRONZE}`}>· 눌러서 양식 보기</span>
@@ -704,7 +740,29 @@ export default function CaseMedwastePage() {
                   </li>
                 ))}
               </ul>
-              <ZoomFigure src="/business/ax/case-medwaste-plan.webp" w={1412} h={1390} alt="신보에 낸 사업계획서 33쪽(흐림 처리)" caption="사업계획서 33쪽(흐림 처리)" onOpen={openZoom} />
+              <div data-case-plan className="flex flex-col gap-3">
+                <p className="text-[0.92rem] leading-relaxed text-[#4A535D]">
+                  양식에 원래 있는 칸 이름과 안내문은 그대로 보이고, 저희가 쓴 내용과 회사·사람 이름, 번호, 금액은 흐리게 가렸습니다. 쪽을 누르면 크게 넘겨 볼 수 있어요.
+                </p>
+                <ul className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
+                  {Array.from({ length: 11 }, (_, i) => i + 1).map((n) => (
+                    <li key={n}>
+                      <button type="button" data-case-plan-thumb={n} onClick={() => openDoc('plan', n)} className="group/t relative block w-full overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-[#E7E1D8] transition hover:-translate-y-0.5 hover:shadow-md" aria-label={`사업계획서 ${n}쪽 크게 보기`}>
+                        <img src={planThumb(n)} width={300} height={424} loading="lazy" alt={`사업계획서 ${n}쪽(작성 내용 흐림)`} draggable={false} className="block h-auto w-full select-none" />
+                        <span className="absolute bottom-1.5 left-1.5 rounded bg-[#171B20]/85 px-1.5 text-[0.72rem] font-bold tabular-nums text-[#E6C396]">{n}</span>
+                      </button>
+                    </li>
+                  ))}
+                  <li>
+                    <button type="button" data-case-plan-open onClick={() => openDoc('plan', 12)} className="grid h-full min-h-[120px] w-full place-items-center rounded-lg bg-[#171B20] px-2 text-center text-[0.9rem] font-bold leading-snug text-[#E6C396] ring-1 ring-[#D8A871]/50 transition hover:bg-[#2C3138]">
+                      <span>
+                        +22쪽 더
+                        <span className="mt-1 block text-[0.8rem] font-semibold text-slate-300">12~33쪽 넘겨 보기 ›</span>
+                      </span>
+                    </button>
+                  </li>
+                </ul>
+              </div>
               <ZoomFigure
                 src="/business/ax/case-medwaste-certs.webp"
                 w={1848}
@@ -848,7 +906,7 @@ export default function CaseMedwastePage() {
       <LegalFooter />
       <KakaoFloat />
 
-      {formPage !== null && <FormViewer page={formPage} onClose={closeForm} />}
+      {formView && <FormViewer key={formView.doc} doc={formView.doc} page={formView.page} onClose={closeForm} />}
 
       {/* 서류 크게 보기 */}
       {zoom && (
