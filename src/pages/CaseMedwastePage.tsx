@@ -18,6 +18,7 @@ import {
   CASE_PLAN,
   CASE_RULES,
   CASE_SCENES,
+  CASE_SPECIAL,
   CASE_STATS as S,
   CASE_STEPS,
   CASE_TIMELINE,
@@ -176,7 +177,7 @@ function useFolds() {
 
 export default function CaseMedwastePage() {
   usePageMeta(
-    '부채비율 6,925% 회사가 신용보증기금 뉴본펭귄에 선정되기까지 | 미래 AI 랩 고객 사례',
+    '부채비율 6,925% 회사가 신용보증기금 뉴본펭귄(최대 10억)에 선정되기까지 | 미래 AI 랩 고객 사례',
     '의료폐기물 수거·운반 기업과 함께한 229일. 정책자금 두 번 거절 뒤 연구전담부서·특허 출원·벤처기업확인·직접 만든 운영 시스템으로 근거를 쌓아 신보 뉴본펭귄에 최종 선정됐습니다.',
     CASE_MEDWASTE_PATH,
   )
@@ -237,7 +238,7 @@ export default function CaseMedwastePage() {
               MIRAE AI LAB · 고객 사례
             </p>
             <h1 className="break-keep text-[1.7rem] font-extrabold leading-[1.32] tracking-tight sm:text-[2.15rem]">
-              부채비율 6,925% 회사가 신용보증기금 뉴본펭귄에 선정되기까지
+              부채비율 6,925% 회사가 신용보증기금 뉴본펭귄(최대 10억)에 선정되기까지
             </h1>
             <p className="max-w-[60ch] break-keep text-[1rem] leading-relaxed text-slate-300">
               의료폐기물 수거·운반 기업과 4월 10일부터 11월 24일 보증 약정까지 함께한 {S.spanDays}일의 기록입니다.
@@ -257,12 +258,27 @@ export default function CaseMedwastePage() {
             <div data-case-analogy className="rounded-xl border border-[#EADBC4] bg-[#FBF6EE] px-4 py-3">
               <p className={`text-[0.84rem] font-bold ${BRONZE}`}>쉽게 말하면</p>
               <p className="mt-1 break-keep leading-relaxed text-[#171B20]">
-                지역 대회에서 뛰던 무명 선수가 <b>국가대표 선발 명단에 교체 멤버로 이름을 올린 셈</b>입니다. 주전에 해당하는 퍼스트펭귄·유니콘이 다음 목표입니다.
+                지역 대회에서 뛰던 무명 선수가 <b>국가대표 선발 명단에 벤치 교체 멤버로 이름을 올린 셈</b>입니다. 주전 멤버라고 볼 수 있는 퍼스트펭귄·유니콘이 저희의 다음 목표입니다 <span aria-hidden>🐧</span>
               </p>
             </div>
             <p className="leading-[1.8] text-[#343B44]">
               업력 4년차, 2023·2024년 자본잠식, 작년 매출 5억대, 부채비율 6,925%. 봄에는 정책자금 두 곳에서 모두 거절됐습니다. 그 뒤 <b className="text-[#171B20]">연구개발전담부서, 특허 출원, 벤처기업확인, 직접 만든 운영 시스템</b>으로 기술 기업이라는 근거를 하나씩 쌓아, 신용보증기금 스타트업지점의 <b className="text-[#171B20]">뉴본펭귄(최대 10억원 프로그램)</b>에 선정됐습니다.
             </p>
+            <div data-case-special className="rounded-xl bg-[#171B20] px-4 py-4 text-white sm:px-5">
+              <p className="text-[0.86rem] font-bold text-[#E6C396]">이 사례가 특별한 이유</p>
+              <ul className="mt-2.5 flex flex-col gap-2.5">
+                {CASE_SPECIAL.map(([t, b]) => (
+                  <li key={t} className="grid grid-cols-[22px_minmax(0,1fr)] items-start gap-2.5">
+                    <span aria-hidden className="mt-[0.18em] grid h-[22px] w-[22px] place-items-center rounded-full bg-[#D8A871] text-[0.72rem] font-black text-[#171B20]">
+                      ✓
+                    </span>
+                    <p className="break-keep leading-relaxed text-slate-300">
+                      <b className="text-white">{t}</b> {b}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </div>
             <div className="grid gap-2.5 sm:grid-cols-2">
               <p className="rounded-xl bg-[#F7F4EF] px-4 py-3 leading-relaxed">
                 <span className={`block text-[0.84rem] font-bold ${BRONZE}`}>11월 24일 보증 약정</span>

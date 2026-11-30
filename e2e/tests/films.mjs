@@ -283,7 +283,9 @@ for (const W of [390, 1280]) {
     await p.locator('#real-project-1 [data-film-result-more]').click()
     await p.waitForURL(`**${CASE}`); await p.waitForTimeout(600)
     ok('AX 페이지 [자세히 보기] → 사례 기록 페이지 맨 위', new URL(p.url()).pathname === CASE && (await p.evaluate(() => scrollY)) < 5)
-    ok('제목: 부채비율 6,925% 회사가 신용보증기금 뉴본펭귄에 선정되기까지', (await text(p, 'h1')) === '부채비율 6,925% 회사가 신용보증기금 뉴본펭귄에 선정되기까지')
+    ok('제목: 부채비율 6,925% 회사가 신용보증기금 뉴본펭귄(최대 10억)에 선정되기까지', (await text(p, 'h1')) === '부채비율 6,925% 회사가 신용보증기금 뉴본펭귄(최대 10억)에 선정되기까지')
+    const special = await text(p, '[data-case-special]')
+    ok('이 사례가 특별한 이유 5가지(같은 업종 사례 없음 · 서비스업→기술 기업 · 전국에서 드문 선정 · 기술 근거 · 첫 적용) · 찾아본 범위로만 말함', (await p.locator('[data-case-special] li').count()) === 5 && /2026년 11월 말 기준/.test(special) && /찾아본 범위/.test(special) && /처음 적용/.test(special) && !/전무|유일|최초/.test(special), special.slice(0, 120))
     const top = await p.evaluate(() => ({
       answer: document.querySelector('[data-case-answer]')?.innerText.includes('11월 19일, 신보 뉴본펭귄에 최종 선정됐습니다.'),
       brief: !!document.querySelector('[data-case-brief]') && document.querySelector('[data-case-brief]').getBoundingClientRect().height > 200,
@@ -328,7 +330,7 @@ for (const W of [390, 1280]) {
       openHead: getComputedStyle(document.querySelector('#timeline > summary')).backgroundColor,
     }))
     ok('대화는 카카오톡 색(노란 말풍선) · 펼친 칸 제목 줄은 먹색', look.me === 'rgb(254, 229, 0)' && look.openHead === 'rgb(23, 27, 32)', JSON.stringify(look))
-    ok('컨설턴트 대신 김 팀장 · 쉬운 비유(지역 대회 → 국가대표 선발 명단) · 여정 요약 · 예전 표현 없음', all.includes('김 팀장') && !/컨설턴트|조기축구|동네|일곱 걸음|월정액|시스템이 잰|단체 대화방 원문/.test(all) && (await text(p, '[data-case-analogy]')).includes('국가대표 선발 명단에 교체 멤버로') && all.includes('229일의 여정 한눈에 보기'))
+    ok('컨설턴트 대신 김 팀장 · 쉬운 비유(지역 대회 → 국가대표 선발 명단) · 여정 요약 · 예전 표현 없음', all.includes('김 팀장') && !/컨설턴트|조기축구|동네|일곱 걸음|월정액|시스템이 잰|단체 대화방 원문/.test(all) && (await text(p, '[data-case-analogy]')).includes('국가대표 선발 명단에 벤치 교체 멤버로') && (await text(p, '[data-case-analogy]')).includes('저희의 다음 목표') && all.includes('229일의 여정 한눈에 보기'))
     ok('이 기간에 만든 자료 21건', (await p.locator('#made li').count()) === 21)
     ok('활동 그래프·달력·원고·내려받기 없음', (await p.locator('svg[role=img], [data-case-page] canvas, a[download]').count()) === 0 && !/\.(pdf|png|md)(\?|$)/.test((await p.locator('[data-case-page] a').evaluateAll((as) => as.map((a) => a.getAttribute('href')).join(' '))) || '') && !/원고|내려받기/.test(all))
     ok('회사·사람 이름 · 번호 · 금액 · 저장소 주소 · 금지 표현 없음', !/비원|beonemirae|KPJK|github|vercel|○○|●|TAO-|2026D|10-2026|\d{3}-\d{2}-\d{5}|010-?\d|@[a-z]|2억|3억|무조건|보장|특허 등록|벤처인증/i.test(all))
