@@ -134,23 +134,60 @@ function ProofHead({ n, title }: { n: number; title: string }) {
   )
 }
 
-/** 신보 양식 미리 보기 — 한 쪽씩 넘겨 본다. 내려받기 링크 없음 · 길게 눌러 저장·끌어 놓기 막음. 16쪽에는 메모 */
-function FormViewer({ page, onPage, onClose }: { page: number; onPage: (n: number) => void; onClose: () => void }) {
-  const go = (d: number) => onPage(Math.min(FORM_PAGES, Math.max(1, page + d)))
-  const touchX = useRef<number | null>(null)
+/** 신보 양식 미리 보기 — 스크롤(마우스 휠·손가락)로 쭉 내리면 한 쪽씩 넘어간다. 이전·다음 단추도 있다.
+ *  내려받기 링크 없음 · 길게 눌러 저장·끌어 놓기 막음. 16쪽에는 김 팀장 메모 */
+function FormViewer({ page, onClose }: { page: number; onClose: () => void }) {
+  const box = useRef<HTMLDivElement>(null)
+  const [cur, setCur] = useState(page)
+  const [h, setH] = useState(0)
+  const pages = Array.from({ length: FORM_PAGES }, (_, i) => i + 1)
+  const goto = (n: number, smooth = true) => {
+    const t = Math.min(FORM_PAGES, Math.max(1, n))
+    box.current?.querySelector(`[data-form-sheet="${t}"]`)?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'center' })
+    setCur(t)
+  }
+  // 쪽 높이 = 보는 칸 높이(한 화면에 한 쪽)
+  useEffect(() => {
+    const el = box.current
+    if (!el) return
+    const fit = () => setH(el.clientHeight)
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  // 처음 연 쪽으로
+  useEffect(() => {
+    if (h) goto(page, false)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [h > 0])
+  // 지금 보이는 쪽 번호
+  useEffect(() => {
+    const el = box.current
+    if (!el) return
+    const io = new IntersectionObserver(
+      (es) => {
+        for (const e of es) if (e.isIntersecting) setCur(Number((e.target as HTMLElement).dataset.formSheet))
+      },
+      { root: el, threshold: 0.55 },
+    )
+    el.querySelectorAll('[data-form-sheet]').forEach((n) => io.observe(n))
+    return () => io.disconnect()
+  }, [])
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
-      else if (e.key === 'ArrowRight') go(1)
-      else if (e.key === 'ArrowLeft') go(-1)
+      else if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown') {
+        e.preventDefault()
+        goto(cur + 1)
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
+        e.preventDefault()
+        goto(cur - 1)
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   })
-  useEffect(() => {
-    // 다음·이전 쪽을 미리 받아 둔다
-    for (const n of [page - 1, page + 1]) if (n >= 1 && n <= FORM_PAGES) new Image().src = formSrc(n)
-  }, [page])
   useEffect(() => {
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
@@ -158,64 +195,64 @@ function FormViewer({ page, onPage, onClose }: { page: number; onPage: (n: numbe
       document.body.style.overflow = prev
     }
   }, [])
-  const memo = page === FORM_MEMO_PAGE
+  const sheetH = Math.max(240, h - 28)
   return (
     <div role="dialog" aria-modal="true" aria-label="신보 사업계획서 양식(혁신스타트업용) 미리 보기" data-case-form-view className="fixed inset-0 z-50 flex flex-col bg-[#0B0E12] text-white [font-family:'Noto_Sans_KR','Apple_SD_Gothic_Neo','Malgun_Gothic',sans-serif]">
-      <div className="flex items-center gap-3 border-b border-white/10 px-4 py-2.5">
+      <div className="flex shrink-0 items-center gap-3 border-b border-white/10 px-4 py-2.5 pt-[max(0.625rem,env(safe-area-inset-top))]">
         <p className="min-w-0 flex-1 break-keep text-[0.92rem] font-bold leading-snug text-slate-200">
-          신보 사업계획서 양식(혁신스타트업용) <span className="font-normal text-slate-400">· 작성 전 빈 양식</span>
+          신보 사업계획서 양식(혁신스타트업용) <span className="font-normal text-slate-400">· 작성 전 빈 양식 · 스크롤하면 넘어가요</span>
         </p>
         <button type="button" onClick={onClose} className="min-h-11 shrink-0 rounded-full bg-white/15 px-4 font-bold text-white ring-1 ring-white/30 hover:bg-white/25">
           닫기 ✕
         </button>
       </div>
       <div
-        className="flex min-h-0 flex-1 items-center justify-center p-3 select-none [-webkit-touch-callout:none]"
+        ref={box}
+        data-case-form-scroll
+        className="min-h-0 flex-1 snap-y snap-mandatory overflow-y-auto overscroll-contain select-none [-webkit-touch-callout:none]"
         onContextMenu={(e) => e.preventDefault()}
-        onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
-        onTouchEnd={(e) => {
-          if (touchX.current === null) return
-          const dx = e.changedTouches[0].clientX - touchX.current
-          touchX.current = null
-          if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1)
-        }}
       >
-        <div className="relative max-h-full max-w-full">
-          <img
-            key={page}
-            src={formSrc(page)}
-            width={910}
-            height={1287}
-            alt={`양식 ${page}쪽`}
-            draggable={false}
-            data-case-form-page={page}
-            className="block h-auto max-h-[calc(100dvh-140px)] w-auto max-w-full rounded-md bg-white shadow-2xl"
-          />
-          {memo && (
-            <>
-              <span aria-hidden className="pointer-events-none absolute left-[13.5%] top-[9.3%] h-[4.6%] w-[73%] rounded-md ring-[3px] ring-[#E0A53C]" />
-              <div data-case-form-memo className="absolute left-[33%] top-[19.5%] w-[min(64%,330px)] -rotate-1 rounded-md bg-[#FFF1A8] px-3 py-2 sm:py-2.5 text-[#3A2E12] shadow-[0_6px_18px_rgba(0,0,0,0.35)]">
-                <p className="text-[0.78rem] font-extrabold">메모 · 김 팀장</p>
-                <p className="mt-0.5 break-keep text-[0.76rem] leading-snug sm:text-[0.82rem]">
-                  처음 받은 양식이라 '리틀펭귄 / 퍼스트펭귄 / Pre-ICON 보증용'으로 적혀 있어요. 그 뒤 신보에서 뉴본펭귄용 양식을 다시 보내 주셔서, 실제 제출본 26쪽에는 '뉴본펭귄 보증용'으로 적혀 있습니다.
-                </p>
-              </div>
-            </>
-          )}
-        </div>
+        {pages.map((n) => (
+          <div key={n} data-form-sheet={n} className="flex snap-center justify-center px-3 py-3.5">
+            <div className="relative max-w-full">
+              <img
+                src={formSrc(n)}
+                width={910}
+                height={1287}
+                loading={Math.abs(n - page) <= 1 ? 'eager' : 'lazy'}
+                alt={`양식 ${n}쪽`}
+                draggable={false}
+                data-case-form-page={n}
+                style={{ maxHeight: sheetH }}
+                className="block h-auto w-auto max-w-full rounded-md bg-white shadow-2xl"
+              />
+              {n === FORM_MEMO_PAGE && (
+                <>
+                  <span aria-hidden className="pointer-events-none absolute left-[13.5%] top-[9.3%] h-[4.6%] w-[73%] rounded-md ring-[3px] ring-[#E0A53C]" />
+                  <div data-case-form-memo className="absolute left-[26%] top-[19.5%] w-[min(72%,400px)] -rotate-1 rounded-md bg-[#FFF1A8] px-3.5 py-2.5 text-[#3A2E12] shadow-[0_6px_18px_rgba(0,0,0,0.35)] sm:py-3">
+                    <p className="text-[0.86rem] font-extrabold sm:text-[0.95rem]">메모 · 김 팀장</p>
+                    <p className="mt-1 break-keep text-[0.86rem] leading-snug sm:text-[0.98rem]">
+                      처음 받은 양식이라 '리틀펭귄 / 퍼스트펭귄 / Pre-ICON 보증용'으로 적혀 있어요. 그 뒤 신보에서 뉴본펭귄용 양식을 다시 보내 주셔서, 실제 제출본 26쪽에는 '뉴본펭귄 보증용'으로 적혀 있습니다.
+                    </p>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        ))}
       </div>
-      <div className="flex flex-wrap items-center justify-center gap-2 border-t border-white/10 px-4 py-2.5">
-        <button type="button" onClick={() => go(-1)} disabled={page <= 1} aria-label="이전 쪽" className="min-h-11 rounded-full bg-white/15 px-4 font-bold ring-1 ring-white/25 disabled:opacity-35">
+      <div className="flex shrink-0 flex-wrap items-center justify-center gap-2 border-t border-white/10 bg-[#0B0E12] px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
+        <button type="button" onClick={() => goto(cur - 1)} disabled={cur <= 1} aria-label="이전 쪽" className="min-h-11 rounded-full bg-white/15 px-4 font-bold ring-1 ring-white/25 disabled:opacity-35">
           ‹ 이전
         </button>
         <span data-case-form-count className="min-w-[4.5em] text-center font-bold tabular-nums">
-          {page} / {FORM_PAGES}
+          {cur} / {FORM_PAGES}
         </span>
-        <button type="button" onClick={() => go(1)} disabled={page >= FORM_PAGES} aria-label="다음 쪽" className="min-h-11 rounded-full bg-white/15 px-4 font-bold ring-1 ring-white/25 disabled:opacity-35">
+        <button type="button" onClick={() => goto(cur + 1)} disabled={cur >= FORM_PAGES} aria-label="다음 쪽" className="min-h-11 rounded-full bg-white/15 px-4 font-bold ring-1 ring-white/25 disabled:opacity-35">
           다음 ›
         </button>
-        {!memo && (
-          <button type="button" data-case-form-jump onClick={() => onPage(FORM_MEMO_PAGE)} className="min-h-11 rounded-full bg-[#D8A871] px-4 font-bold text-[#171B20]">
+        {cur !== FORM_MEMO_PAGE && (
+          <button type="button" data-case-form-jump onClick={() => goto(FORM_MEMO_PAGE)} className="min-h-11 rounded-full bg-[#D8A871] px-4 font-bold text-[#171B20]">
             16쪽 메모 보기
           </button>
         )}
@@ -481,14 +518,32 @@ export default function CaseMedwastePage() {
             </div>
           </section>
 
-          {/* 선정 확인 자료 — 늘 보인다. 따로 나온 선정서가 없어서, 일반 지점 보증과 다른 길이었다는 자료를 모았다 */}
-          <section data-case-proof id="proof" aria-labelledby="case-proof-h" className={`${card} overflow-hidden`}>
-            <div className="flex flex-wrap items-center gap-2.5 bg-[#171B20] px-5 py-3.5 sm:px-6">
-              <h2 id="case-proof-h" className="text-[1.16rem] font-extrabold text-white">
-                선정서는 따로 있나요?
-              </h2>
-              <span className="rounded-full bg-[#D8A871] px-2.5 py-px text-[0.76rem] font-bold text-[#171B20]">확인 자료</span>
-            </div>
+          {/* 선정 확인 자료 — 처음엔 접혀 있다. 따로 나온 선정서가 없어서, 일반 지점 보증과 다른 길이었다는 자료를 모았다 */}
+          <details data-case-proof id="proof" open={open.has('proof')} className={`group ${card} scroll-mt-20 overflow-hidden`}>
+            <summary
+              onClick={(e) => {
+                e.preventDefault()
+                toggle('proof')
+              }}
+              className="flex cursor-pointer list-none items-center gap-3 bg-[#171B20] px-5 py-4 sm:px-6 [&::-webkit-details-marker]:hidden"
+            >
+              <span className="min-w-0 flex-1">
+                <span className="flex flex-wrap items-center gap-2.5">
+                  <h2 id="case-proof-h" className="text-[1.16rem] font-extrabold text-white">
+                    선정서는 따로 있나요?
+                  </h2>
+                  <span className="rounded-full bg-[#D8A871] px-2.5 py-px text-[0.76rem] font-bold text-[#171B20]">확인 자료</span>
+                </span>
+                <span className="mt-1 block break-keep text-[0.9rem] leading-snug text-slate-300">따로 발급된 선정서는 없습니다. 대신 확인할 수 있는 자료 4가지를 모았어요.</span>
+              </span>
+              <span className="shrink-0 whitespace-nowrap rounded-full border border-[#D8A871] px-3 py-1.5 text-[0.84rem] font-bold text-[#E6C396] group-open:bg-[#D8A871] group-open:text-[#171B20]">
+                <span className="group-open:hidden">펼쳐 보기</span>
+                <span className="hidden group-open:inline">접기</span>
+                <span aria-hidden className="ml-1 inline-block transition-transform group-open:rotate-180">
+                  ▾
+                </span>
+              </span>
+            </summary>
             <div className="flex flex-col gap-5 p-5 sm:p-6">
               <p className="break-keep rounded-xl border border-[#EADBC4] bg-[#FBF6EE] px-4 py-3.5 leading-[1.75] text-[#343B44]">
                 <b className="text-[#171B20]">따로 발급된 선정서는 없습니다.</b> 보증 내역에도 '뉴본펭귄'이라는 이름은 적혀 있지 않습니다. 그래서 일반 지점 보증과 다른 길이었다는 것을 확인할 수 있는 자료를 남아 있는 그대로 모았습니다.
@@ -497,14 +552,14 @@ export default function CaseMedwastePage() {
                 <li className="flex flex-col gap-3">
                   <ProofHead n={0} title="IR 직후 신보 스타트업지점에서 온 서류 안내 메일" />
                   <p className="break-keep leading-relaxed text-[#4A535D]">
-                    10월 16일(금) 10시 53분, IR 발표·시연 한 시간쯤 뒤에 보증심사 서류 안내 메일이 왔습니다. 첨부는 <b className="text-[#171B20]">혁신스타트업용 사업계획서 양식</b>, 채권·채무 현황, 자료제출 매뉴얼, 제출서류 안내 4종입니다. 메일은 이사님이 받아 김 팀장에게 전달해 주신 한 통입니다.
+                    10월 16일(금) 10시 53분, IR 발표·시연을 마치고 10~15분 만에 보증심사 서류 안내 메일이 왔습니다. 첨부는 <b className="text-[#171B20]">혁신스타트업용 사업계획서 양식</b>, 채권·채무 현황, 자료제출 매뉴얼, 제출서류 안내 4종입니다. 메일은 이사님이 받아 김 팀장에게 전달해 주신 한 통입니다.
                   </p>
                   <ZoomFigure
                     src="/business/ax/case-medwaste-kodit-mail.webp"
                     w={890}
                     h={1088}
-                    alt="신용보증기금 보증심사 서류 안내 메일과 첨부 4종(보낸 사람·받는 사람 이름과 연락처, 회사명 가림)"
-                    caption="보낸 사람·받는 사람 이름과 연락처, 회사명은 가렸습니다"
+                    alt="신용보증기금 보증심사 서류 안내 메일과 첨부 4종(보낸 사람·받는 사람 이름과 연락처, 회사명, 지점 지역명 가림)"
+                    caption="보낸 사람·받는 사람 이름과 연락처, 회사명, 지점 지역명은 가렸습니다"
                     onOpen={openZoom}
                   />
                 </li>
@@ -546,13 +601,13 @@ export default function CaseMedwastePage() {
                 <li className="flex flex-col gap-3">
                   <ProofHead n={3} title="선정 소식과 보증 약정" />
                   <p className="break-keep leading-relaxed text-[#4A535D]">
-                    11월 19일 오전에 결재가 진행 중이라는 소식을 들었고, 그날 오후 선정됐습니다(선정 소식은 다음 날 전달받았습니다). 11월 24일 보증 약정을 맺었고, 보증 비율 100%·보증료 0.7%로 일반 보증(보통 90% 내외)과 조건이 다릅니다.
+                    11월 19일 오전, 결재가 진행 중이고 지점장 최종 결재만 남아 있다는 소식을 들었고, 그날 오후 선정됐습니다. 11월 24일 보증 약정을 맺었고, 보증 비율 100%·보증료 0.7%로 일반 보증(보통 90% 내외)과 조건이 다릅니다.
                   </p>
                 </li>
               </ol>
               <p className="text-[0.86rem] text-[#646E78]">자료는 이름·연락처·번호를 가린 것 말고는 손대지 않았습니다.</p>
             </div>
-          </section>
+          </details>
 
           {/* 자세히 보기 — 구분선 */}
           <div className="mt-3 flex items-center gap-3">
@@ -793,7 +848,7 @@ export default function CaseMedwastePage() {
       <LegalFooter />
       <KakaoFloat />
 
-      {formPage !== null && <FormViewer page={formPage} onPage={setFormPage} onClose={closeForm} />}
+      {formPage !== null && <FormViewer page={formPage} onClose={closeForm} />}
 
       {/* 서류 크게 보기 */}
       {zoom && (
