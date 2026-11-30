@@ -326,11 +326,11 @@ function ResultBox({ r }: { r: FilmResult }) {
         ))}
       </ul>
       {r.more && (
-        // 선정까지의 과정(사례 기록 페이지) — 핵심 요약 + 눌러서 펼치는 자세히 보기
+        // 선정까지의 과정(사례 기록 페이지) — 핵심 요약 + 눌러서 펼치는 자세히 보기. 대표님 요청: 살짝 더 눈에 띄게(밝은 골드 · 은은한 빛 테두리 · 가끔 빛이 지나감)
         <Link
           to={r.more.href}
           data-film-result-more
-          className="relative mt-3.5 flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-[#E8894F] px-3.5 text-[0.98rem] font-black text-[#171B20] transition-colors hover:bg-[#E8B89A]"
+          className="shine-cta relative mt-3.5 flex min-h-12 items-center justify-center gap-1.5 rounded-lg bg-[#FFD27A] px-3.5 text-[1.02rem] font-black text-[#171B20] shadow-[0_0_0_3px_rgba(255,210,122,0.28),0_6px_18px_rgba(255,210,122,0.25)] transition-colors hover:bg-[#FFE2A6]"
         >
           {r.more.label} <span aria-hidden>→</span>
         </Link>

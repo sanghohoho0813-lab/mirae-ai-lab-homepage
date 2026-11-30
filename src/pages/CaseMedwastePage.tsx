@@ -2,9 +2,10 @@
 // AX 페이지 '실제 프로젝트 1편' 결과 상자의 [자세히 보기]에서 온다.
 // 색: 미래AI랩 브랜드(먹색 · 아이보리 · 샴페인 골드). 번호는 먹색 바탕에 골드 숫자. 대화만 카카오톡 색.
 // 순서: 결론(+ 쉬운 비유) → 출발점·근거·결과 세 칸 → 3분 요약(229일의 여정) → '자세히 보기' 여섯 칸(눌러서 펼침) → 최종 선정.
-// 글자는 다른 페이지보다 1.1배(머리띠·본문에 zoom). 펼친 칸은 제목 줄이 먹색으로 바뀌어 칸마다 확실히 구분된다.
+// 글자는 다른 페이지보다 1.1배(머리띠·본문에 zoom) · 글꼴은 노토산스(Noto Sans KR). 펼친 칸은 제목 줄이 먹색으로 바뀌어 칸마다 확실히 구분된다.
+// 뒤로 가기: 칸을 펼치거나 서류를 크게 볼 때 표시 칸(miraeFold · miraeZoom)을 하나 쌓아, 뒤로 가면 페이지를 떠나지 않고 방금 연 것만 닫힌다.
 // 내용은 data/caseMedwaste.ts — 회사·사람 이름, 연락처, 번호, 금액, 저장소 주소는 넣지 않는다. 내려받기 없음.
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import HeaderAccount from '../components/account/HeaderAccount'
 import KakaoFloat from '../components/KakaoFloat'
@@ -59,10 +60,15 @@ function SubHead({ children }: { children: ReactNode }) {
 }
 
 /** 자세히 보기 한 칸 — 눌러서 펼친다(기본은 접힘). 펼치면 제목 줄이 먹색으로 바뀐다 */
-function Fold({ no, title, sub, children, id }: { no: number; title: string; sub: string; children: ReactNode; id: string }) {
+function Fold({ no, title, sub, children, id, open, onToggle }: { no: number; title: string; sub: string; children: ReactNode; id: string; open: boolean; onToggle: (id: string) => void }) {
   return (
-    <details id={id} data-case-fold className={`group overflow-hidden ${card} scroll-mt-20 shadow-sm open:shadow-[0_10px_28px_rgba(23,27,32,0.10)]`}>
-      <summary className="flex cursor-pointer list-none items-center gap-3.5 px-4 py-4 transition-colors hover:bg-[#FBF7F0] group-open:bg-[#171B20] group-open:hover:bg-[#171B20] sm:px-5 [&::-webkit-details-marker]:hidden">
+    <details id={id} data-case-fold open={open} className={`group overflow-hidden ${card} scroll-mt-20 shadow-sm open:shadow-[0_10px_28px_rgba(23,27,32,0.10)]`}>
+      <summary
+        onClick={(e) => {
+          e.preventDefault()
+          onToggle(id)
+        }}
+        className="flex cursor-pointer list-none items-center gap-3.5 px-4 py-4 transition-colors hover:bg-[#FBF7F0] group-open:bg-[#171B20] group-open:hover:bg-[#171B20] sm:px-5 [&::-webkit-details-marker]:hidden">
         <Badge n={String(no).padStart(2, '0')} />
         <span className="min-w-0 flex-1">
           <span className="block break-keep text-[1.1rem] font-extrabold leading-snug text-[#171B20] group-open:text-white">{title}</span>
@@ -118,6 +124,56 @@ function ZoomFigure({ src, w, h, alt, caption, onOpen }: { src: string; w: numbe
   )
 }
 
+type HistoryMark = { miraeFold?: string; miraeZoom?: boolean } | null
+
+/** 자세히 보기 칸 열림 — 펼칠 때마다 표시 칸을 쌓고, 뒤로 가면 마지막에 연 칸부터 닫는다 */
+function useFolds() {
+  const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set())
+  const stack = useRef<string[]>([])
+  const without = (ids: string[]) => (s: ReadonlySet<string>) => {
+    const n = new Set(s)
+    ids.forEach((id) => n.delete(id))
+    return n
+  }
+  useEffect(() => {
+    // 새로고침으로 돌아왔을 때 — 펼쳐 두었던 칸을 다시 연다
+    const cur = (window.history.state as HistoryMark)?.miraeFold
+    if (cur) {
+      stack.current = [cur]
+      setOpen(new Set([cur]))
+    }
+    const onPop = () => {
+      const now = (window.history.state as HistoryMark)?.miraeFold
+      const st = stack.current
+      const keep = now ? st.lastIndexOf(now) + 1 : 0
+      const closing = st.slice(keep)
+      if (!closing.length) return
+      stack.current = st.slice(0, keep)
+      setOpen(without(closing))
+      // 닫힌 칸의 제목 줄이 화면 위로 지나가 있으면 다시 보이게
+      requestAnimationFrame(() => {
+        const el = document.getElementById(closing[0])
+        if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' })
+      })
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+  const toggle = (id: string) => {
+    if (stack.current.includes(id) || open.has(id)) {
+      const top = stack.current[stack.current.length - 1] === id
+      stack.current = stack.current.filter((x) => x !== id)
+      setOpen(without([id]))
+      if (top && (window.history.state as HistoryMark)?.miraeFold === id) window.history.back()
+      return
+    }
+    stack.current = [...stack.current, id]
+    setOpen((s) => new Set(s).add(id))
+    window.history.pushState({ ...(window.history.state ?? {}), miraeFold: id }, '')
+  }
+  return { open, toggle }
+}
+
 export default function CaseMedwastePage() {
   usePageMeta(
     '부채비율 6,925% 회사가 신용보증기금 뉴본펭귄에 선정되기까지 | 미래 AI 랩 고객 사례',
@@ -125,16 +181,42 @@ export default function CaseMedwastePage() {
     CASE_MEDWASTE_PATH,
   )
   const back = `${AX_START_PATH}#real-project-1`
-  const [zoom, setZoom] = useState<Zoom>(null)
+  const { open, toggle } = useFolds()
+  const [zoom, setZoomState] = useState<Zoom>(null)
+  const openZoom = (z: Zoom) => {
+    if (!z) return
+    window.history.pushState({ ...(window.history.state ?? {}), miraeZoom: true }, '')
+    setZoomState(z)
+  }
+  const closeZoom = () => {
+    setZoomState(null)
+    if ((window.history.state as HistoryMark)?.miraeZoom) window.history.back()
+  }
+  useEffect(() => {
+    const onPop = () => {
+      if (!(window.history.state as HistoryMark)?.miraeZoom) setZoomState(null)
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
   useEffect(() => {
     if (!zoom) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setZoom(null)
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeZoom()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [zoom])
+  // 노토산스 — 이 페이지에서만 불러온다
+  useEffect(() => {
+    if (document.getElementById('font-noto-sans-kr')) return
+    const l = document.createElement('link')
+    l.id = 'font-noto-sans-kr'
+    l.rel = 'stylesheet'
+    l.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap'
+    document.head.appendChild(l)
+  }, [])
 
   return (
-    <div data-case-page className="min-h-screen bg-[#F7F4EF] text-[#171B20] [word-break:keep-all]">
+    <div data-case-page className="min-h-screen bg-[#F7F4EF] text-[#171B20] [font-family:'Noto_Sans_KR','Apple_SD_Gothic_Neo','Malgun_Gothic',sans-serif] [word-break:keep-all]">
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0B0E12]/95 backdrop-blur">
         <div className="mx-auto flex max-w-[860px] items-center justify-between gap-3 px-4 py-3">
           <Link to={back} className="flex items-center gap-1.5 text-[1.05rem] font-bold text-slate-300 transition-colors hover:text-white">
@@ -149,7 +231,7 @@ export default function CaseMedwastePage() {
         {/* 머리 — 먹색 띠 + 골드 */}
         <section className="relative overflow-hidden bg-[#0B0E12] text-white">
           <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#D8A871]/15 blur-3xl" />
-          <div className="relative mx-auto flex max-w-[780px] flex-col gap-3 px-4 pb-12 pt-9">
+          <div className="relative mx-auto flex max-w-[780px] flex-col gap-3 px-4 pb-20 pt-10">
             <p className="flex items-center gap-2 text-[0.8rem] font-bold tracking-[0.08em] text-[#E6C396]">
               <span aria-hidden className="h-px w-6 bg-[#D8A871]" />
               MIRAE AI LAB · 고객 사례
@@ -165,7 +247,7 @@ export default function CaseMedwastePage() {
 
         <main className="mx-auto flex max-w-[780px] flex-col gap-5 px-4 pb-14">
           {/* 결론 */}
-          <div data-case-answer className="-mt-5 flex flex-col gap-3.5 rounded-2xl bg-white p-5 shadow-[0_1px_2px_rgba(23,27,32,0.06),0_10px_28px_rgba(23,27,32,0.08)] sm:p-6">
+          <div data-case-answer className="relative z-10 -mt-10 flex flex-col gap-3.5 rounded-2xl bg-white px-5 pb-6 pt-8 shadow-[0_1px_2px_rgba(23,27,32,0.06),0_14px_34px_rgba(23,27,32,0.12)] sm:px-7 sm:pb-7 sm:pt-9">
             <p className="flex items-center gap-2.5 text-[1.24rem] font-extrabold leading-snug text-[#171B20]">
               <span aria-hidden className="grid h-[32px] w-[32px] shrink-0 place-items-center rounded-full bg-[#171B20] text-[1rem] text-[#E6C396]">
                 ✓
@@ -257,7 +339,7 @@ export default function CaseMedwastePage() {
           <p className="-mt-3 text-center text-[0.88rem] text-[#646E78]">궁금한 칸을 눌러 펼쳐 보세요</p>
 
           <div className="flex flex-col gap-3.5">
-            <Fold id="timeline" no={1} title="날짜별로 한 일" sub={`법인 설립부터 보증 약정까지, 주요 날짜 ${TL_COUNT}개`}>
+            <Fold id="timeline" open={open.has('timeline')} onToggle={toggle} no={1} title="날짜별로 한 일" sub={`법인 설립부터 보증 약정까지, 주요 날짜 ${TL_COUNT}개`}>
               <ul className="flex flex-col gap-4">
                 {CASE_TIMELINE.map((g) => (
                   <li key={g.m}>
@@ -285,7 +367,7 @@ export default function CaseMedwastePage() {
               </ul>
             </Fold>
 
-            <Fold id="work" no={2} title="평일·주말, 낮·밤을 가리지 않았습니다" sub={`개발 기록 ${S.devCommits}건 · 밤 ${S.devLate}건 · 주말 ${S.devWeekend}건`}>
+            <Fold id="work" open={open.has('work')} onToggle={toggle} no={2} title="평일·주말, 낮·밤을 가리지 않았습니다" sub={`개발 기록 ${S.devCommits}건 · 밤 ${S.devLate}건 · 주말 ${S.devWeekend}건`}>
               <p className="leading-relaxed text-[#4A535D]">운영 시스템은 6월 30일부터 11월 10일까지 김 팀장이 직접 만들었습니다.</p>
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                 <Num v={`${S.devCommits}건`} label={`개발 기록 (${S.devDays}일)`} />
@@ -297,7 +379,7 @@ export default function CaseMedwastePage() {
               </div>
             </Fold>
 
-            <Fold id="scenes" no={3} title={`그날의 대화 ${CASE_SCENES.length}장면`} sub="거절을 미리 예상한 날부터 약정 소식까지">
+            <Fold id="scenes" open={open.has('scenes')} onToggle={toggle} no={3} title={`그날의 대화 ${CASE_SCENES.length}장면`} sub="거절을 미리 예상한 날부터 약정 소식까지">
               <p className="text-[0.92rem] text-[#646E78]">노란 말풍선이 김 팀장, 흰 말풍선이 고객사입니다.</p>
               <div className="grid items-start gap-3 sm:grid-cols-2">
                 {CASE_SCENES.map((s) => (
@@ -320,7 +402,7 @@ export default function CaseMedwastePage() {
               </div>
             </Fold>
 
-            <Fold id="kodit" no={4} title="신보 스타트업지점: 상담부터 IR까지" sub="사업계획서 33쪽, 그중 24쪽이 사업 추진계획">
+            <Fold id="kodit" open={open.has('kodit')} onToggle={toggle} no={4} title="신보 스타트업지점: 상담부터 IR까지" sub="사업계획서 33쪽, 그중 24쪽이 사업 추진계획">
               <ul className="flex flex-col gap-3">
                 {CASE_KODIT.map((k) => (
                   <li key={k.d} className="grid grid-cols-[3.6em_minmax(0,1fr)] gap-3 text-[#4A535D]">
@@ -343,18 +425,18 @@ export default function CaseMedwastePage() {
                   </li>
                 ))}
               </ul>
-              <ZoomFigure src="/business/ax/case-medwaste-plan.webp" w={1412} h={1390} alt="신보에 낸 사업계획서 33쪽(흐림 처리)" caption="사업계획서 33쪽(흐림 처리)" onOpen={setZoom} />
+              <ZoomFigure src="/business/ax/case-medwaste-plan.webp" w={1412} h={1390} alt="신보에 낸 사업계획서 33쪽(흐림 처리)" caption="사업계획서 33쪽(흐림 처리)" onOpen={openZoom} />
               <ZoomFigure
                 src="/business/ax/case-medwaste-certs.webp"
-                w={1336}
-                h={630}
-                alt="연구개발전담부서 인정서 · 특허 출원번호통지서 · 벤처기업확인서(흐림 처리)"
-                caption="연구개발전담부서 인정서 · 특허 출원번호통지서 · 벤처기업확인서(흐림 처리)"
-                onOpen={setZoom}
+                w={1848}
+                h={872}
+                alt="연구개발전담부서 인정서 · 특허 출원번호통지서 · 벤처기업확인서(번호·회사명·대표자·주소 가림)"
+                caption="연구개발전담부서 인정서 · 특허 출원번호통지서(흐림) · 벤처기업확인서. 번호·회사명·대표자·주소는 가렸습니다"
+                onOpen={openZoom}
               />
             </Fold>
 
-            <Fold id="system" no={5} title="직접 만든 운영 시스템" sub="사무 업무 하루 3~4시간 → 약 1시간">
+            <Fold id="system" open={open.has('system')} onToggle={toggle} no={5} title="직접 만든 운영 시스템" sub="사무 업무 하루 3~4시간 → 약 1시간">
               <p className="leading-relaxed text-[#4A535D]">심사에서 설명할 근거가 필요했고, 무엇보다 현장의 반복 업무가 많았습니다. 김 팀장이 설계부터 개발·검증까지 직접 맡았습니다.</p>
               <div data-case-motto className="rounded-xl bg-[#171B20] px-5 py-4 text-white">
                 <p className="text-[0.82rem] font-bold text-[#E6C396]">이 시스템을 만든 이유</p>
@@ -416,7 +498,7 @@ export default function CaseMedwastePage() {
               </ul>
             </Fold>
 
-            <Fold id="made" no={6} title={`이 기간에 만든 자료 ${CASE_MADE.length}건`} sub="정관·등기 서류부터 사업계획서 최종본까지">
+            <Fold id="made" open={open.has('made')} onToggle={toggle} no={6} title={`이 기간에 만든 자료 ${CASE_MADE.length}건`} sub="정관·등기 서류부터 사업계획서 최종본까지">
               <ul className="text-[0.94rem] sm:columns-2 sm:gap-6">
                 {CASE_MADE.map(([d, t]) => (
                   <li key={d + t} className={`grid break-inside-avoid grid-cols-[4.8em_minmax(0,1fr)] gap-2 border-b ${LINE} py-2 text-[#4A535D]`}>
@@ -461,9 +543,9 @@ export default function CaseMedwastePage() {
 
       {/* 서류 크게 보기 */}
       {zoom && (
-        <div role="dialog" aria-modal="true" aria-label={zoom.alt} data-case-zoom-view className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3" onClick={() => setZoom(null)}>
+        <div role="dialog" aria-modal="true" aria-label={zoom.alt} data-case-zoom-view className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3" onClick={closeZoom}>
           <img src={zoom.src} alt={zoom.alt} className="max-h-[90vh] max-w-[96vw] rounded-lg object-contain" />
-          <button type="button" onClick={() => setZoom(null)} className="absolute right-3 top-3 min-h-11 rounded-full bg-white/15 px-4 font-bold text-white ring-1 ring-white/30 hover:bg-white/25">
+          <button type="button" onClick={closeZoom} className="absolute right-3 top-3 min-h-11 rounded-full bg-white/15 px-4 font-bold text-white ring-1 ring-white/30 hover:bg-white/25">
             닫기 ✕
           </button>
         </div>

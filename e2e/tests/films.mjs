@@ -297,6 +297,17 @@ for (const W of [390, 1280]) {
     ok('대화 장면 칸 누르면 펼쳐짐(장면 7개)', sc.open && sc.n === 7 && sc.vis, JSON.stringify(sc))
     await p.locator('#scenes > summary').click(); await p.waitForTimeout(200)
     ok('한 번 더 누르면 접힘', (await p.evaluate(() => document.getElementById('scenes').open)) === false)
+    // 펼쳐 둔 칸이 있을 때 뒤로 가기 → 페이지를 떠나지 않고 마지막에 연 칸만 닫힌다
+    const st = () => p.evaluate(() => ({ path: location.pathname, open: [...document.querySelectorAll('[data-case-fold][open]')].map((d) => d.id).join(',') }))
+    await p.locator('#work > summary').click(); await p.locator('#scenes > summary').click(); await p.waitForTimeout(200)
+    const s0 = await st()
+    await p.goBack(); await p.waitForTimeout(300); const s1 = await st()
+    await p.goBack(); await p.waitForTimeout(300); const s2 = await st()
+    ok('뒤로 가기: 마지막에 연 칸부터 하나씩 닫히고 페이지는 그대로', s0.open === 'work,scenes' && s1.path === CASE && s1.open === 'work' && s2.path === CASE && s2.open === '', JSON.stringify([s0, s1, s2]))
+    const font = await p.evaluate(() => getComputedStyle(document.querySelector('[data-case-page] h1')).fontFamily + ' | ' + getComputedStyle(document.querySelector('[data-case-answer] p')).fontFamily)
+    ok('글꼴: 노토산스(Noto Sans KR)', /^"?Noto Sans KR/.test(font) && font.split(' | ').every((f) => /Noto Sans KR/.test(f)), font)
+    const gap = await p.evaluate(() => { const c = document.querySelector('[data-case-answer]'); return Math.round(c.querySelector('p').getBoundingClientRect().top - c.getBoundingClientRect().top) })
+    ok('결론 상자: 위 여백 넉넉히(30px 이상)', gap >= 30, String(gap))
     for (const id of ['timeline', 'work', 'scenes', 'kodit', 'system', 'made']) await p.locator(`#${id} > summary`).click()
     await p.waitForTimeout(400)
     const all = await p.evaluate(() => document.querySelector('[data-case-page] main').innerText)
@@ -309,6 +320,9 @@ for (const W of [390, 1280]) {
     ok('서류 사진 누르면 크게 보기 · Esc 로 닫힘', !!zv && zv.w > zv.vw * 0.6, JSON.stringify(zv))
     await p.keyboard.press('Escape'); await p.waitForTimeout(200)
     ok('크게 보기 닫힘', (await p.locator('[data-case-zoom-view]').count()) === 0)
+    await p.locator('#kodit [data-case-zoom]').nth(1).click(); await p.waitForTimeout(300)
+    await p.goBack(); await p.waitForTimeout(300)
+    ok('크게 보기 중 뒤로 가기 → 크게 보기만 닫히고 칸은 펼친 그대로', (await p.locator('[data-case-zoom-view]').count()) === 0 && new URL(p.url()).pathname === CASE && (await p.evaluate(() => document.getElementById('kodit').open)), p.url())
     const look = await p.evaluate(() => ({
       me: getComputedStyle(document.querySelector('[data-case-scene] .bg-\\[\\#FEE500\\]')).backgroundColor,
       openHead: getComputedStyle(document.querySelector('#timeline > summary')).backgroundColor,

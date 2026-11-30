@@ -133,6 +133,9 @@ export const CASE_SCENES: readonly { date: string; wd: string; title: string; ni
     title: '거절 사유를 미리 맞혔다',
     msgs: [
       { r: 'me', hm: '14:58', cut: true, text: "그리고 기관에서 지금 유일하게 거절할만한 사유는\n앞서 말씀드렸듯이 '부채비율' 이 현재로서는 거의 유일해보입니다." },
+      { r: 'them', hm: '15:28', text: '네 알겠습니다! 고생하셨어요~~~~' },
+      { r: 'me', hm: '15:29', text: '네 연락 받으시면 공유 부탁드려요~!!\n연구전담부서 관련해서도요~^^' },
+      { r: 'them', hm: '15:30', text: '넵~~~' },
     ],
   },
   {
@@ -146,6 +149,8 @@ export const CASE_SCENES: readonly { date: string; wd: string; title: string; ni
         cut: true,
         text: '“이 회사는 단순 의료폐기물 운송업체가 아니라,\n의료폐기물 수거·운반 과정에서 발생하는 데이터를 기반으로\n경로 최적화, 배차 효율화, 수거 이력 관리를 연구하는 회사구나.”\n\n의료폐기물 운반업\n→ 연구전담부서 설립\n→ 경로 최적화 시스템 연구\n→ 특허출원\n→ 데이터 기반 운영 효율화 기업\n→ 향후 의료폐기물 통합 관리 플랫폼\n→ 벤처기업 혁신성장유형 신청',
       },
+      { r: 'me', hm: '11:57', text: '우선 다음 주 초까지 제가 특허 출원 마무리 해서 안내드릴 예정입니다.' },
+      { r: 'them', hm: '12:06', text: '네 알겠습니다~~' },
     ],
   },
   {
@@ -154,6 +159,9 @@ export const CASE_SCENES: readonly { date: string; wd: string; title: string; ni
     title: '벤처기업확인, 이의신청 없이 한 번에',
     msgs: [
       { r: 'me', hm: '17:00', cut: true, text: '저희 벤처기업 승인됐네요!\n보통 한 번에 잘 안되는 편인데\n이의신청 없이 한 번에 승인됐네요.\n심지어 보통 최소 1달 반 이상 걸리는데\n거의 1달만에 승인됐어요' },
+      { r: 'them', hm: '17:02', text: '감사합니다 고생하셨어요~~' },
+      { r: 'me', hm: '17:02', text: '네 애쓰셨습니다 ~!^^' },
+      { r: 'them', hm: '17:38', cut: true, text: '와우!!!!!!! ㅎㅎ 고생하셨어요:)' },
     ],
   },
   {
@@ -163,7 +171,9 @@ export const CASE_SCENES: readonly { date: string; wd: string; title: string; ni
     weekend: true,
     msgs: [
       { r: 'me', hm: '14:24', cut: true, text: '평일·주말이나 낮·밤을 따로 정하지 않고\n시간이 되는 대로 계속 테스트하고\n고도화 작업을 진행하고 있습니다.' },
-      { r: 'them', hm: '15:40', text: '네네~~~팀장님 빨간날은 쉬엄쉬엄하셔요~~' },
+      { r: 'me', hm: '14:25', text: '주말에 쉬시는데 연락드린건 아닌지 모르겠네요.\n며칠 써보시고 궁금하신 점 있으시면 말씀해주세요~^^' },
+      { r: 'them', hm: '15:40', text: '네네~~~팀장님 빨간날은 쉬엄쉬엄하셔요~~\n애써주셔서 감사하고 보고 뭐 있음 연락드리겠습니다. 감사해요~~~' },
+      { r: 'me', hm: '15:54', text: '네네 ~^^ 연휴 잘보내세요~!!!' },
     ],
   },
   {
@@ -175,6 +185,8 @@ export const CASE_SCENES: readonly { date: string; wd: string; title: string; ni
       { r: 'me', hm: '22:04', text: 'IR 자료 완성했습니다!' },
       { r: 'them', hm: '22:11', text: '고생하셨어요~~~~~' },
       { r: 'me', hm: '22:31', cut: true, text: 'ai 기능 연동 완료 했구요' },
+      { r: 'them', hm: '22:31', cut: true, text: '완벽하게 하려고 애쓰지 않으셔도 되요 ㅎㅎㅎㅎㅎ' },
+      { r: 'me', hm: '22:41', cut: true, text: '네네 ㅎㅎ 내일 처음 보시더라도 최대한 쉽게 진행하실 수 있게 만들어볼게요' },
     ],
   },
   {
@@ -184,7 +196,9 @@ export const CASE_SCENES: readonly { date: string; wd: string; title: string; ni
     night: true,
     msgs: [
       { r: 'me', hm: '00:28', file: true, text: '사업계획서 수정본 파일' },
+      { r: 'them', hm: '00:30', text: '감사합니다! 안그래도 이메일 아까 왔어요~~~ 뉴본펭귄으로 된걸로 왔더라구요~~\n고생 많으샸어요~~ 낼 연락드릴게요~~' },
       { r: 'them', hm: '11:39', cut: true, text: '엄...청....납니다!!!!!!! 진짜 고생 많으셨을 것 같네요~~\n내용이.. 쉽사리 써지지 않는 내용인데도 불구하고.. ^^;;;;' },
+      { r: 'me', hm: '11:39', text: '감사합니다' },
     ],
   },
   {
@@ -192,8 +206,10 @@ export const CASE_SCENES: readonly { date: string; wd: string; title: string; ni
     wd: '화',
     title: '보증 약정 체결',
     msgs: [
-      { r: 'them', hm: '15:14', cut: true, text: '점심쯤 약정 체결했고, 별 무리없이 진행되었어요 ㅎㅎㅎ\n다시한번 감사해유~~' },
+      { r: 'them', hm: '15:14', cut: true, text: '팀장님 . 이제서야 연락드리네요 ㅎㅎ\n점심쯤 약정 체결했고, 별 무리없이 진행되었어요 ㅎㅎㅎ 다시한번 감사해유~~~' },
       { r: 'me', hm: '16:01', text: '축하드립니다~^^' },
+      { r: 'me', hm: '16:01', text: '두분 다 애쓰셨어요!' },
+      { r: 'them', hm: '16:56', cut: true, text: '네넵~~~!감사해용 ㅎㅎ' },
     ],
   },
 ]
