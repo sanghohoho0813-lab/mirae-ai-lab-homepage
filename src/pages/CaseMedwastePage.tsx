@@ -42,7 +42,7 @@ const STATUS = [
 ]
 // 신보가 IR 직후 보낸 사업계획서 양식(혁신스타트업용) — 작성 전 빈 양식. 미리 보기만(내려받기 링크 없음)
 const pad2 = (n: number) => String(n).padStart(2, '0')
-type DocKey = 'form' | 'plan'
+type DocKey = 'form'
 type Memo = { page: number; ring: string; note: string; text: string; jump: string }
 const DOCS: Record<DocKey, { title: string; sub: string; pages: number; src: (n: number) => string; memo: Memo }> = {
   form: {
@@ -58,21 +58,7 @@ const DOCS: Record<DocKey, { title: string; sub: string; pages: number; src: (n:
       jump: '메모 쪽 보기',
     },
   },
-  plan: {
-    title: '신보에 낸 사업계획서(혁신스타트업용) 33쪽',
-    sub: '양식 글자만 보이고, 작성한 내용은 흐리게',
-    pages: 33,
-    src: (n) => `/business/ax/case-medwaste-plan/p${pad2(n)}.webp`,
-    memo: {
-      page: 26,
-      ring: 'left-[9.5%] top-[9.6%] h-[4.4%] w-[43%]',
-      note: 'left-[30%] top-[48%]',
-      text: "뉴본펭귄용으로 다시 받은 양식에 작성한 제출본이라, 26쪽 위에 '뉴본펭귄 보증용'이라고 적혀 있어요.",
-      jump: '26쪽 메모 보기',
-    },
-  },
 }
-const planThumb = (n: number) => `/business/ax/case-medwaste-plan/s/p${pad2(n)}.webp`
 
 function Num({ v, label, strong = false }: { v: string; label: string; strong?: boolean }) {
   return (
@@ -295,7 +281,7 @@ function ProofHead({ n, title }: { n: number; title: string }) {
 }
 
 /** 신보 양식 미리 보기 — 스크롤(마우스 휠·손가락)로 쭉 내리면 한 쪽씩 넘어간다. 이전·다음 단추도 있다.
- *  내려받기 링크 없음 · 길게 눌러 저장·끌어 놓기 막음. 리틀펭귄 표시 쪽·제출본 26쪽에는 김 팀장 메모 */
+ *  내려받기 링크 없음 · 길게 눌러 저장·끌어 놓기 막음. 리틀펭귄 표시 쪽에는 김 팀장 메모 */
 function FormViewer({ doc, page, onClose }: { doc: DocKey; page: number; onClose: () => void }) {
   const D = DOCS[doc]
   const FORM_PAGES = D.pages
@@ -424,7 +410,7 @@ function FormViewer({ doc, page, onClose }: { doc: DocKey; page: number; onClose
           </button>
         )}
         <p className="w-full text-center text-[0.76rem] text-slate-400">
-          {doc === 'form' ? '미리 보기 전용 · 한글 파일을 화면용으로 바꾼 것이라 글꼴·줄 간격은 원본과 조금 다를 수 있습니다' : '미리 보기 전용 · 회사·사람 이름, 번호, 금액과 작성한 내용은 모두 흐리게 가렸습니다'}
+          미리 보기 전용 · 한글 파일을 화면용으로 바꾼 것이라 글꼴·줄 간격은 원본과 조금 다를 수 있습니다
         </p>
       </div>
     </div>
@@ -883,28 +869,18 @@ export default function CaseMedwastePage() {
                   </li>
                 ))}
               </ul>
-              <div data-case-plan className="flex flex-col gap-3">
+              <div data-case-plan className="flex flex-col gap-2">
                 <p className="text-[0.92rem] leading-relaxed text-[#4A535D]">
-                  양식에 원래 있는 칸 이름과 안내문은 그대로 보이고, 저희가 쓴 내용과 회사·사람 이름, 번호, 금액은 흐리게 가렸습니다. 쪽을 누르면 크게 넘겨 볼 수 있어요.
+                  양식에 원래 있는 칸 이름과 안내문은 그대로 보이고, 저희가 쓴 내용과 회사·사람 이름, 번호, 금액은 흐리게 가렸습니다.
                 </p>
-                <ul className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
-                  {Array.from({ length: 11 }, (_, i) => i + 1).map((n) => (
-                    <li key={n}>
-                      <button type="button" data-case-plan-thumb={n} onClick={() => openDoc('plan', n)} className="group/t relative block w-full overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-[#E7E1D8] transition hover:-translate-y-0.5 hover:shadow-md" aria-label={`사업계획서 ${n}쪽 크게 보기`}>
-                        <img src={planThumb(n)} width={300} height={424} loading="lazy" alt={`사업계획서 ${n}쪽(작성 내용 흐림)`} draggable={false} className="block h-auto w-full select-none" />
-                        <span className="absolute bottom-1.5 left-1.5 rounded bg-[#171B20]/85 px-1.5 text-[0.72rem] font-bold tabular-nums text-[#E6C396]">{n}</span>
-                      </button>
-                    </li>
-                  ))}
-                  <li>
-                    <button type="button" data-case-plan-open onClick={() => openDoc('plan', 12)} className="grid h-full min-h-[120px] w-full place-items-center rounded-lg bg-[#171B20] px-2 text-center text-[0.9rem] font-bold leading-snug text-[#E6C396] ring-1 ring-[#D8A871]/50 transition hover:bg-[#2C3138]">
-                      <span>
-                        +22쪽 더
-                        <span className="mt-1 block text-[0.8rem] font-semibold text-slate-300">12~33쪽 넘겨 보기 ›</span>
-                      </span>
-                    </button>
-                  </li>
-                </ul>
+                <ZoomFigure
+                  src="/business/ax/case-medwaste-plan-grid.webp"
+                  w={1412}
+                  h={1390}
+                  alt="신보에 낸 사업계획서 33쪽 한눈에 보기(양식 글자만 보이고 작성 내용은 흐림)"
+                  caption="사업계획서 33쪽 한눈에 보기(작성 내용 흐림)"
+                  onOpen={openZoom}
+                />
               </div>
               <ZoomFigure
                 src="/business/ax/case-medwaste-certs.webp"
