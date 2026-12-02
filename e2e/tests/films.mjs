@@ -323,7 +323,7 @@ for (const W of [390, 1280]) {
     for (const id of ['timeline', 'work', 'scenes', 'kodit', 'system', 'made']) await p.locator(`#${id} > summary`).click()
     await p.waitForTimeout(400)
     const all = await p.evaluate(() => document.querySelector('[data-case-page] main').innerText)
-    ok('날짜별로 한 일: 4.10부터 11.24 보증 약정까지', (await p.locator('[data-case-tl]').count()) === 37 && all.includes('주요 날짜 37개') && !/보완서|최종본\(|방문 상담|방문용|전화 상담|수정본/.test(all) && /11\.19[\s\S]*신용보증기금 뉴본펭귄 최종 선정/.test(all) && all.includes('보증 약정 체결'))
+    ok('날짜별로 한 일: 4.10부터 11.24 보증 약정까지', (await p.locator('[data-case-tl]').count()) === 36 && all.includes('주요 날짜 36개') && !/8문항|밤 늦게 마무리/.test(all) && !/보완서|최종본\(|방문 상담|방문용|전화 상담|수정본/.test(all) && /11\.19[\s\S]*신용보증기금 뉴본펭귄 최종 선정/.test(all) && all.includes('보증 약정 체결'))
     ok('일한 기록: 개발 547건 · 밤 134건 · 주말 128건 · 가장 늦은 05:52', ['547건', '134건', '128건', '05:52'].every((x) => all.includes(x)))
     const imgs = await p.locator('#kodit [data-case-zoom] img').evaluateAll((is) => Promise.all(is.map(async (i) => { i.scrollIntoView(); i.loading = 'eager'; if (!i.complete || !i.naturalWidth) await new Promise((r) => { i.onload = i.onerror = r; setTimeout(r, 4000) }); return i.naturalWidth })))
     ok('사업계획서 33쪽 한눈에 보기 한 장(쪽별 확대 없음) · 증빙 3종 사진', all.includes('사업계획서 33쪽, 그중 24쪽이 사업 추진계획') && imgs.length === 2 && imgs.every((w) => w > 1000) && (await p.locator('#kodit [data-case-plan] img[src$="case-medwaste-plan-grid.webp"]').count()) === 1 && (await p.locator('[data-case-plan-thumb], [data-case-plan-open]').count()) === 0 && all.includes('주소는 경기도까지만 보이게 했습니다'), JSON.stringify(imgs))
@@ -342,7 +342,7 @@ for (const W of [390, 1280]) {
       openHead: getComputedStyle(document.querySelector('#timeline > summary')).backgroundColor,
     }))
     ok('대화는 카카오톡 색(노란 말풍선) · 펼친 칸 제목 줄은 먹색', look.me === 'rgb(254, 229, 0)' && look.openHead === 'rgb(23, 27, 32)', JSON.stringify(look))
-    ok('컨설턴트 대신 김 팀장 · 쉬운 비유(처음으로 국가대표 발탁 → 다음 목표 리틀·퍼스트펭귄 → 최종 목표 유니콘) · 여정 요약 · 예전 표현 없음', all.includes('김 팀장') && !/컨설턴트|조기축구|동네|일곱 걸음|월정액|시스템이 잰|단체 대화방 원문/.test(all) && (await (async () => { const a = await text(p, '[data-case-analogy]'); return ['성장 잠재력을 인정받아 처음으로 국가대표에 발탁된 셈', '리틀펭귄·퍼스트펭귄', '저희의 다음 목표', '세계 무대에서 활약하는 유니콘', '저희의 최종 목표'].every((k) => a.includes(k)) && !a.includes('벤치') })()) && all.includes('229일의 여정 한눈에 보기'))
+    ok('컨설턴트 대신 김 팀장 · 쉬운 비유(평범한 선수가 처음으로 국가대표 선발 명단에 → 다음 목표 리틀·퍼스트펭귄 → 최종 목표 유니콘) · 여정 요약 · 예전 표현 없음', all.includes('김 팀장') && !/컨설턴트|조기축구|동네|일곱 걸음|월정액|시스템이 잰|단체 대화방 원문/.test(all) && (await (async () => { const a = await text(p, '[data-case-analogy]'); return ['지역 대회에서 뛰던 평범한 선수가', '성장 잠재력을 인정받아 처음으로 국가대표 선발 명단에 이름을 올린 셈', '리틀펭귄·퍼스트펭귄', '저희의 다음 목표', '세계 무대에서 활약하는 유니콘', '저희의 최종 목표'].every((k) => a.includes(k)) && !/벤치|무명|발탁/.test(a) })()) && all.includes('229일의 여정 한눈에 보기'))
     ok('이 기간에 만든 자료 19건(보완서·최종본 따로 적지 않음)', (await p.locator('#made li').count()) === 19 && all.includes('이 기간에 만든 자료 19건'))
     const whole = await p.evaluate(() => document.querySelector('[data-case-page] main').textContent)
     // 출발점 · 쌓은 근거 · 결과 — ①② 번호, 한 줄에 하나씩(가운뎃점 없음)
