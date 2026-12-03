@@ -5,7 +5,7 @@
 // 글자는 다른 페이지보다 1.1배(머리띠·본문에 zoom) · 글꼴은 노토산스(Noto Sans KR). 펼친 칸은 제목 줄이 먹색으로 바뀌어 칸마다 확실히 구분된다.
 // 뒤로 가기: 칸을 펼치거나 서류를 크게 볼 때 · 양식 미리 보기를 열 때 표시 칸(miraeFold · miraeZoom · miraeForm)을 하나 쌓아, 뒤로 가면 페이지를 떠나지 않고 방금 연 것만 닫힌다.
 // 내용은 data/caseMedwaste.ts — 회사·사람 이름, 연락처, 번호, 금액, 저장소 주소는 넣지 않는다. 내려받기 없음.
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import HeaderAccount from '../components/account/HeaderAccount'
@@ -168,8 +168,71 @@ const NEWBORN_DEF = {
   source: '정의 출처: 머니투데이 2026년 8월 5일 보도',
 }
 
-/** 밑줄 + 작은 ⓘ(물음표) — 마우스를 올리거나 누르면 뉴본펭귄 정의가 뜬다. 창은 본문 밖(body)에 띄워 1.1배 확대와 상관없이 화면 안에 둔다 */
-function TermHint({ children, tone }: { children: ReactNode; tone: 'dark' | 'light' }) {
+// 4월 10일에 한 일 풀이 — '왜 했나요?'(대표님 설명 2026-12-03). 중학생도 읽히게 짧게, 법 근거는 맨 아래 작은 글씨로.
+//   의사록은 '소급 작성'이라고 쓰지 않는다(서류를 꾸민 것으로 읽힐 수 있어서) — '그동안 있었던 결정을 확인해 빠짐없이 정리'.
+type TermKey = 'newborn' | 'articles' | 'minutes' | 'audit'
+type TermDef = { title: string; tag: string; body: readonly string[]; facts?: string; source?: string }
+const TERMS: Record<TermKey, TermDef> = {
+  newborn: { title: '뉴본펭귄이란?', tag: '용어 풀이', ...NEWBORN_DEF },
+  articles: {
+    title: '정관은 왜 바꿨나요?',
+    tag: '왜 했나요?',
+    body: [
+      '정관은 회사의 ‘헌법’ 같은 기본 규칙입니다. 나중에 필요한 일도 정관에 근거가 있어야 법에 맞게 진행할 수 있어, 미리 넣어 두었습니다.',
+      '중간배당, 대표님 퇴직금 지급 기준처럼 앞으로 절세와 대표님 권리 보호에 쓰일 조항을 갖췄습니다.',
+      '‘자본금 10억 원 미만 회사는 감사를 두지 않을 수 있다’는 상법 규정도 반영해, 감사 자리를 정리할 수 있게 했습니다.',
+    ],
+    source: '근거: 상법 제462조의3(중간배당은 정관에 정해야 가능) · 법인세법 시행령 제44조(임원 퇴직금은 정관 기준 안에서 비용 인정) · 상법 제409조 제4항',
+  },
+  audit: {
+    title: '감사는 왜 사임했나요?',
+    tag: '왜 했나요?',
+    body: [
+      '연구개발전담부서를 만들려면 연구만 맡는 ‘연구전담요원’이 있어야 합니다. 그런데 회사의 감사는 직무상 연구만 전담할 수 없다고 보아 연구전담요원으로 인정되지 않습니다.',
+      '자본금 10억 원 미만 회사는 감사를 꼭 두지 않아도 되므로, 정관을 고친 뒤 감사 사임 등기를 마쳐 걸림돌을 없앴습니다. 그 결과 그분을 연구전담요원으로 올릴 수 있었습니다.',
+    ],
+    facts: '결과: 4월 20일, 보완 요청 없이 연구개발전담부서 인정',
+    source: '근거: 상법 제409조 제4항(자본금 10억 원 미만 회사는 감사를 선임하지 않을 수 있음)',
+  },
+  minutes: {
+    title: '의사록은 왜 정리했나요?',
+    tag: '왜 했나요?',
+    body: [
+      '회사는 해마다 정기주주총회를 열어 결산을 승인하고 임원 보수를 정합니다. 본점 이전, 자본금 증자, 감사 사임, 대표이사 변경처럼 중요한 일은 임시주주총회로 결정하고 그 기록(의사록)을 남겨야 합니다.',
+      '그동안 이런 기록이 거의 남아 있지 않아, 있었던 결정을 하나하나 확인해 정기·임시 주주총회 의사록을 빠짐없이 정리해 드렸습니다.',
+      '임원 보수의 근거가 없으면 대표님 급여·상여가 근거 없이 나간 돈으로 보여, 세무조사 때 비용으로 인정받지 못하거나 가지급금 문제로 번질 수 있습니다. 그래서 보수 지급 규정과 보수 계약서도 함께 만들었고, 앞으로도 해마다 챙겨 드립니다.',
+    ],
+    facts: '목표: 정기 세무조사가 나와도 서류로 설명할 수 있는 체계',
+    source: '근거: 상법 제388조(이사의 보수는 정관이나 주주총회 결의로 정함)',
+  },
+}
+
+/** 글 속 용어에 풀이 붙이기 — 3분 요약·타임라인 문장에서 아래 낱말을 찾아 밑줄 + 물음표로 바꾼다 */
+const TERM_WORDS: [string, TermKey][] = [
+  ['감사 사임 등기', 'audit'],
+  ['정관 개정', 'articles'],
+  ['의사록', 'minutes'],
+]
+function withTerms(text: string): ReactNode {
+  const re = new RegExp(`(${TERM_WORDS.map(([w]) => w).join('|')})`, 'g')
+  const parts = text.split(re)
+  if (parts.length === 1) return text
+  return parts.map((part, i) => {
+    const hit = TERM_WORDS.find(([w]) => w === part)
+    return hit ? (
+      <TermHint key={i} tone="light" term={hit[1]} small>
+        {part}
+      </TermHint>
+    ) : (
+      part
+    )
+  })
+}
+
+/** 밑줄 + 작은 ⓘ(물음표) — 마우스를 올리거나 누르면 풀이가 뜬다(뉴본펭귄 정의 · 4월 10일에 한 일의 이유). 창은 본문 밖(body)에 띄워 1.1배 확대와 상관없이 화면 안에 둔다 */
+function TermHint({ children, tone, term = 'newborn', small = false }: { children: ReactNode; tone: 'dark' | 'light'; term?: TermKey; small?: boolean }) {
+  const def = TERMS[term]
+  const popId = `term-${term}-${useId().replace(/:/g, '')}`
   const btn = useRef<HTMLButtonElement>(null)
   const pop = useRef<HTMLDivElement>(null)
   const timer = useRef<number | undefined>(undefined)
@@ -178,9 +241,11 @@ function TermHint({ children, tone }: { children: ReactNode; tone: 'dark' | 'lig
   const place = () => {
     const r = btn.current?.getBoundingClientRect()
     if (!r) return
-    const w = Math.min(340, window.innerWidth - 24)
+    const w = Math.min(term === 'newborn' ? 340 : 360, window.innerWidth - 24)
     const left = Math.max(12, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 12))
-    const above = r.bottom + 260 > window.innerHeight && r.top > 260
+    // 아래 공간이 모자라면 위로 — 뉴본펭귄은 예전 기준(260px) 그대로, 긴 풀이는 위·아래 중 넓은 쪽
+    const below = window.innerHeight - r.bottom
+    const above = term === 'newborn' ? r.bottom + 260 > window.innerHeight && r.top > 260 : below < 340 && r.top > below
     setPos({ left, top: above ? r.top - 10 : r.bottom + 10, w, above })
   }
   const show = (m: 'hover' | 'click') => {
@@ -212,15 +277,27 @@ function TermHint({ children, tone }: { children: ReactNode; tone: 'dark' | 'lig
     }
   }, [mode])
   useEffect(() => () => window.clearTimeout(timer.current), [])
+  // 창이 뜬 뒤 실제 높이를 재서 화면 밖으로 넘치면 위로 올리거나 화면 안에 맞춘다(긴 풀이 대비)
+  const [fit, setFit] = useState<number | null>(null)
+  useLayoutEffect(() => {
+    if (!mode || !pos || !pop.current || !btn.current) return setFit(null)
+    const h = pop.current.offsetHeight
+    const r = btn.current.getBoundingClientRect()
+    const vh = window.innerHeight
+    const top = pos.above ? r.top - 10 - h : r.bottom + 10
+    if (top >= 8 && top + h <= vh - 8) return setFit(null)
+    const up = r.top - 10 - h
+    setFit(up >= 8 && !(top + h <= vh - 8) ? up : Math.max(8, Math.min(r.bottom + 10, vh - h - 8)))
+  }, [mode, pos])
   const dark = tone === 'dark'
   return (
     <>
       <button
         ref={btn}
         type="button"
-        data-term="newborn"
+        data-term={term}
         aria-expanded={!!mode}
-        aria-describedby={mode ? 'term-newborn' : undefined}
+        aria-describedby={mode ? popId : undefined}
         onClick={() => (mode === 'click' ? setMode(null) : show('click'))}
         onPointerEnter={(e) => e.pointerType === 'mouse' && !mode && show('hover')}
         onPointerLeave={(e) => e.pointerType === 'mouse' && hideSoon()}
@@ -230,7 +307,9 @@ function TermHint({ children, tone }: { children: ReactNode; tone: 'dark' | 'lig
         <span
           aria-hidden
           data-term-icon
-          className={`ml-[0.12em] inline-grid h-[0.5em] min-h-[11px] w-[0.5em] min-w-[11px] -translate-y-[0.55em] place-items-center rounded-full border text-[0.34em] font-black leading-none no-underline [text-decoration:none] after:content-['?'] ${dark ? 'border-[#E6C396]/80 text-[#E6C396]' : 'border-[#C99257] text-[#8B5A2B]'}`}
+          className={`ml-[0.12em] inline-grid place-items-center rounded-full border font-black leading-none no-underline [text-decoration:none] after:content-['?'] ${
+            small ? 'h-[14px] w-[14px] -translate-y-[0.4em] text-[9px]' : 'h-[0.5em] min-h-[11px] w-[0.5em] min-w-[11px] -translate-y-[0.55em] text-[0.34em]'
+          } ${dark ? 'border-[#E6C396]/80 text-[#E6C396]' : 'border-[#C99257] text-[#8B5A2B]'}`}
         />
       </button>
       {mode &&
@@ -238,30 +317,30 @@ function TermHint({ children, tone }: { children: ReactNode; tone: 'dark' | 'lig
         createPortal(
           <div
             ref={pop}
-            id="term-newborn"
+            id={popId}
             role="tooltip"
-            data-term-pop
+            data-term-pop={term}
             onPointerEnter={() => window.clearTimeout(timer.current)}
             onPointerLeave={(e) => e.pointerType === 'mouse' && hideSoon()}
-            style={{ left: pos.left, top: pos.top, width: pos.w }}
-            className={`fixed z-[60] rounded-xl bg-white px-4 py-3.5 text-left text-[#343B44] shadow-[0_12px_32px_rgba(11,14,18,0.28)] ring-1 ring-[#E7E1D8] [font-family:'Noto_Sans_KR','Apple_SD_Gothic_Neo','Malgun_Gothic',sans-serif] [word-break:keep-all] ${pos.above ? '-translate-y-full' : ''}`}
+            style={{ left: pos.left, top: fit ?? pos.top, width: pos.w }}
+            className={`fixed z-[60] max-h-[min(78vh,520px)] overflow-y-auto overscroll-contain rounded-xl bg-white px-4 py-3.5 text-left text-[#343B44] shadow-[0_12px_32px_rgba(11,14,18,0.28)] ring-1 ring-[#E7E1D8] [font-family:'Noto_Sans_KR','Apple_SD_Gothic_Neo','Malgun_Gothic',sans-serif] [word-break:keep-all] ${pos.above && fit === null ? '-translate-y-full' : ''}`}
           >
             <div className="flex items-center gap-2">
-              <p className="text-[0.98rem] font-extrabold text-[#171B20]">뉴본펭귄이란?</p>
-              <span className="rounded-full bg-[#FBF6EE] px-2 py-px text-[0.7rem] font-bold text-[#8B5A2B] ring-1 ring-[#EADBC4]">용어 풀이</span>
+              <p className="text-[0.98rem] font-extrabold text-[#171B20]">{def.title}</p>
+              <span className="shrink-0 rounded-full bg-[#FBF6EE] px-2 py-px text-[0.7rem] font-bold text-[#8B5A2B] ring-1 ring-[#EADBC4]">{def.tag}</span>
               {mode === 'click' && (
                 <button type="button" onClick={() => setMode(null)} className="ml-auto min-h-8 rounded-full px-2 text-[0.8rem] font-bold text-[#646E78] hover:bg-[#F7F4EF]" aria-label="용어 풀이 닫기">
                   닫기 ✕
                 </button>
               )}
             </div>
-            {NEWBORN_DEF.body.map((t) => (
+            {def.body.map((t) => (
               <p key={t} className="mt-1.5 text-[0.88rem] leading-relaxed">
                 {t}
               </p>
             ))}
-            <p className="mt-2 rounded-lg bg-[#F7F4EF] px-2.5 py-1.5 text-[0.8rem] font-semibold text-[#171B20]">{NEWBORN_DEF.facts}</p>
-            <p className="mt-1.5 text-[0.74rem] text-[#8A939D]">{NEWBORN_DEF.source}</p>
+            {def.facts && <p className="mt-2 rounded-lg bg-[#F7F4EF] px-2.5 py-1.5 text-[0.8rem] font-semibold text-[#171B20]">{def.facts}</p>}
+            {def.source && <p className="mt-1.5 text-[0.74rem] leading-snug text-[#8A939D]">{def.source}</p>}
           </div>,
           document.body,
         )}
@@ -696,7 +775,7 @@ export default function CaseMedwastePage() {
                       <p data-case-step-title className="break-keep font-bold leading-snug text-[#171B20]">
                         {s.title.replace(/\.$/, '')}
                       </p>
-                      {s.body && <p className="mt-1 break-keep leading-relaxed text-[#4A535D]">{s.body}</p>}
+                      {s.body && <p className="mt-1 break-keep leading-relaxed text-[#4A535D]">{withTerms(s.body)}</p>}
                     </div>
                   </li>
                 ))}
@@ -822,7 +901,7 @@ export default function CaseMedwastePage() {
                           </span>
                           <span className="break-keep">
                             {r.win && <span aria-hidden>🎉 </span>}
-                            {r.t}
+                            {withTerms(r.t)}
                           </span>
                         </li>
                       ))}
