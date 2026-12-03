@@ -295,7 +295,7 @@ for (const W of [390, 1280]) {
     await p.mouse.click(5, 5); await p.waitForTimeout(150)
     ok('뉴본펭귄 용어 풀이: 제목·결론 두 곳 밑줄 + 물음표 · 누르면 정의(창업 5년 이하 R&D 단계 · 리틀펭귄 → 퍼스트펭귄 · 출처) · 화면 안 · Esc·바깥 누르면 닫힘', terms.length === 2 && terms.every((x) => x.t === '뉴본펭귄' && x.u.includes('underline') && x.icon.includes('?')) && terms[0].inH1 && tip && ['유망 스타트업을 조기에 발굴', '창업 5년 이하 연구·개발(R&D) 단계', "'리틀펭귄'", "'퍼스트펭귄'", '첫 관문', '정의 출처'].every((k) => tip.text.includes(k)) && tip.l >= 0 && tip.r <= tip.vw && closed && tip2 && (await p.locator('[data-term-pop]').count()) === 0, JSON.stringify([terms, tip, closed, tip2]))
     const special = await text(p, '[data-case-special]')
-    ok('이 사례가 특별한 이유 5가지(같은 업종 사례 없음 · 서비스업→기술 기업 · 전국에서 드문 선정 · 기술 근거 · 외부 한 사람이 컨설팅부터 개발까지·첫 적용) · 찾아본 범위로만 말함', (await p.locator('[data-case-special] li').count()) === 5 && /2026년 11월 말 기준/.test(special) && /찾아본 범위/.test(special) && /처음 적용/.test(special) && /뉴본펭귄은 찾기 어렵/.test(special) && /김 팀장 한 사람이 컨설팅부터 개발까지/.test(special) && !/전무|유일|최초/.test(special), special.slice(0, 120))
+    ok('이 사례가 특별한 이유 5가지(같은 업종 사례 없음 · 서비스업→기술 기업 · 전국에서 드문 선정 · 기술 근거 · 외부 한 사람이 컨설팅부터 개발까지·첫 적용) · 찾아본 범위로만 말함', (await p.locator('[data-case-special] li').count()) === 5 && /2026년 11월 말 기준/.test(special) && /찾아본 범위/.test(special) && /처음 적용/.test(special) && /뉴본펭귄은 찾기 어렵/.test(special) && /외부 컨설턴트\(김 팀장\) 한 사람이 컨설팅부터 개발까지 전 과정을 직접 맡아/.test(special) && !/하나부터 열까지/.test(special) && !/전무|유일|최초/.test(special), special.slice(0, 120))
     const top = await p.evaluate(() => ({
       answer: document.querySelector('[data-case-answer]')?.innerText.includes('11월 19일, 신보 뉴본펭귄에 최종 선정됐습니다.'),
       brief: !!document.querySelector('[data-case-brief]') && document.querySelector('[data-case-brief]').getBoundingClientRect().height > 200,
@@ -342,7 +342,7 @@ for (const W of [390, 1280]) {
       openHead: getComputedStyle(document.querySelector('#timeline > summary')).backgroundColor,
     }))
     ok('대화는 카카오톡 색(노란 말풍선) · 펼친 칸 제목 줄은 먹색', look.me === 'rgb(254, 229, 0)' && look.openHead === 'rgb(23, 27, 32)', JSON.stringify(look))
-    ok('컨설턴트 대신 김 팀장 · 쉬운 비유(평범한 선수가 처음으로 국가대표 선발 명단에 → 다음 목표 리틀·퍼스트펭귄 → 최종 목표 유니콘) · 여정 요약 · 예전 표현 없음', all.includes('김 팀장') && !/컨설턴트|조기축구|동네|일곱 걸음|월정액|시스템이 잰|단체 대화방 원문/.test(all) && (await (async () => { const a = await text(p, '[data-case-analogy]'); return ['지역 대회에서 뛰던 평범한 선수가', '성장 잠재력을 인정받아 처음으로 국가대표 선발 명단에 이름을 올린 셈', '리틀펭귄·퍼스트펭귄', '저희의 다음 목표', '세계 무대에서 활약하는 유니콘', '저희의 최종 목표'].every((k) => a.includes(k)) && !/벤치|무명|발탁/.test(a) })()) && all.includes('229일의 여정 한눈에 보기'))
+    ok('컨설턴트 대신 김 팀장 · 쉬운 비유(평범한 선수가 처음으로 국가대표 선발 명단에 → 다음 목표 리틀·퍼스트펭귄 → 최종 목표 유니콘) · 여정 요약 · 예전 표현 없음', all.includes('김 팀장') && !/컨설턴트|조기축구|동네|일곱 걸음|월정액|시스템이 잰|단체 대화방 원문/.test(all.replace('외부 컨설턴트(김 팀장)', '')) && (await (async () => { const a = await text(p, '[data-case-analogy]'); return ['지역 대회에서 뛰던 평범한 선수가', '성장 잠재력을 인정받아 처음으로 국가대표 선발 명단에 이름을 올린 셈', '리틀펭귄·퍼스트펭귄', '저희의 다음 목표', '세계 무대에서 활약하는 유니콘', '저희의 최종 목표'].every((k) => a.includes(k)) && !/벤치|무명|발탁/.test(a) })()) && all.includes('229일의 여정 한눈에 보기'))
     ok('이 기간에 만든 자료 19건(보완서·최종본 따로 적지 않음)', (await p.locator('#made li').count()) === 19 && all.includes('이 기간에 만든 자료 19건'))
     const whole = await p.evaluate(() => document.querySelector('[data-case-page] main').textContent)
     // 출발점 · 쌓은 근거 · 결과 — ①② 번호, 한 줄에 하나씩(가운뎃점 없음)

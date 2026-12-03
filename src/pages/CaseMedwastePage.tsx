@@ -36,9 +36,9 @@ const TL_COUNT = CASE_TIMELINE.reduce((n, g) => n + g.rows.length, 0)
 const CIRCLED = ['①', '②', '③', '④', '⑤', '⑥']
 // 결론 아래 세 칸 — 가운뎃점으로 잇지 않고 ①② 번호를 붙여 한 줄에 하나씩
 const STATUS = [
-  { t: '출발점', dot: 'bg-[#9AA3AD]', items: ['부채비율 6,925%', '업력 4년차', '매출 5억대', '자본잠식 막 해소', '정책자금 2회 거절'] },
-  { t: '쌓은 근거', dot: 'bg-[#D8A871]', items: ['연구전담부서(4.20)', '특허 출원(6.4)', '운영 시스템(6.30~)', '벤처기업확인(8.5)'] },
-  { t: '결과', dot: 'bg-[#171B20]', items: ['뉴본펭귄 최종 선정(11.19)', '보증 약정(11.24)', '보증 100%', '보증료 0.7%'] },
+  { t: '출발점', tag: 'bg-[#E9EDF1] text-[#3B4654]', items: ['부채비율 6,925%', '업력 4년차', '매출 5억대', '자본잠식 막 해소', '정책자금 2회 거절'] },
+  { t: '쌓은 근거', tag: 'bg-[#F3E3CC] text-[#7A4B1E]', items: ['연구전담부서(4.20)', '특허 출원(6.4)', '운영 시스템(6.30~)', '벤처기업확인(8.5)'] },
+  { t: '결과', tag: 'bg-[#171B20] text-[#E6C396]', items: ['뉴본펭귄 최종 선정(11.19)', '보증 약정(11.24)', '보증 100%', '보증료 0.7%'] },
 ]
 // 신보가 IR 직후 보낸 사업계획서 양식(혁신스타트업용) — 작성 전 빈 양식. 미리 보기만(내려받기 링크 없음)
 const pad2 = (n: number) => String(n).padStart(2, '0')
@@ -612,12 +612,29 @@ export default function CaseMedwastePage() {
               </ul>
             </div>
             <div className="grid gap-2.5 sm:grid-cols-2">
-              <p className="rounded-xl bg-[#F7F4EF] px-4 py-3 leading-relaxed">
-                <span className={`block text-[0.84rem] font-bold ${BRONZE}`}>11월 24일 보증 약정</span>
-                보증 비율 <b>100%</b>(일반 보증은 보통 90% 내외), 보증료 <b>0.7%</b>(일반보다 0.5%p 낮음), 1년마다 재평가
-              </p>
-              <p className="rounded-xl bg-[#F7F4EF] px-4 py-3 leading-relaxed">
-                <span className={`block text-[0.84rem] font-bold ${BRONZE}`}>선정을 가른 것</span>
+              <div data-case-guarantee className="rounded-xl bg-[#F7F4EF] px-4 py-3.5">
+                <p className={`text-[0.88rem] font-bold ${BRONZE}`}>11월 24일 보증 약정</p>
+                <ol className="mt-1.5 flex flex-col gap-1.5 text-[1rem] leading-snug text-[#171B20]">
+                  {[
+                    ['보증 비율 ', '100%', '일반 보증은 보통 90% 내외'],
+                    ['보증료 ', '0.7%', '일반보다 0.5%p 낮음'],
+                    ['1년마다 재평가', '', ''],
+                  ].map(([a, b, c], i) => (
+                    <li key={a} className="grid grid-cols-[1.4em_minmax(0,1fr)] gap-1">
+                      <span aria-hidden className={`font-bold ${BRONZE}`}>
+                        {CIRCLED[i]}
+                      </span>
+                      <span className="break-keep">
+                        {a}
+                        {b && <b>{b}</b>}
+                        {c && <span className="text-[0.9rem] text-[#646E78]"> ({c})</span>}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+              <p className="rounded-xl bg-[#F7F4EF] px-4 py-3.5 leading-relaxed">
+                <span className={`block text-[0.88rem] font-bold ${BRONZE}`}>선정을 가른 것</span>
                 재무제표가 아니라 <b>기술성·사업성 평가</b>였습니다. 결과는 기업마다 다릅니다.
               </p>
             </div>
@@ -625,15 +642,12 @@ export default function CaseMedwastePage() {
 
           {/* 출발점 · 근거 · 결과 */}
           <div data-case-status className="grid gap-2.5 sm:grid-cols-3">
-            {STATUS.map(({ t, dot, items }) => (
-              <div key={t} className={`${card} rounded-xl px-4 py-3`}>
-                <p className="flex items-center gap-2 text-[1rem] font-extrabold">
-                  <span aria-hidden className={`h-2.5 w-2.5 rounded-full ${dot}`} />
-                  {t}
-                </p>
-                <ol className="mt-1.5 flex flex-col gap-1 text-[0.92rem] leading-snug text-[#4A535D]">
+            {STATUS.map(({ t, tag, items }) => (
+              <div key={t} className={`${card} rounded-xl px-4 pb-4 pt-3.5`}>
+                <p className={`inline-flex rounded-lg px-3 py-1 text-[1.06rem] font-extrabold leading-snug ${tag}`}>{t}</p>
+                <ol className="mt-3 flex flex-col gap-2 text-[1.02rem] leading-snug text-[#343B44]">
                   {items.map((x, i) => (
-                    <li key={x} className="grid grid-cols-[1.25em_minmax(0,1fr)] gap-1">
+                    <li key={x} className="grid grid-cols-[1.4em_minmax(0,1fr)] gap-1">
                       <span aria-hidden className={`font-bold ${BRONZE}`}>
                         {CIRCLED[i]}
                       </span>
