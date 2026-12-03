@@ -295,7 +295,7 @@ for (const W of [390, 1280]) {
     await p.mouse.click(5, 5); await p.waitForTimeout(150)
     ok('뉴본펭귄 용어 풀이: 제목·결론 두 곳 밑줄 + 물음표 · 누르면 정의(창업 5년 이하 R&D 단계 · 리틀펭귄 → 퍼스트펭귄 · 출처) · 화면 안 · Esc·바깥 누르면 닫힘', terms.length === 2 && terms.every((x) => x.t === '뉴본펭귄' && x.u.includes('underline') && x.icon.includes('?')) && terms[0].inH1 && tip && ['유망 스타트업을 조기에 발굴', '창업 5년 이하 연구·개발(R&D) 단계', "'리틀펭귄'", "'퍼스트펭귄'", '첫 관문', '정의 출처'].every((k) => tip.text.includes(k)) && tip.l >= 0 && tip.r <= tip.vw && closed && tip2 && (await p.locator('[data-term-pop]').count()) === 0, JSON.stringify([terms, tip, closed, tip2]))
     const special = await text(p, '[data-case-special]')
-    ok('이 사례가 특별한 이유 5가지(같은 업종 사례 없음 · 서비스업→기술 기업 · 전국에서 드문 선정 · 기술 근거 · 첫 적용) · 찾아본 범위로만 말함', (await p.locator('[data-case-special] li').count()) === 5 && /2026년 11월 말 기준/.test(special) && /찾아본 범위/.test(special) && /처음 적용/.test(special) && !/전무|유일|최초/.test(special), special.slice(0, 120))
+    ok('이 사례가 특별한 이유 5가지(같은 업종 사례 없음 · 서비스업→기술 기업 · 전국에서 드문 선정 · 기술 근거 · 외부 한 사람이 컨설팅부터 개발까지·첫 적용) · 찾아본 범위로만 말함', (await p.locator('[data-case-special] li').count()) === 5 && /2026년 11월 말 기준/.test(special) && /찾아본 범위/.test(special) && /처음 적용/.test(special) && /뉴본펭귄은 찾기 어렵/.test(special) && /김 팀장 한 사람이 컨설팅부터 개발까지/.test(special) && !/전무|유일|최초/.test(special), special.slice(0, 120))
     const top = await p.evaluate(() => ({
       answer: document.querySelector('[data-case-answer]')?.innerText.includes('11월 19일, 신보 뉴본펭귄에 최종 선정됐습니다.'),
       brief: !!document.querySelector('[data-case-brief]') && document.querySelector('[data-case-brief]').getBoundingClientRect().height > 200,
