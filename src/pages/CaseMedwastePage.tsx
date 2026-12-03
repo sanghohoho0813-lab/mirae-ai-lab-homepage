@@ -598,15 +598,19 @@ export default function CaseMedwastePage() {
             </p>
             <div data-case-special className="rounded-xl bg-[#171B20] px-4 py-4 text-white sm:px-5">
               <p className="text-[0.86rem] font-bold text-[#E6C396]">이 사례가 특별한 이유</p>
-              <ul className="mt-2.5 flex flex-col gap-2.5">
+              <ul className="mt-3 flex flex-col gap-4">
                 {CASE_SPECIAL.map(([t, b]) => (
                   <li key={t} className="grid grid-cols-[22px_minmax(0,1fr)] items-start gap-2.5">
                     <span aria-hidden className="mt-[0.18em] grid h-[22px] w-[22px] place-items-center rounded-full bg-[#D8A871] text-[0.72rem] font-black text-[#171B20]">
                       ✓
                     </span>
-                    <p className="break-keep leading-relaxed text-slate-300">
-                      <b className="text-white">{t}</b> {b}
-                    </p>
+                    {/* 소제목 한 줄 → 본문은 다음 줄부터 */}
+                    <div className="min-w-0">
+                      <p data-case-special-title className="break-keep font-bold leading-snug text-white">
+                        {t}
+                      </p>
+                      <p className="mt-1.5 break-keep leading-relaxed text-slate-300">{b}</p>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -677,7 +681,7 @@ export default function CaseMedwastePage() {
                 <Num v={`${S.devCommits}건`} label={`운영 시스템 개발 기록, 그중 밤 ${S.devLate}건`} />
               </div>
               <SubHead>{S.spanDays}일의 여정 한눈에 보기</SubHead>
-              <ol className="flex flex-col gap-4 sm:pl-2">
+              <ol className="flex flex-col gap-5 sm:pl-2">
                 {CASE_STEPS.map((s, i) => (
                   <li key={s.title} className="relative grid grid-cols-[30px_minmax(0,1fr)] items-start gap-3">
                     {s.done ? (
@@ -688,9 +692,12 @@ export default function CaseMedwastePage() {
                       <Badge n={i + 1} size="sm" />
                     )}
                     {i < CASE_STEPS.length - 1 && <span aria-hidden className="absolute bottom-[-14px] left-[14.5px] top-[34px] w-px bg-[#E2D3BC]" />}
-                    <p className="break-keep pt-0.5 leading-relaxed text-[#4A535D]">
-                      <b className="text-[#171B20]">{s.title}</b> {s.body}
-                    </p>
+                    <div className="min-w-0 pt-0.5">
+                      <p data-case-step-title className="break-keep font-bold leading-snug text-[#171B20]">
+                        {s.title.replace(/\.$/, '')}
+                      </p>
+                      {s.body && <p className="mt-1 break-keep leading-relaxed text-[#4A535D]">{s.body}</p>}
+                    </div>
                   </li>
                 ))}
               </ol>
@@ -861,13 +868,14 @@ export default function CaseMedwastePage() {
             </Fold>
 
             <Fold id="kodit" open={open.has('kodit')} onToggle={toggle} no={4} title="신보 스타트업지점: 상담부터 IR까지" sub="사업계획서 33쪽, 그중 24쪽이 사업 추진계획">
-              <ul className="flex flex-col gap-3">
+              <ul className="flex flex-col gap-4">
                 {CASE_KODIT.map((k) => (
                   <li key={k.d} className="grid grid-cols-[3.6em_minmax(0,1fr)] gap-3 text-[#4A535D]">
                     <span className="whitespace-nowrap pt-px font-extrabold tabular-nums text-[#171B20]">{k.d}</span>
-                    <span className="break-keep">
-                      <b className="text-[#171B20]">{k.t}.</b> {k.b}
-                    </span>
+                    <div className="min-w-0">
+                      <p className="break-keep font-bold leading-snug text-[#171B20]">{k.t}</p>
+                      {k.b && <p className="mt-1 break-keep leading-relaxed">{k.b}</p>}
+                    </div>
                   </li>
                 ))}
               </ul>
