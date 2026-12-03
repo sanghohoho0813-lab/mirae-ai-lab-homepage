@@ -8,6 +8,7 @@ import { Link } from 'react-router-dom'
 import {
   CLIENT_STORIES,
   PARTNER_STORIES,
+  PRE_CONSULT,
   STORY_STATS,
   STORY_TAGS,
   WORK_WAYS,
@@ -49,7 +50,7 @@ function Avatar({ me, who, hidden }: { me: boolean; who?: string; hidden: boolea
 }
 
 /** 카카오톡 대화 한 묶음 — 노란 말풍선 김 팀장(오른쪽), 흰 말풍선 고객사(왼쪽), 날짜 구분선 */
-function ChatPanel({ chat, note }: { chat: StoryChat[]; note?: string }) {
+function ChatPanel({ chat, note, prefix = '고객사 ' }: { chat: StoryChat[]; note?: string; prefix?: string }) {
   return (
     <div data-story-chat className="rounded-2xl bg-[#BACEE0] p-3 sm:p-4">
       {note && <p className="mb-2 text-center text-[0.74rem] font-semibold text-[#3B4654]">{note}</p>}
@@ -68,7 +69,7 @@ function ChatPanel({ chat, note }: { chat: StoryChat[]; note?: string }) {
             <div key={i} className={`flex items-start gap-2 ${me ? 'flex-row-reverse' : ''}`}>
               <Avatar me={me} who={m.who} hidden={!first} />
               <div className={`flex min-w-0 flex-1 flex-col ${me ? 'items-end' : 'items-start'}`}>
-                {first && <p className="mb-0.5 text-[0.72rem] font-semibold text-[#3B4654]">{me ? '김 팀장' : `고객사 ${m.who}님`}</p>}
+                {first && <p className="mb-0.5 text-[0.72rem] font-semibold text-[#3B4654]">{me ? '김 팀장' : `${prefix}${m.who}님`}</p>}
                 <div className={`flex max-w-[92%] items-end gap-1.5 ${me ? 'flex-row' : 'flex-row-reverse'}`}>
                   {m.hm && <span className="shrink-0 pb-0.5 text-[0.66rem] tabular-nums text-[#4E5968]">{m.hm}</span>}
                   <div
@@ -257,6 +258,32 @@ export default function ClientStories() {
             </button>
           </div>
         )}
+
+        {/* 계약 전 상담 — 비즈니스 카카오톡으로 들어온 예비창업자 상담을 줄여 옮김 */}
+        <article data-story-preconsult className="mt-10 rounded-3xl border border-[#E7E1D8] bg-white p-4 shadow-sm shadow-[#171B20]/[0.04] sm:p-6 lg:p-7">
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-8">
+            <div className="min-w-0">
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="rounded-full bg-[#D47A4A] px-2.5 py-1 text-[0.78rem] font-black leading-none text-[#171B20]">계약 전 상담</span>
+                <span className="text-[0.82rem] font-medium text-[#646E78]">{PRE_CONSULT.who} · 비즈니스 카카오톡</span>
+              </p>
+              <h3 className="mt-3 break-keep text-[1.18rem] font-black leading-[1.35] tracking-tight text-[#171B20] sm:text-[1.36rem]">{PRE_CONSULT.title}</h3>
+              <p className="mt-2.5 break-keep text-[0.95rem] leading-relaxed text-[#4B5563] sm:text-[1rem]">{PRE_CONSULT.lead}</p>
+              <p className="mt-4 text-[0.84rem] font-black text-[#8B5A2B]">계약 전에 알려 드린 것</p>
+              <ul className="mt-1.5 divide-y divide-[#F0EBE3] border-y border-[#F0EBE3]">
+                {PRE_CONSULT.points.map((t) => (
+                  <li key={t} className="flex items-start gap-2.5 py-2 text-[0.9rem] leading-snug text-[#171B20]">
+                    <span aria-hidden className="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full bg-[#D47A4A]" />
+                    <span className="min-w-0 break-keep">{t}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="min-w-0 lg:self-start lg:pt-1">
+              <ChatPanel chat={PRE_CONSULT.chat} note={PRE_CONSULT.note} prefix="" />
+            </div>
+          </div>
+        </article>
 
         {/* 전문가와 함께 관리하는 곳 — 가볍게 */}
         <div data-story-partners className="mt-10 rounded-3xl border border-[#E7E1D8] bg-white p-4 sm:p-6">

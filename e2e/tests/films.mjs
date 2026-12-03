@@ -438,6 +438,8 @@ for (const W of [390, 1280]) {
   ok('특허는 출원만 · 세제 효과는 요건 충족 시', !/특허 등록|등록 특허/.test(sec) && sec.includes('요건 충족 시'))
   ok('증빙 자리(자료 준비 중) 보임 · 결과 미확인은 "결과 확인 중"', (await p.locator('[data-proof-slot="empty"]').count()) >= 8 && (await p.locator('[data-result-pending]').count()) >= 3)
   ok('뉴본펭귄 띠 → 사례 페이지 · 마지막 버튼 → 3분 진단', (await p.getAttribute('[data-story-penguin]', 'href')) === CASE && (await p.getAttribute('[data-story-cta]', 'href')) === '/business-diagnosis')
+  const pre = await text(p, '[data-story-preconsult]')
+  ok('계약 전 상담(비즈니스 카카오톡 · 줄여 옮김 표시) · 말풍선 · 벤처인증·금액·수수료 없음', pre.includes('계약 전 상담') && pre.includes('실제 상담을 줄여 옮겼습니다') && pre.includes('예비창업자님') && !pre.includes('고객사 예비창업자') && (await p.locator('[data-story-preconsult] [data-story-chat] .rounded-\\[14px\\]').count()) >= 5 && !/벤처인증|착수금|수수료|5%|1억|천만/.test(pre), pre.slice(0, 80))
   ok('세무사·노무사와 한 팀으로(가볍게 2곳) · 한 번에 안 된 일도 가볍게', (await p.locator('[data-story-partners] li').count()) === 2 && sec.includes('모든 신청이 한 번에 된 것은 아닙니다'))
   ok('가로 넘침 없음', (await overflow(p)) <= 0)
   ok('오류 없음', errs.length === 0, errs.join('|'))
