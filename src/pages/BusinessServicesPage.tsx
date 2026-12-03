@@ -21,6 +21,7 @@ import { AX_START_PATH, BUSINESS_CHOOSER_PATH, VENTURE_MVP_PATH } from '../lib/b
 import { usePageMeta } from '../lib/pageMeta'
 import Orbit from '../components/business/VisualOrbit'
 import SlotMeter from '../components/venture/SlotMeter'
+import ClientStories from '../components/business/ClientStories'
 import { VENTURE_SLOTS_LEFT_SHORT, VENTURE_SLOTS_TITLE } from '../data/ventureSlots'
 
 const PAGE_TITLE = '대표님 서비스 선택 | 미래AI랩 — 50인 미만 중소기업 AX · 기술사업·MVP'
@@ -356,6 +357,9 @@ export default function BusinessServicesPage() {
           </div>
         </details>
       </main>
+
+      {/* 두 상품 아래 — 고객사 이야기(실제 카카오톡 대화로 보여 주는 9년의 폭). 첫 화면 구성은 그대로 두고 스크롤해야 보인다 */}
+      <ClientStories />
 
       <LegalFooter tone="dark" />
       <KakaoFloat />
