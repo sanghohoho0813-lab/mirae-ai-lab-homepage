@@ -9,6 +9,8 @@ export const BUSINESS_CHOOSER_PATH = '/business-services'
 export const AX_START_PATH = '/business-services/ax-start'
 export const AX_GUIDE_PATH = '/business-services/ax'
 export const VENTURE_MVP_PATH = '/business-services/venture-mvp'
+/** 고객사별로 자세히 보기 — 서비스 선택 아래 '고객사 이야기'에서 궁금한 분만 눌러서 들어온다 */
+export const CLIENT_STORIES_PATH = '/business-services/stories'
 
 export const SHOW_AX_GUIDE = false
 

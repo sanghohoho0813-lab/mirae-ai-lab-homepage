@@ -22,6 +22,7 @@ import { usePageMeta } from '../lib/pageMeta'
 import Orbit from '../components/business/VisualOrbit'
 import SlotMeter from '../components/venture/SlotMeter'
 import ClientStories from '../components/business/ClientStories'
+import { useHashScroll } from '../lib/businessPageScroll'
 import { VENTURE_SLOTS_LEFT_SHORT, VENTURE_SLOTS_TITLE } from '../data/ventureSlots'
 
 const PAGE_TITLE = '대표님 서비스 선택 | 미래AI랩 — 50인 미만 중소기업 AX · 기술사업·MVP'
@@ -176,6 +177,8 @@ function AxVisual() {
 
 export default function BusinessServicesPage() {
   usePageMeta(PAGE_TITLE, PAGE_DESC, BUSINESS_CHOOSER_PATH)
+  // 고객사별 자세히 보기에서 '← 고객사 이야기로' 누르면 #stories 로 돌아온다
+  useHashScroll()
 
   return (
     <div className="relative flex min-h-dvh flex-col overflow-hidden bg-[#F7F4EF] text-[#171B20] antialiased [word-break:keep-all]">

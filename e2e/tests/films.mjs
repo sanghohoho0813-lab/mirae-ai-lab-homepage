@@ -419,7 +419,7 @@ for (const W of [390, 1280]) {
   await ctx.close()
 }
 for (const W of [390, 1280]) {
-  h(`서비스 선택 아래 고객사 이야기 — 후기 · 이모지 8칸 · 큰 글자 순간 6칸 · 실제 서류 · 짧은 글 · ${W}px`)
+  h(`서비스 선택 아래 고객사 이야기 — 후기 · 이모지 8칸 · 결과 8칸(걸린 시간 없음) · 실제 서류 · 고객사별 자세히 보기 · ${W}px`)
   const { ctx, p, errs } = await newPage(b, W, W < 768 ? 844 : 900)
   await go(p, '/business-services')
   await p.locator('[data-client-stories]').scrollIntoViewIfNeeded(); await p.waitForTimeout(300)
@@ -427,7 +427,9 @@ for (const W of [390, 1280]) {
   const rv = await p.evaluate(() => ({ big: document.querySelectorAll('[data-review="big"]').length, small: document.querySelectorAll('[data-review="small"]').length, bigFs: parseFloat(getComputedStyle(document.querySelector('[data-review="big"] blockquote')).fontSize), rowScroll: (() => { const r = document.querySelector('[data-review-row]'); return getComputedStyle(r).display === 'contents' ? 'grid' : r.scrollWidth > r.clientWidth ? 'swipe' : 'none' })() }))
   ok(`대표님들이 남긴 말: 큰 후기 1(24px 이상) + 작은 후기 5 · ${W < 1024 ? '폰은 옆으로 넘김' : '넓은 화면은 격자'}`, rv.big === 1 && rv.small === 5 && rv.bigFs >= 24 && rv.rowScroll === (W < 1024 ? 'swipe' : 'grid'), JSON.stringify(rv))
   ok('이런 일을 합니다: 이모지 8칸', (await p.locator('[data-tag-tile]').count()) === 8)
-  ok('이런 순간들: 큰 글자 6칸(1주일 · 16일 · ISO 3종 · 3년 · 4시간 · 미리)', (await p.evaluate(() => [...document.querySelectorAll('[data-moment-big]')].map((e) => e.innerText.trim()).join('|'))) === '1주일|16일|ISO 3종|3년|4시간|미리')
+  ok('이런 결과를 만들었습니다: 결과 이름 8칸(메인비즈 · ISO 3종 · 벤처기업확인 · 연구전담부서 · 특허 출원 · 세액공제 환급 · 임원 등기 정리 · 추징 위험 차단)', (await p.evaluate(() => [...document.querySelectorAll('[data-moment-big]')].map((e) => e.innerText.trim()).join('|'))) === '메인비즈|ISO 3종|벤처기업확인|연구전담부서|특허 출원|세액공제 환급|임원 등기 정리|추징 위험 차단')
+  ok('걸린 시간 표현 없음(1주일 · 16일 · 4시간 · 229일 · ~년 넘게 · ~개월째)', !/\d+\s?(주일|일 만|시간|개월)|229일|년 넘게|개월째/.test(await text(p, '[data-client-stories]')))
+  ok('고객사별로 자세히 보기 버튼 2곳 → /business-services/stories', (await p.locator('[data-story-more-link]').count()) === 2 && (await p.getAttribute('[data-story-more-link]', 'href')) === '/business-services/stories')
   const sec = await text(p, '[data-client-stories]')
   ok('고객사 수·기간 숫자 없음 · 말풍선 없음', !/\d+곳|최근 2년|고객사 \d/.test(sec) && (await p.locator('[data-story-chat]').count()) === 0, (sec.match(/\d+곳|최근 2년|고객사 \d/) || [''])[0])
   // 실명·회사명 목록은 저장소에 두지 않는다(저장소 밖 점검 스크립트로 따로 확인). 여기서는 법인 표기가 없는지만 본다
@@ -441,6 +443,27 @@ for (const W of [390, 1280]) {
   ok('가로 넘침 없음', (await overflow(p)) <= 0)
   ok('오류 없음', errs.length === 0, errs.join('|'))
   await p.locator('[data-client-stories]').screenshot({ path: `${S}/stories-${W}.png` })
+  await ctx.close()
+}
+for (const W of [390, 1280]) {
+  h(`고객사별로 자세히 보기 — 회사 카드 8개(업종 · 한 줄 요약 · 해 드린 일 · 쉬운 풀이) · 걸린 시간 없음 · 돌아가기 · ${W}px`)
+  const { ctx, p, errs } = await newPage(b, W, W < 768 ? 844 : 900)
+  await go(p, '/business-services')
+  await p.locator('[data-story-more-link]').first().scrollIntoViewIfNeeded(); await p.locator('[data-story-more-link]').first().click()
+  await p.waitForURL('**/business-services/stories'); await p.waitForTimeout(400)
+  ok('버튼 → 자세히 보기 페이지 맨 위 · 제목', (await p.evaluate(() => scrollY)) < 5 && (await text(p, 'h1')) === '고객사별로 자세히')
+  const cards = await p.evaluate(() => [...document.querySelectorAll('[data-story-card]')].map((c) => ({ id: c.dataset.storyCard, wins: c.querySelectorAll('[data-win]').length, details: c.querySelectorAll('dl > div').length, fs: parseFloat(getComputedStyle(c.querySelector('dd')).fontSize) })))
+  ok('회사 카드 8개 · 카드마다 해 드린 일 3개 이상 · 풀이 3줄 이상 · 풀이 글자 17px 이상', cards.length === 8 && cards.every((c) => c.wins >= 3 && c.details >= 3 && c.fs >= 17), JSON.stringify(cards))
+  const all = await text(p, 'main')
+  ok('걸린 시간 · 고객사 수 표현 없음', !/\d+\s?(주일|일 만|시간|개월)|229일|년 넘게|개월째|\d+곳/.test(all), (all.match(/\d+\s?(주일|일 만|시간|개월)|229일|년 넘게|개월째|\d+곳/) || [''])[0])
+  ok('회사명 표기 · 금액 · 수수료 · 금지 표현 없음', !/\(주\)|주식회사|㈜|765|1,428|억|천만|만 ?원|수수료|착수금|(?<!4대)보험|무조건 승인|보장|성공률 100%|벤처인증|최초|유일|전무/.test(all), (all.match(/\(주\)|주식회사|㈜|765|1,428|억|천만|만 ?원|수수료|착수금|(?<!4대)보험|무조건 승인|보장|성공률 100%|벤처인증|최초|유일|전무/) || [''])[0])
+  ok('세무사·노무사와 한 팀으로(2곳) · 계약 전에도 솔직하게(3줄)', (await p.locator('[data-story-partners] li').count()) === 2 && (await p.locator('[data-story-preconsult] li').count()) === 3)
+  ok('가로 넘침 없음', (await overflow(p)) <= 0)
+  ok('오류 없음', errs.length === 0, errs.join('|'))
+  await p.screenshot({ path: `${S}/stories-detail-${W}.png` })
+  await p.locator('[data-stories-back]').click(); await p.waitForURL('**/business-services#stories'); await p.waitForTimeout(800)
+  const top = await p.evaluate(() => document.getElementById('stories').getBoundingClientRect().top)
+  ok('← 고객사 이야기로 → 서비스 선택의 고객사 이야기 구간으로', Math.abs(top) < 120, String(top))
   await ctx.close()
 }
 await b.close(); done()

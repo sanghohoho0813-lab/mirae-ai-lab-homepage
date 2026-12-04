@@ -1,6 +1,6 @@
 // 전 페이지 점검 — 오류(스크립트·콘솔) · 못 받은 파일 · 깨진 이미지 · 가로 넘침 · 맨 아래 바탕색(시스템 바 띠)이 화면 맨 아래 색과 같은지
 import { launch, newPage, go, ok, h, done, BASE } from '../lib/qa.mjs'
-const ROUTES = (process.env.ROUTES || `/ /consultants /login /signup /forgot-password /business-services /business-services/ax-start /business-services/venture-mvp /business-services/samples /business-services/samples?tab=ax /business-services/cases/medical-waste /business-services/all /business-diagnosis /terms /privacy /refund-policy /business-info
+const ROUTES = (process.env.ROUTES || `/ /consultants /login /signup /forgot-password /business-services /business-services/ax-start /business-services/venture-mvp /business-services/samples /business-services/samples?tab=ax /business-services/cases/medical-waste /business-services/stories /business-services/all /business-diagnosis /terms /privacy /refund-policy /business-info
 /business-services/employment-subsidy /business-services/venture-innovation /business-services/ai-ax-system /business-services/ax-full-package /business-services/rnd-center /business-services/growth-roadmap-package
 /ax-industries/manufacturing /ax-industries/beauty /ax-industries/healthcare /ax-industries/hair-salon /business-services/ax /business-services/funding-consulting /mypage /my-tools /no-such-page`).split(/\s+/).filter(Boolean)
 const b = await launch()
