@@ -122,7 +122,7 @@ const FOCUS: Record<string, { title: string; text: string }> = {
 
 const SHORT: Record<'bizStage' | 'teamSize' | 'timeline', Record<string, string>> = {
   bizStage: { pre: '예비창업', early: '창업 3년 미만', growth: '업력 3~7년', mature: '업력 7년 이상' },
-  teamSize: { solo: '1인', small: '2~4명', mid: '5~19명', large: '20~49명', over: '50명 이상' },
+  teamSize: { solo: '1인', small: '2~4명', mid: '5~19명', large: '20~29명', over: '30명 이상' },
   timeline: { within1m: '1개월 안', within3m: '3개월 안', within6m: '6개월 안', none: '일정 미정' },
 }
 

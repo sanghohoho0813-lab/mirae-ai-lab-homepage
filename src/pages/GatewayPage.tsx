@@ -73,7 +73,7 @@ export default function GatewayPage() {
   const [techOpen, setTechOpen] = useState(false)
 
   useEffect(() => {
-    document.title = '미래AI랩 | 경영컨설턴트가 설계하는 50인 미만 중소기업 맞춤형 AX'
+    document.title = '미래AI랩 | 경영컨설턴트가 설계하는 30인 미만 중소기업 맞춤형 AX'
   }, [])
 
   return (
@@ -109,7 +109,7 @@ export default function GatewayPage() {
           <h1 className="mt-3 text-[1.62rem] font-bold leading-[1.3] tracking-[-0.03em] text-[#F4F1EC] min-[380px]:text-[1.75rem] sm:mt-5 sm:text-[2.9rem] sm:leading-[1.22]">
             9년 차 경영컨설턴트가 설계하는
             <br />
-            <span className="text-[#E6C396]">50인 미만 중소기업 AX</span>
+            <span className="text-[#E6C396]">30인 미만 중소기업 AX</span>
           </h1>
           {/* AX 를 처음 보는 분이 대부분이라 바로 아래에서 뜻을 밝힌다 — 흐린 회색이면 눈에 안 띄어서,
               'AX' 는 금색 굵게, 뜻은 밝은 아이보리로. 폰에서는 '…방식을 / AI 도입을 통해…' 로 끊는다 */}

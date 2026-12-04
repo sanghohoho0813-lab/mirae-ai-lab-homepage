@@ -54,7 +54,7 @@ const FLAG_LABELS: Record<string, string> = {
   budget_ready: '예산 1,500만+',
   budget_after_funding: '자금 후 결정',
   just_browsing: '정보형',
-  over_50: '50인 이상',
+  over_50: '30인 이상',
   growth_interest: '성장전략 관심',
   no_internal_owner: '담당자 미정',
   consultation_opt_in: '상담동의',
@@ -123,7 +123,7 @@ function consultationChecklist(answers: Record<string, string | string[]>): stri
   if (one('budget') === 'afterFunding') out.push('자금이 들어온 뒤 정하고 싶다고 했습니다. 착수금 가능 범위와 자금 입금 예상 시기를 확인해주세요.')
   if (one('budget') === 'unknown' || reasons.includes('explore')) out.push('예산이나 목적이 아직 정해지지 않았습니다. 결정하는 사람과 검토 시기를 확인해주세요.')
   if (one('buildTarget') === 'unsure') out.push('만들 것이 정해지지 않았습니다. 고객 화면과 운영 화면 중 무엇이 더 급한지 같이 정해주세요.')
-  if (one('teamSize') === 'over') out.push('직원 50명 이상으로 답했습니다. 대상 범위(50인 미만) 안인지 규모를 확인해주세요.')
+  if (one('teamSize') === 'over') out.push('직원 30명 이상으로 답했습니다. 대상 범위(30인 미만) 안인지 규모를 확인해주세요.')
   if (strong('ceoCheck')) out.push('대표가 하루에 직접 확인하는 업무가 무엇인지, 몇 번이나 확인하는지 확인해주세요.')
   // 업무 신호(구버전 문항 포함)
   if (strong('repeatInput') || strong('toolGaps')) out.push('지금 쓰는 도구(엑셀·카톡·ERP 등)와 그 사이에서 사람이 옮겨 적는 구간을 확인해주세요.')

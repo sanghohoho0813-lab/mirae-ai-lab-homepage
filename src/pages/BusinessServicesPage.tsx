@@ -23,13 +23,13 @@ import Orbit from '../components/business/VisualOrbit'
 import SlotMeter from '../components/venture/SlotMeter'
 import { VENTURE_SLOTS_LEFT_SHORT, VENTURE_SLOTS_TITLE } from '../data/ventureSlots'
 
-const PAGE_TITLE = '대표님 서비스 선택 | 미래AI랩 — 50인 미만 중소기업 AX · 기술사업·MVP'
+const PAGE_TITLE = '대표님 서비스 선택 | 미래AI랩 — 30인 미만 중소기업 AX · 기술사업·MVP'
 const PAGE_DESC =
-  '50인 미만 중소기업을 위한 AX와 기술사업을 만들어요. 아이디어는 작동하는 웹앱 서비스로, 회사는 벤처기업으로 — 2주 MVP·벤처기업확인 패키지부터, 정책자금·지원사업·투자에서 경쟁력 있는 회사로 만드는 AX 도입까지.'
+  '30인 미만 중소기업을 위한 AX와 기술사업을 만들어요. 아이디어는 작동하는 웹앱 서비스로, 회사는 벤처기업으로 — 2주 MVP·벤처기업확인 패키지부터, 정책자금·지원사업·투자에서 경쟁력 있는 회사로 만드는 AX 도입까지.'
 
 // "AX = 대기업" 이라는 인상을 먼저 걷어내는 자리.
 // 새로 지어낸 말은 두지 않는다 — 셋 다 이미 사이트에 있는 사실을 끌어올린 것이다.
-//   · 50인 미만 중소기업 / ERP·POS 그대로 사용 → AX 상세 안내 FAQ
+//   · 30인 미만 중소기업 / ERP·POS 그대로 사용 → AX 상세 안내 FAQ
 //   · 'MVP부터 작게' → 3분 AX Fit 결과(예산·필요에 맞춰 시작 상품을 낮춰 권한다)
 const SME_POINTS = [
   {
@@ -197,7 +197,7 @@ export default function BusinessServicesPage() {
             <span aria-hidden className="h-px w-6 shrink-0 bg-[#C99257]/70 sm:w-10" />
             {/* 한 덩어리로 묶는다 — 나누면 gap-2 가 '중소기업'과 '을' 사이에 끼어든다 */}
             <span className="break-keep">
-              <span className="text-[#8B5A2B]">50인 미만 중소기업</span>을 위한 <span className="whitespace-nowrap">AX · 기술사업</span>
+              <span className="text-[#8B5A2B]">30인 미만 중소기업</span>을 위한 <span className="whitespace-nowrap">AX · 기술사업</span>
             </span>
             <span aria-hidden className="h-px w-6 shrink-0 bg-[#C99257]/70 sm:w-10" />
           </p>
@@ -334,7 +334,7 @@ export default function BusinessServicesPage() {
 
           <div className="border-t border-[#E7EAEE] px-4 pb-5 pt-4 sm:px-6 sm:pb-6">
             <p className="break-keep text-[0.95rem] leading-relaxed text-[#646E78] sm:text-[1.02rem]">
-              아니에요. 미래AI랩은 주로 <b className="font-bold text-[#171B20]">50인 미만 중소기업</b>의 AX와 플랫폼을 만들어요.
+              아니에요. 미래AI랩은 주로 <b className="font-bold text-[#171B20]">30인 미만 중소기업</b>의 AX와 플랫폼을 만들어요.
               대기업 시스템을 줄여 파는 게 아니라, 지금 일하는 방식에서 시작합니다.
             </p>
 

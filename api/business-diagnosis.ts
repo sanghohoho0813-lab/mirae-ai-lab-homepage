@@ -136,7 +136,7 @@ const FLAG_LABELS: Record<string, string> = {
   budget_ready: '예산 1,500만 원 이상',
   budget_after_funding: '자금 들어온 뒤 결정(후불 희망)',
   just_browsing: '알아보는 중(정보형)',
-  over_50: '50인 이상(대상 확인 필요)',
+  over_50: '30인 이상(대상 확인 필요)',
   growth_interest: '정책·R&D·성장전략 함께 검토 희망',
   no_internal_owner: '내부 담당자 미정',
   consultation_opt_in: '상담 신청 동의',
@@ -403,7 +403,7 @@ export function scoreLead(answers: Record<string, unknown>, interests: string[],
   const BUDGET_PTS: Record<string, number> = { over3000: 25, around1500: 20, afterFunding: 18, under500: 12, unknown: 5 }
   const b = BUDGET_PTS[budget] ?? 0
 
-  // C. 적합도 (20) — 만들 것이 분명한가 + 업무 신호 + 대상 규모(50인 미만)
+  // C. 적합도 (20) — 만들 것이 분명한가 + 업무 신호 + 대상 규모(30인 미만)
   const bt = one(answers, 'buildTarget')
   const work = AX_WORK_QS.reduce((sum, id) => sum + v(id), 0) // 0~12
   let c = (bt && bt !== 'unsure' ? 8 : 0) + (pre ? 6 : Math.round((work / 12) * 8)) + (size && size !== 'solo' && size !== 'over' ? 4 : 0)
