@@ -84,8 +84,8 @@ export const questions: DiagnosisQuestion[] = [
     { value: 'solo', label: '혼자예요' },
     { value: 'small', label: '2~4명' },
     { value: 'mid', label: '5~19명' },
-    { value: 'large', label: '20~49명' },
-    { value: 'over', label: '50명 이상' },
+    { value: 'large', label: '20~29명' },
+    { value: 'over', label: '30명 이상' },
   ]),
   {
     id: 'reason',
@@ -175,7 +175,7 @@ export function stageQuestions(stage: DiagnosisStage, answers: DiagnosisAnswers)
 export function getInlineFeedback(questionId: string, answers: DiagnosisAnswers): InlineFeedback | null {
   const v = answers[questionId]
   if (questionId === 'teamSize' && v === 'over') {
-    return { tone: 'warn', text: '저희는 50인 미만 회사를 주로 돕고 있어요. 규모에 맞는지 상담에서 먼저 확인해 드릴게요.' }
+    return { tone: 'warn', text: '저희는 30인 미만 회사를 주로 돕고 있어요. 규모에 맞는지 상담에서 먼저 확인해 드릴게요.' }
   }
   if (questionId === 'timeline' && v === 'within1m') {
     return { tone: 'info', text: '일정이 빠듯하군요. 2주 안에 기본 틀을 만드는 순서로 같이 볼게요.' }

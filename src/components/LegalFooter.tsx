@@ -52,7 +52,7 @@ export default function LegalFooter({
           <div className="col-span-2 max-w-sm lg:col-span-1">
             <BrandLogo to="/" tone={dark ? 'dark' : 'light'} imgClassName="h-9 max-w-[168px] sm:h-10 sm:max-w-[190px]" />
             <p className={`mt-5 text-[0.98rem] leading-relaxed sm:text-[0.94rem] ${dark ? 'text-slate-400' : 'text-[#646E78]'}`}>
-              9년 차 경영컨설턴트가 설계하는 <span className={dark ? 'text-slate-200' : 'text-[#171B20]'}>50인 미만 중소기업 AX</span>와
+              9년 차 경영컨설턴트가 설계하는 <span className={dark ? 'text-slate-200' : 'text-[#171B20]'}>30인 미만 중소기업 AX</span>와
               컨설턴트를 위한 운영 OS를 만듭니다.
             </p>
           </div>
