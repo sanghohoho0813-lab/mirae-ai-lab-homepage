@@ -426,7 +426,7 @@ for (const W of [390, 1280]) {
   const order = await p.evaluate(() => ['[data-hero]', '[data-compare]', '[data-client-stories]', '[data-products]', '[data-final-cta]'].map((s) => document.querySelector(s)?.getBoundingClientRect().top ?? -1))
   ok('순서: 첫 화면 → 비교표 → 고객사 이야기 → 상품 → 상담 신청', order.every((y, i) => y >= 0 && (i === 0 || y > order[i - 1])), JSON.stringify(order))
   ok('첫 화면에는 상품 카드가 안 보임(맨 아래로 옮김)', (await p.evaluate(() => document.querySelector('[data-track="venture-mvp"]').getBoundingClientRect().top)) > (W < 768 ? 844 : 900))
-  const rows = await p.evaluate(() => [...document.querySelectorAll('[data-compare-table] tbody tr')].map((tr) => [...tr.querySelectorAll('[data-mark]')].map((td) => td.dataset.mark).join('')))
+  const rows = await p.evaluate(() => [...document.querySelectorAll('[data-compare-table] tbody tr')].map((tr) => [...tr.querySelectorAll('[data-mark]')].map((td) => td.dataset.mark)))
   ok('비교표 6줄 · 미래AI랩 칸은 모두 ○ · 보통의 컨설팅 회사·개발사는 ○만은 아님', rows.length === 6 && rows.every((r) => r.length === 3 && r[2] === 'o') && rows.some((r) => r[0] !== 'o') && rows.some((r) => r[1] !== 'o'), JSON.stringify(rows))
   const cmp = await text(p, '[data-compare]')
   ok('비교표: 일반적인 경우라는 한 줄 · 유일·최초·없다 같은 단정 없음', cmp.includes('일반적인 경우를 비교한 것') && !/유일|최초|전무|없습니다|없다/.test(cmp))
