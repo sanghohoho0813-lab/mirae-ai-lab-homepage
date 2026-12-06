@@ -38,7 +38,6 @@ export const PENGUIN_CHAT: { date: string; msgs: ChatMsg[] }[] = [
     msgs: [
       { who: '이사님', hm: '15:14', text: '팀장님 . 이제서야 연락드리네요 ㅎㅎ\n점심쯤 약정 체결했고, 별 무리없이 진행되었어요 ㅎㅎㅎ 다시한번 감사해유~~~' },
       { me: true, hm: '16:01', text: '축하드립니다~^^ 두분 다 애쓰셨어요!' },
-      { who: '이사님', hm: '16:56', text: '네넵~~~!감사해용 ㅎㅎ' },
     ],
   },
 ]
