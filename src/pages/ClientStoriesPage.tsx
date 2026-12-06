@@ -7,107 +7,15 @@ import BrandLogo from '../components/BrandLogo'
 import HeaderAccount from '../components/account/HeaderAccount'
 import LegalFooter from '../components/LegalFooter'
 import KakaoFloat from '../components/KakaoFloat'
-import { CLIENT_STORIES, MORE_CASES, PARTNER_STORIES, PRE_CONSULT, type ClientStory, type Win } from '../data/clientStories'
+import { CLIENT_STORIES, MORE_CASES, PARTNER_STORIES, PRE_CONSULT } from '../data/clientStories'
+import StoryCard from '../components/business/StoryCard'
 import { BUSINESS_CHOOSER_PATH, CLIENT_STORIES_PATH } from '../lib/businessRoutes'
 import { usePageMeta } from '../lib/pageMeta'
 import { NOTO_FONT, useNotoSansKr } from '../lib/notoFont'
 
 const PAGE_TITLE = '고객사별로 자세히 | 미래AI랩 — 정책자금·인증·세무·노무·특허'
 const PAGE_DESC = '미래AI랩이 중소기업 대표님께 실제로 해 드린 일을 회사별로 모았습니다. 정책자금, 메인비즈·ISO·벤처기업확인, 연구전담부서, 세무 검토와 환급, 정관·주총, 노무, 특허 출원까지.'
-/** 대표님이 실제 파일을 넣기 전까지 '자료 준비 중' 빈칸을 보여 준다. 메인에 합치기 전에 빈칸이 남아 있으면 false 로 숨긴다 */
-const SHOW_PROOF_SLOTS = false
 const BACK = `${BUSINESS_CHOOSER_PATH}#stories`
-
-function WinChip({ w }: { w: Win }) {
-  if (w.st === 'wait')
-    return (
-      <span data-win="wait" className="inline-flex items-center gap-1 rounded-lg border border-dashed border-[#C9BBA5] px-2.5 py-1 text-[0.95rem] font-semibold text-[#7B6A52]">
-        {w.t}
-        <span className="text-[0.85rem] font-medium text-[#6E5E47]">· 결과 확인 중</span>
-      </span>
-    )
-  if (w.st === 'ing')
-    return (
-      <span data-win="ing" className="inline-flex items-center gap-1 rounded-lg bg-[#D47A4A]/12 px-2.5 py-1 text-[0.95rem] font-bold text-[#A84F26]">
-        {w.t}
-        <span className="text-[0.85rem] font-semibold">· 진행 중</span>
-      </span>
-    )
-  return (
-    <span data-win="done" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F3E3CC]/70 px-2.5 py-1 text-[0.95rem] font-bold text-[#6B4019]">
-      <span aria-hidden className="text-[#A86A2E]">✓</span>
-      {w.t}
-    </span>
-  )
-}
-
-function StoryCard({ s }: { s: ClientStory }) {
-  const proofs = SHOW_PROOF_SLOTS ? s.proofs : s.proofs.filter((p) => p.src)
-  const featured = !!s.link
-  return (
-    <article
-      id={s.id}
-      data-story-card={s.id}
-      className={`scroll-mt-24 rounded-3xl bg-white p-5 sm:p-8 ${featured ? 'border-2 border-[#D8A871] shadow-[0_14px_36px_rgba(139,90,43,0.12)]' : 'border border-[#E7E1D8]'}`}
-    >
-      <p className="flex flex-wrap items-center gap-2">
-        {featured && (
-          <span className="rounded-full bg-gradient-to-r from-[#E6C396] to-[#C99257] px-3 py-1 text-[0.95rem] font-black text-[#15110C]">
-            <span aria-hidden>🐧 </span>뉴본펭귄 최종 선정
-          </span>
-        )}
-        <span className="rounded-full bg-[#171B20] px-3 py-1 text-[0.95rem] font-bold text-[#E6C396]">{s.industry}</span>
-        {s.region && <span className="text-[0.95rem] font-medium text-[#5B636D]">{s.region}</span>}
-      </p>
-      <h2 className="mt-3 break-keep text-[1.45rem] font-black leading-snug tracking-tight text-[#171B20] sm:text-[1.75rem]">{s.headline}</h2>
-      <p className="mt-4 flex flex-wrap gap-2">
-        {s.wins.map((w) => (
-          <WinChip key={w.t} w={w} />
-        ))}
-      </p>
-      <dl className="mt-5 divide-y divide-[#F0EBE3] rounded-2xl bg-[#FBF8F3] px-4 ring-1 ring-inset ring-[#EFE7DB] sm:px-5">
-        {s.details.map(([k, v]) => (
-          <div key={k} className="grid gap-1 py-3.5 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
-            <dt className="break-keep text-[1.05rem] font-black text-[#171B20]">{k}</dt>
-            <dd className="break-keep text-[1.08rem] leading-relaxed text-[#3F4752]">{v}</dd>
-          </div>
-        ))}
-      </dl>
-      {proofs.length > 0 && (
-        <ul className="mt-5 flex gap-3 overflow-x-auto pb-1">
-          {proofs.map((p) => (
-            <li key={p.label} data-proof-slot={p.src ? 'filled' : 'empty'} className={`shrink-0 ${p.wide ? 'w-[14.5rem] sm:w-[15.5rem]' : 'w-[7rem] sm:w-[7.5rem]'}`}>
-              {p.src ? (
-                <a href={p.src} target="_blank" rel="noopener" className="block rounded-xl bg-white p-1 ring-1 ring-black/10 transition hover:ring-[#C99257]">
-                  <img src={p.src} width={p.w} height={p.h} alt={`${p.label}(번호·회사명·대표자·주소 가림)`} loading="lazy" decoding="async" className={`w-full object-contain ${p.wide ? 'aspect-[16/7.6]' : 'aspect-[3/4]'}`} />
-                </a>
-              ) : (
-                <div className="grid aspect-[3/4] w-full place-items-center rounded-xl border-2 border-dashed border-[#D9CBB5] bg-[#FBF7F0] px-2 text-center text-[0.86rem] font-semibold leading-snug text-[#8B5A2B]">
-                  자료
-                  <br />
-                  준비 중
-                </div>
-              )}
-              <p className="mt-1.5 break-keep text-[0.9rem] leading-snug text-[#4B5563]">{p.label}</p>
-            </li>
-          ))}
-        </ul>
-      )}
-      {s.link && (
-        <Link
-          to={s.link.to}
-          data-story-case-link
-          className="group mt-5 flex min-h-[56px] items-center justify-between gap-3 rounded-2xl bg-[#171B20] px-5 text-[1.08rem] font-black text-white transition-colors hover:bg-[#343B44] sm:inline-flex sm:justify-center"
-        >
-          <span className="break-keep">{s.link.label}</span>
-          <span aria-hidden className="text-[#E8B89A] transition-transform group-hover:translate-x-1">
-            →
-          </span>
-        </Link>
-      )}
-    </article>
-  )
-}
 
 export default function ClientStoriesPage() {
   usePageMeta(PAGE_TITLE, PAGE_DESC, CLIENT_STORIES_PATH)

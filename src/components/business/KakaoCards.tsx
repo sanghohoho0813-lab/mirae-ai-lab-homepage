@@ -1,0 +1,101 @@
+// 고객사 카카오톡 말씀 카드 — 가로 한 줄(AutoStrip)에 나란히 놓여 아주 천천히 왼쪽으로 흐른다(대표님 방향 2026-12-06).
+// 카드: 뉴본펭귄 고객사 대화(날짜별 4장, 금색 테두리) + 다른 고객사 메시지 8장을 섞어서. 내용은 data/clientStories.ts(받은 메시지 그대로).
+import { KAKAO_THANKS, PENGUIN_CHAT, type ChatMsg } from '../../data/clientStories'
+
+const KAKAO_BG = 'bg-[#B2C7DA]'
+
+type Msg = ChatMsg & { noTime?: boolean }
+type Slide = { id: string; note: string; icon: string; penguin?: boolean; msgs: Msg[] }
+
+const PENGUIN: Slide[] = PENGUIN_CHAT.map((d, i) => ({
+  id: `penguin-${i + 1}`,
+  note: d.date,
+  icon: '🚛',
+  penguin: true,
+  msgs: d.msgs.map((m) => (m.me ? m : { ...m, who: `의료폐기물 기업 ${m.who}` })),
+}))
+const THANKS: Slide[] = KAKAO_THANKS.map((k) => ({
+  id: k.id,
+  note: k.note,
+  icon: k.icon,
+  msgs: k.lines.map((l, i) => ({ who: k.who, hm: k.hm, text: l, noTime: i < k.lines.length - 1 })),
+}))
+// 뉴본펭귄 대화를 사이사이에: 8월 5일 → 새해 인사 → 근로계약서 → 10월 28일 → … (PENGUIN: 8.5 · 8.16 · 10.28 · 11.24)
+const T = THANKS
+const P = PENGUIN
+export const SLIDES: Slide[] = [P[0], T[0], T[1], P[2], T[2], T[3], P[3], T[4], T[5], P[1], T[6], T[7]].filter(Boolean)
+
+/** 17:02 → 오후 5:02 (카카오톡 표기) */
+function ampm(hm: string) {
+  const [h, m] = hm.split(':').map(Number)
+  return `${h < 12 ? '오전' : '오후'} ${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, '0')}`
+}
+
+function Time({ hm }: { hm: string }) {
+  return <time className="shrink-0 pb-0.5 text-[0.74rem] leading-none text-[#3A4855]">{ampm(hm)}</time>
+}
+
+export function KakaoCard({ s, real }: { s: Slide; real: boolean }) {
+  return (
+    <>
+      <figure
+        {...(real ? { 'data-kakao-card': s.id } : {})}
+        {...(s.penguin ? { 'data-penguin': '' } : {})}
+        className={`flex w-full flex-col gap-2.5 rounded-[1.5rem] ${KAKAO_BG} px-3.5 pb-4 pt-3.5 sm:px-4 ${s.penguin ? 'ring-[2.5px] ring-[#D8A871]' : 'ring-1 ring-black/5'}`}>
+        {s.penguin && (
+          <p className="flex justify-center">
+            <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#E6C396] to-[#C99257] px-3 py-1 text-[0.84rem] font-black text-[#15110C]">
+              <span aria-hidden>🐧</span> 신용보증기금 뉴본펭귄 최종 선정 기업
+            </span>
+          </p>
+        )}
+        <p className="flex justify-center">
+          <span className="rounded-full bg-[#5A6F82] px-3.5 py-1 text-[0.82rem] font-medium text-white sm:text-[0.86rem]">{s.note}</span>
+        </p>
+        <blockquote className="flex flex-col gap-1.5">
+          {s.msgs.map((m, i) => {
+            if (m.me)
+              return (
+                <div key={i} data-chat-me className="mt-1 flex items-end justify-end gap-1.5">
+                  <Time hm={m.hm} />
+                  {m.file ? (
+                    <p className="flex items-center gap-2.5 rounded-[18px] rounded-tr-[5px] bg-white px-3 py-2.5 shadow-[0_1px_1px_rgba(0,0,0,0.06)]">
+                      <span aria-hidden className="grid h-9 w-9 place-items-center rounded-lg bg-[#3B82C4] text-[1.05rem]">
+                        📄
+                      </span>
+                      <span className="text-[1rem] font-semibold text-[#191919]">{m.text}</span>
+                    </p>
+                  ) : (
+                    <p className="max-w-[15rem] whitespace-pre-line break-keep rounded-[18px] rounded-tr-[5px] bg-[#FEE500] px-3.5 py-2.5 text-[1.03rem] leading-[1.55] text-[#191919] sm:text-[1.08rem]">{m.text}</p>
+                  )}
+                </div>
+              )
+            const prev = s.msgs[i - 1]
+            const first = !prev || prev.me || prev.who !== m.who
+            return (
+              <div key={i} className={first && i > 0 ? 'mt-1' : ''}>
+                {first && (
+                  <p className="mb-1 flex items-center gap-1.5 break-keep text-[0.88rem] font-semibold text-[#253341]">
+                    <span aria-hidden className="grid h-7 w-7 shrink-0 place-items-center rounded-[10px] bg-[#EEF2F6] text-[1rem] leading-none">
+                      {s.icon}
+                    </span>
+                    {m.who}
+                  </p>
+                )}
+                <div className="flex items-end gap-1.5">
+                  <p
+                    data-bubble
+                    className={`whitespace-pre-line break-keep rounded-[18px] bg-white px-3.5 py-2.5 text-[1.03rem] leading-[1.55] text-[#191919] shadow-[0_1px_1px_rgba(0,0,0,0.06)] sm:text-[1.08rem] ${first ? 'rounded-tl-[5px]' : ''}`}
+                  >
+                    {m.text}
+                  </p>
+                  {!m.noTime && <Time hm={m.hm} />}
+                </div>
+              </div>
+            )
+          })}
+        </blockquote>
+      </figure>
+    </>
+  )
+}
