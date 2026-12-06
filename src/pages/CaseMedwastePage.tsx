@@ -27,6 +27,7 @@ import {
 } from '../data/caseMedwaste'
 import { AX_START_PATH } from '../lib/businessRoutes'
 import { usePageMeta } from '../lib/pageMeta'
+import { useNotoSansKr } from '../lib/notoFont'
 
 // 브랜드 색(index.css @theme 와 같은 값)
 const LINE = 'border-[#E7E1D8]'
@@ -608,15 +609,8 @@ export default function CaseMedwastePage() {
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [])
-  // 노토산스 — 이 페이지에서만 불러온다
-  useEffect(() => {
-    if (document.getElementById('font-noto-sans-kr')) return
-    const l = document.createElement('link')
-    l.id = 'font-noto-sans-kr'
-    l.rel = 'stylesheet'
-    l.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap'
-    document.head.appendChild(l)
-  }, [])
+  // 노토산스 — lib/notoFont.ts(서비스 선택 · 고객사별로 자세히와 같은 글꼴)
+  useNotoSansKr()
 
   return (
     <div data-case-page className="min-h-screen bg-[#F7F4EF] text-[#171B20] [font-family:'Noto_Sans_KR','Apple_SD_Gothic_Neo','Malgun_Gothic',sans-serif] [word-break:keep-all]">

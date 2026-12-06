@@ -10,6 +10,7 @@ import KakaoFloat from '../components/KakaoFloat'
 import { CLIENT_STORIES, MORE_CASES, PARTNER_STORIES, PRE_CONSULT, type ClientStory, type Win } from '../data/clientStories'
 import { BUSINESS_CHOOSER_PATH, CLIENT_STORIES_PATH } from '../lib/businessRoutes'
 import { usePageMeta } from '../lib/pageMeta'
+import { NOTO_FONT, useNotoSansKr } from '../lib/notoFont'
 
 const PAGE_TITLE = '고객사별로 자세히 | 미래AI랩 — 정책자금·인증·세무·노무·특허'
 const PAGE_DESC = '미래AI랩이 중소기업 대표님께 실제로 해 드린 일을 회사별로 모았습니다. 정책자금, 메인비즈·ISO·벤처기업확인, 연구전담부서, 세무 검토와 환급, 정관·주총, 노무, 특허 출원까지.'
@@ -42,9 +43,19 @@ function WinChip({ w }: { w: Win }) {
 
 function StoryCard({ s }: { s: ClientStory }) {
   const proofs = SHOW_PROOF_SLOTS ? s.proofs : s.proofs.filter((p) => p.src)
+  const featured = !!s.link
   return (
-    <article id={s.id} data-story-card={s.id} className="scroll-mt-24 rounded-3xl border border-[#E7E1D8] bg-white p-5 sm:p-8">
+    <article
+      id={s.id}
+      data-story-card={s.id}
+      className={`scroll-mt-24 rounded-3xl bg-white p-5 sm:p-8 ${featured ? 'border-2 border-[#D8A871] shadow-[0_14px_36px_rgba(139,90,43,0.12)]' : 'border border-[#E7E1D8]'}`}
+    >
       <p className="flex flex-wrap items-center gap-2">
+        {featured && (
+          <span className="rounded-full bg-gradient-to-r from-[#E6C396] to-[#C99257] px-3 py-1 text-[0.95rem] font-black text-[#15110C]">
+            <span aria-hidden>🐧 </span>뉴본펭귄 최종 선정
+          </span>
+        )}
         <span className="rounded-full bg-[#171B20] px-3 py-1 text-[0.95rem] font-bold text-[#E6C396]">{s.industry}</span>
         {s.region && <span className="text-[0.95rem] font-medium text-[#5B636D]">{s.region}</span>}
       </p>
@@ -82,14 +93,28 @@ function StoryCard({ s }: { s: ClientStory }) {
           ))}
         </ul>
       )}
+      {s.link && (
+        <Link
+          to={s.link.to}
+          data-story-case-link
+          className="group mt-5 flex min-h-[56px] items-center justify-between gap-3 rounded-2xl bg-[#171B20] px-5 text-[1.08rem] font-black text-white transition-colors hover:bg-[#343B44] sm:inline-flex sm:justify-center"
+        >
+          <span className="break-keep">{s.link.label}</span>
+          <span aria-hidden className="text-[#E8B89A] transition-transform group-hover:translate-x-1">
+            →
+          </span>
+        </Link>
+      )}
     </article>
   )
 }
 
 export default function ClientStoriesPage() {
   usePageMeta(PAGE_TITLE, PAGE_DESC, CLIENT_STORIES_PATH)
+  // 글꼴: 노토산스(서비스 선택 · 뉴본펭귄 사례와 같게)
+  useNotoSansKr()
   return (
-    <div className="relative flex min-h-dvh flex-col bg-[#F7F4EF] text-[#171B20] antialiased [word-break:keep-all]">
+    <div data-noto className={`relative flex min-h-dvh flex-col bg-[#F7F4EF] text-[#171B20] antialiased [word-break:keep-all] ${NOTO_FONT}`}>
       <header className="sticky top-0 z-30 border-b border-black/[0.06] bg-[#FBFAF7]/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
           <BrandLogo to="/" tagline="고객사별로 자세히" imgClassName="h-9 max-w-[150px] sm:h-10 sm:max-w-[190px]" />
@@ -117,6 +142,32 @@ export default function ClientStoriesPage() {
           </span>
         </p>
 
+        {/* 바로 가기 — 업종 이름을 누르면 그 회사 카드로 */}
+        {/* 폰: 옆으로 넘기는 한 줄 · 넓은 화면: 흰 상자 안에 여러 줄 */}
+        <nav aria-label="고객사 바로 가기" data-story-index className="mt-6 sm:rounded-2xl sm:bg-white sm:p-5 sm:ring-1 sm:ring-inset sm:ring-[#E7E1D8]">
+          <p className="text-[0.95rem] font-black text-[#171B20]">바로 가기</p>
+          <ul className="-mx-4 mt-2.5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden">
+            {CLIENT_STORIES.map((s) => (
+              <li key={s.id}>
+                <a
+                  href={`#${s.id}`}
+                  className={`inline-flex min-h-10 items-center whitespace-nowrap rounded-full px-3.5 text-[0.98rem] font-bold transition-colors ${
+                    s.link ? 'bg-[#F3E3CC] text-[#5A3A17] hover:bg-[#EBD3B0]' : 'bg-white text-[#343B44] ring-1 ring-inset ring-[#E7E1D8] hover:bg-[#F4F1EC] sm:bg-[#F4F1EC] sm:ring-0'
+                  }`}
+                >
+                  {s.link && <span aria-hidden className="mr-1">🐧</span>}
+                  {s.industry}
+                </a>
+              </li>
+            ))}
+            <li>
+              <a href="#more-cases" className="inline-flex min-h-10 items-center whitespace-nowrap rounded-full bg-white ring-1 ring-inset ring-[#E7E1D8] sm:bg-[#F4F1EC] sm:ring-0 px-3.5 text-[0.98rem] font-bold text-[#343B44] transition-colors hover:bg-[#E9E3DA]">
+                💰 정책자금 사례 더 보기
+              </a>
+            </li>
+          </ul>
+        </nav>
+
         <div data-story-list className="mt-8 flex flex-col gap-5">
           {CLIENT_STORIES.map((s) => (
             <StoryCard key={s.id} s={s} />
@@ -124,7 +175,7 @@ export default function ClientStoriesPage() {
         </div>
 
         {/* 정책자금 사례 더 보기 — 블로그 성과 사례 · 예전 정리 자료 */}
-        <section data-more-cases aria-labelledby="more-cases-title" className="mt-14">
+        <section id="more-cases" data-more-cases aria-labelledby="more-cases-title" className="mt-14 scroll-mt-24">
           <h2 id="more-cases-title" className="break-keep text-[1.6rem] font-black tracking-tight text-[#171B20] sm:text-[2rem]">💰 정책자금 사례 더 보기</h2>
           <p className="mt-2 break-keep text-[1.05rem] leading-relaxed text-[#4B5563] sm:text-[1.1rem]">어렵다는 말을 먼저 들었던 회사들입니다. 결과는 승인 금액 그대로 옮겼습니다.</p>
           <ul className="mt-6 grid gap-4 md:grid-cols-2">
