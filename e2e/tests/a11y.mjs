@@ -1,7 +1,7 @@
 // 접근성(axe-core) — 주요 페이지에 '심각(serious)·치명(critical)' 위반이 하나도 없어야 한다
 import { launch, newPage, go, ok, h, done, AXE_SOURCE } from '../lib/qa.mjs'
 const AXE = AXE_SOURCE()
-const R = (process.env.ROUTES || '/ /consultants /business-services /business-services/ax-start /business-services/venture-mvp /business-services/samples /business-diagnosis /login /signup /terms /privacy /refund-policy /business-info').split(/\s+/).filter(Boolean)
+const R = (process.env.ROUTES || '/ /consultants /business-services /business-services/ax-start /business-services/venture-mvp /business-services/samples /business-services/stories /business-diagnosis /login /signup /terms /privacy /refund-policy /business-info').split(/\s+/).filter(Boolean)
 const b = await launch()
 for (const W of [390, 1280]) {
   h(`${W}px`)

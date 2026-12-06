@@ -31,7 +31,7 @@ function Quote({ text, who, when, big = false }: { text: string; who: string; wh
       </blockquote>
       <figcaption className={`mt-auto pt-5 ${big ? 'sm:pt-7' : ''}`}>
         <span className={`block font-bold text-[#8B5A2B] ${big ? 'text-[1.12rem] sm:text-[1.22rem]' : 'text-[1.06rem]'}`}>— {who}</span>
-        <span className="mt-0.5 block break-keep text-[0.96rem] text-[#7A828C]">{when}</span>
+        <span className="mt-0.5 block break-keep text-[0.96rem] text-[#5B636D]">{when}</span>
       </figcaption>
     </figure>
   )
@@ -76,7 +76,7 @@ export default function ClientStories() {
             <div className="lg:col-span-2 lg:row-span-2">
               <Quote {...lead} big />
             </div>
-            <div data-review-row className="-mx-4 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:contents [&::-webkit-scrollbar]:hidden">
+            <div data-review-row tabIndex={0} role="region" aria-label="고객 후기 — 옆으로 넘겨 보기" className="-mx-4 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D47A4A] sm:-mx-6 sm:px-6 lg:contents [&::-webkit-scrollbar]:hidden">
               {rest.map((r) => (
                 <div key={r.text} className="w-[84%] shrink-0 snap-start sm:w-[46%] lg:w-auto">
                   <Quote {...r} />
@@ -85,7 +85,7 @@ export default function ClientStories() {
             </div>
           </div>
           <p className="mt-3 text-center text-[1.02rem] font-semibold text-[#8B5A2B] lg:hidden">옆으로 넘겨 보세요 →</p>
-          <p className="mt-3 text-center text-[0.96rem] text-[#7A828C]">고객이 보내 주신 메시지 그대로입니다. 회사 이름은 가렸습니다.</p>
+          <p className="mt-3 text-center text-[0.96rem] text-[#5B636D]">고객이 보내 주신 메시지 그대로입니다. 회사 이름은 가렸습니다.</p>
         </div>
       </div>
 

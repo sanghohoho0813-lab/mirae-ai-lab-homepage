@@ -22,7 +22,7 @@ function WinChip({ w }: { w: Win }) {
     return (
       <span data-win="wait" className="inline-flex items-center gap-1 rounded-lg border border-dashed border-[#C9BBA5] px-2.5 py-1 text-[0.95rem] font-semibold text-[#7B6A52]">
         {w.t}
-        <span className="text-[0.85rem] font-medium text-[#9A8A72]">· 결과 확인 중</span>
+        <span className="text-[0.85rem] font-medium text-[#6E5E47]">· 결과 확인 중</span>
       </span>
     )
   if (w.st === 'ing')
@@ -46,7 +46,7 @@ function StoryCard({ s }: { s: ClientStory }) {
     <article id={s.id} data-story-card={s.id} className="scroll-mt-24 rounded-3xl border border-[#E7E1D8] bg-white p-5 sm:p-8">
       <p className="flex flex-wrap items-center gap-2">
         <span className="rounded-full bg-[#171B20] px-3 py-1 text-[0.95rem] font-bold text-[#E6C396]">{s.industry}</span>
-        {s.region && <span className="text-[0.95rem] font-medium text-[#7A828C]">{s.region}</span>}
+        {s.region && <span className="text-[0.95rem] font-medium text-[#5B636D]">{s.region}</span>}
       </p>
       <h2 className="mt-3 break-keep text-[1.45rem] font-black leading-snug tracking-tight text-[#171B20] sm:text-[1.75rem]">{s.headline}</h2>
       <p className="mt-4 flex flex-wrap gap-2">
