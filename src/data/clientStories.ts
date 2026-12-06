@@ -42,12 +42,17 @@ export const RESULTS: { icon: string; big: string; line: string }[] = [
 ]
 
 /** 실제 서류 — src 가 있으면 이미지(이미 공개된 사례 서류), 없으면 '자료 준비 중' 빈칸(대표님이 실제 파일을 넣을 자리) */
-export type StoryProof = { label: string; src?: string; w?: number; h?: number; wide?: boolean }
+export type StoryProof = { label: string; src?: string; w?: number; h?: number; wide?: boolean; row?: 1 | 2 | 3 }
+// 줄 1: 뉴본펭귄 사례 서류(가로) + 신보 메일(세로) · 줄 2: ISO 3종(가로) · 줄 3: 확인서 3장(세로)
+// 특장차 기업 서류(대표님 제공 2026-12-06)는 번호 · 회사명 · 대표자 · 사업자번호 · 주소(시·도 빼고) · 인증범위를 검게 가렸다.
+// 특허증은 넣지 않는다 — 저희를 만나기 전 등록된 특허이고, 사이트에서 특허는 '출원'으로만 쓴다.
 export const PROOFS: StoryProof[] = [
-  { label: '연구개발전담부서 인정서 · 특허 출원번호통지서 · 벤처기업확인서', src: '/business/ax/case-medwaste-certs.webp', w: 1848, h: 872, wide: true },
-  { label: '신용보증기금 서류 요청 메일', src: '/business/ax/case-medwaste-kodit-mail.webp', w: 890, h: 1088 },
-  { label: '메인비즈 확인서' },
-  { label: 'ISO 인증서' },
+  { label: '연구개발전담부서 인정서 · 특허 출원번호통지서 · 벤처기업확인서', src: '/business/ax/case-medwaste-certs.webp', w: 1848, h: 872, wide: true, row: 1 },
+  { label: '신용보증기금 서류 요청 메일', src: '/business/ax/case-medwaste-kodit-mail.webp', w: 890, h: 1088, row: 1 },
+  { label: '품질 · 환경 · 안전 ISO 인증서 3종', src: '/business/stories/cert-iso-3.webp', w: 1844, h: 872, wide: true, row: 2 },
+  { label: '메인비즈 확인서', src: '/business/stories/cert-mainbiz.webp', w: 900, h: 1241, row: 3 },
+  { label: '연구개발전담부서 인정서', src: '/business/stories/cert-rnd.webp', w: 900, h: 1274, row: 3 },
+  { label: '벤처기업확인서', src: '/business/stories/cert-venture.webp', w: 900, h: 1201, row: 3 },
   { label: '세액공제 환급 완료 화면' },
 ]
 
@@ -88,7 +93,12 @@ export const CLIENT_STORIES: ClientStory[] = [
       ['연구전담부서 관리', '첫 현장조사 준비와 변경신고를 함께 했습니다.'],
       ['정책자금', '지역 예산이 바닥나 두 번 미뤄졌지만, 세 번째 신청에서 사전검토를 통과해 현장 실사까지 갔습니다.'],
     ],
-    proofs: [{ label: '메인비즈 확인서' }, { label: 'ISO 인증서 3종' }, { label: '벤처기업확인서' }],
+    proofs: [
+      { label: '메인비즈 확인서', src: '/business/stories/cert-mainbiz.webp', w: 900, h: 1241 },
+      { label: 'ISO 인증서 3종', src: '/business/stories/cert-iso-3.webp', w: 1844, h: 872, wide: true },
+      { label: '벤처기업확인서', src: '/business/stories/cert-venture.webp', w: 900, h: 1201 },
+      { label: '연구개발전담부서 인정서', src: '/business/stories/cert-rnd.webp', w: 900, h: 1274 },
+    ],
   },
   {
     id: 'sign-design',

@@ -13,7 +13,7 @@ import { CLIENT_STORIES_PATH } from '../../lib/businessRoutes'
 
 const CASE_PATH = '/business-services/cases/medical-waste'
 /** 대표님이 실제 파일을 넣기 전까지 '자료 준비 중' 빈칸을 보여 준다. 메인에 합치기 전에 빈칸이 남아 있으면 false 로 숨긴다 */
-const SHOW_PROOF_SLOTS = true
+const SHOW_PROOF_SLOTS = false
 const WRAP = 'mx-auto w-full max-w-6xl px-4 sm:px-6'
 const BAND_TITLE = 'text-center text-[1.75rem] font-black tracking-tight sm:text-[2.4rem]'
 
@@ -147,29 +147,52 @@ export default function ClientStories() {
       <div className="bg-[#FBF8F3] py-16 sm:py-24">
         <div className={WRAP}>
           <p className={`text-[#171B20] ${BAND_TITLE}`}>실제 서류</p>
-          <p className="mt-2 text-center text-[1.08rem] text-[#646E78]">번호 · 회사명 · 대표자는 가렸습니다.</p>
+          <p className="mt-2 text-center text-[1.08rem] text-[#646E78]">번호 · 회사명 · 대표자 · 주소는 가렸습니다. 누르면 크게 볼 수 있어요.</p>
           <div data-story-proofs className="mt-9">
-            {shots.length > 0 && (
-              <div className="grid gap-4 lg:grid-cols-[2.2fr_1fr]">
-                {shots.map((p) => (
-                  <figure key={p.label} data-proof-slot="filled" className="flex flex-col">
-                    {/* 넓은 화면: 세로로 긴 메일 사진은 옆 가로 사진 높이에 맞춰 위쪽만 보인다 */}
-                    <div className={`relative overflow-hidden rounded-2xl bg-white ring-1 ring-inset ring-[#E7E1D8] ${p.wide ? '' : 'lg:min-h-0 lg:flex-1'}`}>
-                      <img
-                        src={p.src}
-                        width={p.w}
-                        height={p.h}
-                        alt={p.label}
-                        loading="lazy"
-                        decoding="async"
-                        className={`block w-full ${p.wide ? 'h-auto' : 'max-h-[22rem] object-cover object-top lg:absolute lg:inset-0 lg:h-full lg:max-h-none'}`}
-                      />
-                    </div>
-                    <figcaption className="mt-2 break-keep text-[1.04rem] font-semibold text-[#343B44]">{p.label}</figcaption>
-                  </figure>
-                ))}
-              </div>
-            )}
+            {[1, 2, 3].map((r) => {
+              const items = shots.filter((p) => (p.row ?? 1) === r)
+              if (!items.length) return null
+              // 줄 3(확인서 세로 3장)은 같은 크기 칸에 나란히 · 가로 한 장은 꽉 차게 · 가로+세로 한 쌍은 2.2:1
+              if (items.every((p) => !p.wide) && items.length > 1)
+                return (
+                  <ul key={r} className="mt-5 grid grid-cols-3 gap-2.5 sm:gap-4">
+                    {items.map((p) => (
+                      <li key={p.label} data-proof-slot="filled">
+                        <a href={p.src} target="_blank" rel="noopener" className="block overflow-hidden rounded-2xl bg-white p-1.5 ring-1 ring-inset ring-[#E7E1D8] transition hover:ring-[#C99257] sm:p-3">
+                          <img src={p.src} width={p.w} height={p.h} alt={`${p.label}(번호·회사명·대표자·주소 가림)`} loading="lazy" decoding="async" className="block aspect-[3/4] w-full object-contain" />
+                        </a>
+                        <p className="mt-2 break-keep text-center text-[0.95rem] font-semibold leading-snug text-[#343B44] sm:text-[1.04rem]">{p.label}</p>
+                      </li>
+                    ))}
+                  </ul>
+                )
+              return (
+                <div key={r} className={`grid gap-4 ${r > 1 ? 'mt-5' : ''} ${items.length > 1 ? 'lg:grid-cols-[2.2fr_1fr]' : ''}`}>
+                  {items.map((p) => (
+                    <figure key={p.label} data-proof-slot="filled" className="flex flex-col">
+                      {/* 넓은 화면: 세로로 긴 메일 사진은 옆 가로 사진 높이에 맞춰 위쪽만 보인다 */}
+                      <a
+                        href={p.src}
+                        target="_blank"
+                        rel="noopener"
+                        className={`relative block overflow-hidden rounded-2xl bg-white ring-1 ring-inset ring-[#E7E1D8] transition hover:ring-[#C99257] ${p.wide ? '' : 'lg:min-h-0 lg:flex-1'}`}
+                      >
+                        <img
+                          src={p.src}
+                          width={p.w}
+                          height={p.h}
+                          alt={p.label}
+                          loading="lazy"
+                          decoding="async"
+                          className={`block w-full ${p.wide ? 'h-auto' : 'max-h-[22rem] object-cover object-top lg:absolute lg:inset-0 lg:h-full lg:max-h-none'}`}
+                        />
+                      </a>
+                      <figcaption className="mt-2 break-keep text-[1.04rem] font-semibold text-[#343B44]">{p.label}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+              )
+            })}
             {slots.length > 0 && (
               <ul className="mx-auto mt-6 grid max-w-xl grid-cols-3 gap-3 sm:gap-4">
                 {slots.map((p) => (

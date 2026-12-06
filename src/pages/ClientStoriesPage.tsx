@@ -14,7 +14,7 @@ import { usePageMeta } from '../lib/pageMeta'
 const PAGE_TITLE = '고객사별로 자세히 | 미래AI랩 — 정책자금·인증·세무·노무·특허'
 const PAGE_DESC = '미래AI랩이 중소기업 대표님께 실제로 해 드린 일을 회사별로 모았습니다. 정책자금, 메인비즈·ISO·벤처기업확인, 연구전담부서, 세무 검토와 환급, 정관·주총, 노무, 특허 출원까지.'
 /** 대표님이 실제 파일을 넣기 전까지 '자료 준비 중' 빈칸을 보여 준다. 메인에 합치기 전에 빈칸이 남아 있으면 false 로 숨긴다 */
-const SHOW_PROOF_SLOTS = true
+const SHOW_PROOF_SLOTS = false
 const BACK = `${BUSINESS_CHOOSER_PATH}#stories`
 
 function WinChip({ w }: { w: Win }) {
@@ -65,9 +65,11 @@ function StoryCard({ s }: { s: ClientStory }) {
       {proofs.length > 0 && (
         <ul className="mt-5 flex gap-3 overflow-x-auto pb-1">
           {proofs.map((p) => (
-            <li key={p.label} data-proof-slot={p.src ? 'filled' : 'empty'} className="w-[7rem] shrink-0 sm:w-[7.5rem]">
+            <li key={p.label} data-proof-slot={p.src ? 'filled' : 'empty'} className={`shrink-0 ${p.wide ? 'w-[14.5rem] sm:w-[15.5rem]' : 'w-[7rem] sm:w-[7.5rem]'}`}>
               {p.src ? (
-                <img src={p.src} width={p.w} height={p.h} alt={p.label} loading="lazy" decoding="async" className="aspect-[3/4] w-full rounded-xl object-cover object-top ring-1 ring-black/10" />
+                <a href={p.src} target="_blank" rel="noopener" className="block rounded-xl bg-white p-1 ring-1 ring-black/10 transition hover:ring-[#C99257]">
+                  <img src={p.src} width={p.w} height={p.h} alt={`${p.label}(번호·회사명·대표자·주소 가림)`} loading="lazy" decoding="async" className={`w-full object-contain ${p.wide ? 'aspect-[16/7.6]' : 'aspect-[3/4]'}`} />
+                </a>
               ) : (
                 <div className="grid aspect-[3/4] w-full place-items-center rounded-xl border-2 border-dashed border-[#D9CBB5] bg-[#FBF7F0] px-2 text-center text-[0.86rem] font-semibold leading-snug text-[#8B5A2B]">
                   자료
