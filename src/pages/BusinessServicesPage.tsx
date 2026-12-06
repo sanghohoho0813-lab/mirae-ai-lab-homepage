@@ -11,7 +11,12 @@
 // 카드는 아주 단순하게(대표님 방향 2026-09): 큰 상품 이름 → 한 줄 → 핵심 문장 → 가격 → 버튼. 설명 문단·키워드·단계 칩은 두지 않는다
 // (자세한 설명은 상세 페이지에서). 두 카드는 같은 구성으로 대칭을 맞춘다. 02 문장은 AX 상세 첫 화면 제목과 같은 말(경쟁력 있는 회사로).
 // 상품 이름은 '2주 기술사업 빌드' · 'Full AX 구축' — '프로그램'을 붙이면 큰 글씨에서 폰 두 줄로 떨어져서 붙이지 않는다.
-import type { ReactNode } from 'react'
+//
+// 페이지 순서(대표님 방향 2026-12-06 — 폰 첫 화면에 상품 두 개가 너무 크게 보여서 상품은 맨 아래로):
+//   ① 첫 화면: 컨설팅에서 멈추지 않고 직접 만들어 회사를 키운다(컨설팅 + 개발, 처음부터 끝까지) + [상담 신청하기] [서비스 보기]
+//   ② 비교표: 보통의 컨설팅 회사 · 보통의 개발사 · 미래AI랩(CompareTable)
+//   ③ 고객사 이야기(ClientStories) → ④ 서비스 고르기(01 · 02 카드, #products) → ⑤ 상담 신청(ConsultModal)
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import BrandLogo from '../components/BrandLogo'
 import HeaderAccount from '../components/account/HeaderAccount'
@@ -22,6 +27,9 @@ import { usePageMeta } from '../lib/pageMeta'
 import Orbit from '../components/business/VisualOrbit'
 import SlotMeter from '../components/venture/SlotMeter'
 import ClientStories from '../components/business/ClientStories'
+import CompareTable from '../components/business/CompareTable'
+import ConsultModal from '../components/ConsultModal'
+import { CONSULT_TOPIC_GROUPS } from '../lib/consultApi'
 import { useHashScroll } from '../lib/businessPageScroll'
 import { VENTURE_SLOTS_LEFT_SHORT, VENTURE_SLOTS_TITLE } from '../data/ventureSlots'
 
@@ -179,6 +187,7 @@ export default function BusinessServicesPage() {
   usePageMeta(PAGE_TITLE, PAGE_DESC, BUSINESS_CHOOSER_PATH)
   // 고객사별 자세히 보기에서 '← 고객사 이야기로' 누르면 #stories 로 돌아온다
   useHashScroll()
+  const [consult, setConsult] = useState(false)
 
   return (
     <div className="relative flex min-h-dvh flex-col overflow-hidden bg-[#F7F4EF] text-[#171B20] antialiased [word-break:keep-all]">
@@ -192,29 +201,76 @@ export default function BusinessServicesPage() {
         </div>
       </header>
 
-      {/* 위 여백을 넉넉히 두면 768px(태블릿)에서 두 카드 CTA 가 첫 화면 밖으로 밀린다 */}
-      <main className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 pb-10 pt-3 sm:px-6 sm:pb-14 sm:pt-8">
+      <main className="relative">
+      {/* ① 첫 화면 — 컨설팅 + 개발, 처음부터 끝까지. 상품은 맨 아래(#products) */}
+      <section data-hero className="relative mx-auto w-full max-w-4xl px-4 pb-14 pt-10 text-center sm:px-6 sm:pb-20 sm:pt-16">
+        {/* 첫 줄부터 누구를 위한 서비스인지 못 박는다 — AX 를 대기업 얘기로 넘겨짚지 않게 */}
+        <p className="hero-anim inline-flex items-center gap-3 text-[1.01rem] font-bold text-[#343B44] sm:text-[1.1rem]">
+          <span aria-hidden className="h-px w-6 shrink-0 bg-[#C99257]/70 sm:w-10" />
+          {/* 한 덩어리로 묶는다 — 나누면 gap-2 가 '중소기업'과 '을' 사이에 끼어든다 */}
+          <span className="break-keep">
+            <span className="text-[#8B5A2B]">30인 미만 중소기업</span>을 위한 <span className="whitespace-nowrap">AX · 기술사업</span>
+          </span>
+          <span aria-hidden className="h-px w-6 shrink-0 bg-[#C99257]/70 sm:w-10" />
+        </p>
+        <h1 className="hero-anim mt-4 break-keep text-[2.05rem] font-black leading-[1.22] tracking-[-0.03em] text-[#0B0E12] [animation-delay:60ms] sm:mt-5 sm:text-[3.4rem]">
+          컨설팅에서 멈추지 않고,
+          <br />
+          <span className="text-[#8B5A2B]">직접 만들어</span> 회사를 키웁니다
+        </h1>
+        <p className="hero-anim mx-auto mt-5 max-w-2xl break-keep text-[1.12rem] leading-relaxed text-[#3F4752] [animation-delay:120ms] sm:text-[1.3rem]">
+          정책자금 · 인증 · 세무 컨설팅에 시스템 · 서비스 개발까지 한 팀이 맡습니다. 새로운 사업을 만드는 일부터 회사가 실제로 클 때까지, 처음부터 끝까지 곁에서 함께합니다.
+        </p>
+        <ul data-hero-points className="hero-anim mt-7 flex flex-wrap justify-center gap-2.5 [animation-delay:160ms]">
+          {[
+            ['📊', '경영 컨설팅 9년'],
+            ['🛠️', '개발까지 직접'],
+            ['🤝', '처음부터 끝까지'],
+          ].map(([i, t]) => (
+            <li key={t} className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[1rem] font-bold text-[#343B44] ring-1 ring-inset ring-[#E7E1D8] sm:text-[1.08rem]">
+              <span aria-hidden>{i}</span>
+              {t}
+            </li>
+          ))}
+        </ul>
+        <div className="hero-anim mt-8 flex flex-col items-center justify-center gap-3 [animation-delay:200ms] sm:flex-row">
+          <button
+            type="button"
+            data-consult-open="hero"
+            onClick={() => setConsult(true)}
+            className="inline-flex min-h-[58px] w-full max-w-xs items-center justify-center gap-2 rounded-xl bg-[#171B20] px-8 text-[1.15rem] font-black text-white transition-colors hover:bg-[#343B44] sm:w-auto"
+          >
+            상담 신청하기 <span aria-hidden className="text-[#E8B89A]">→</span>
+          </button>
+          <a
+            href="#products"
+            data-hero-products
+            className="inline-flex min-h-[58px] w-full max-w-xs items-center justify-center gap-2 rounded-xl border-2 border-[#171B20] bg-white px-7 text-[1.1rem] font-black text-[#171B20] transition hover:bg-[#171B20] hover:text-white sm:w-auto"
+          >
+            서비스 보기 <span aria-hidden>↓</span>
+          </a>
+        </div>
+      </section>
+
+      {/* ② 비교표 */}
+      <CompareTable />
+
+      {/* ③ 고객사 이야기 */}
+      <ClientStories />
+
+      {/* ④ 서비스 고르기 — 01 · 02 카드 */}
+      <section id="products" data-products aria-labelledby="products-title" className="relative scroll-mt-16 border-t border-[#E7E1D8] bg-[#F7F4EF]">
+      <div className="relative mx-auto flex w-full max-w-6xl flex-col px-4 py-14 sm:px-6 sm:py-20">
         <div className="text-center">
-          {/* 첫 줄부터 누구를 위한 서비스인지 못 박는다 — AX 를 대기업 얘기로 넘겨짚지 않게 */}
-          {/* 글자 1.2배 (0.84 → 1.01rem · PC 0.9 → 1.08rem). Pretendard 기준 360px 폰에서도 한 줄 */}
-          <p className="hero-anim inline-flex items-center gap-3 text-[1.01rem] font-bold text-[#343B44] sm:text-[1.08rem]">
-            <span aria-hidden className="h-px w-6 shrink-0 bg-[#C99257]/70 sm:w-10" />
-            {/* 한 덩어리로 묶는다 — 나누면 gap-2 가 '중소기업'과 '을' 사이에 끼어든다 */}
-            <span className="break-keep">
-              <span className="text-[#8B5A2B]">30인 미만 중소기업</span>을 위한 <span className="whitespace-nowrap">AX · 기술사업</span>
-            </span>
-            <span aria-hidden className="h-px w-6 shrink-0 bg-[#C99257]/70 sm:w-10" />
-          </p>
-          <h1 className="hero-anim mt-2 text-[1.55rem] font-bold leading-[1.25] tracking-[-0.03em] text-[#0B0E12] [animation-delay:60ms] sm:mt-4 sm:text-[2.55rem]">
+          <h2 id="products-title" className="text-[1.7rem] font-black leading-[1.25] tracking-[-0.03em] text-[#0B0E12] sm:text-[2.4rem]">
             대표님, 지금 필요한 변화는<br className="sm:hidden" /> 어느 쪽인가요?
-          </h1>
-          {/* 폰에서는 뺀다 — 두 카드의 한 줄(없던 기술사업을 2주 안에 / 지금 회사를 한 단계 위로)이 같은 말을 하고, 02 카드가 첫 화면에 보여야 한다 */}
-          <p className="hero-anim mx-auto mt-3 hidden max-w-2xl text-[1.12rem] leading-relaxed text-[#646E78] [animation-delay:120ms] sm:block">
+          </h2>
+          <p className="mx-auto mt-3 max-w-2xl break-keep text-[1.08rem] leading-relaxed text-[#4B5563] sm:text-[1.15rem]">
             없던 사업을 새로 만들지, 지금 회사를 키울지만 고르시면 돼요.
           </p>
         </div>
 
-        <div className="mt-3 grid gap-3 sm:mt-8 sm:grid-cols-2 sm:gap-6">
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 sm:gap-6">
           {/* 01 BASIC — 2주 기술사업 빌드 : 밝은 카드. 가격이 분명한 입문 상품 */}
           <Link
             to={VENTURE_MVP_PATH}
@@ -359,13 +415,43 @@ export default function BusinessServicesPage() {
             </p>
           </div>
         </details>
-      </main>
+      </div>
+      </section>
 
-      {/* 두 상품 아래 — 고객사 이야기(실제 카카오톡 대화로 보여 주는 9년의 폭). 첫 화면 구성은 그대로 두고 스크롤해야 보인다 */}
-      <ClientStories />
+      {/* ⑤ 상담 신청 — 바로 신청하거나, 3분 진단부터 */}
+      <section data-final-cta aria-labelledby="final-cta-title" className="bg-gradient-to-br from-[#12161B] via-[#1B2027] to-[#262B32] py-16 text-center text-white sm:py-20">
+        <div className="mx-auto w-full max-w-3xl px-4 sm:px-6">
+          <h2 id="final-cta-title" className="break-keep text-[1.75rem] font-black leading-[1.3] tracking-tight sm:text-[2.4rem]">
+            대표님 회사 이야기부터 들려주세요
+          </h2>
+          <p className="mx-auto mt-3 max-w-xl break-keep text-[1.08rem] leading-relaxed text-slate-300 sm:text-[1.18rem]">
+            상황을 듣고 할 수 있는 것과 어려운 것부터 솔직하게 말씀드립니다.
+          </p>
+          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <button
+              type="button"
+              data-consult-open="final"
+              onClick={() => setConsult(true)}
+              className="shine-cta inline-flex min-h-[58px] w-full max-w-xs items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#E6C396] to-[#C99257] px-8 text-[1.15rem] font-black text-[#15110C] transition-[filter] hover:brightness-110 sm:w-auto"
+            >
+              상담 신청하기 <span aria-hidden>→</span>
+            </button>
+            <Link
+              to="/business-diagnosis"
+              data-final-diagnosis
+              className="inline-flex min-h-[58px] w-full max-w-xs items-center justify-center gap-2 rounded-xl border-2 border-[#E6C396]/70 px-7 text-[1.1rem] font-black text-[#E6C396] transition hover:bg-[#E6C396] hover:text-[#15110C] sm:w-auto"
+            >
+              3분 진단 먼저 해 보기
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      </main>
 
       <LegalFooter tone="dark" />
       <KakaoFloat />
+      <ConsultModal open={consult} onClose={() => setConsult(false)} source="대표님 서비스 선택" heading="상담 신청" topicGroups={CONSULT_TOPIC_GROUPS} />
     </div>
   )
 }

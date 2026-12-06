@@ -5,7 +5,7 @@
 //   ① 아이보리: 큰 제목 → 대표님들이 남긴 말(큰 후기 1 + 작은 후기 5, 폰은 옆으로 넘김)
 //   ② 흰색: 이런 일을 합니다(이모지 8칸) → 고객사별로 자세히 보기
 //   ③ 어두운 띠: 이런 결과를 만들었습니다(결과 이름 8칸) → 뉴본펭귄 사례 링크
-//   ④ 아이보리: 실제 서류(이미 공개된 사례 서류 + 빈칸) → 솔직함 두 줄 → 상담
+//   ④ 아이보리: 실제 서류 → 솔직함 두 줄 (상담 버튼은 페이지 맨 아래 서비스 고르기 · 상담 신청에)
 // 데이터·표현 규칙은 data/clientStories.ts 머리말 참고.
 import { Link } from 'react-router-dom'
 import { AREAS, HONEST, PROOFS, RESULTS, REVIEWS } from '../../data/clientStories'
@@ -64,10 +64,10 @@ export default function ClientStories() {
         <div className={WRAP}>
           <div className="text-center">
             <p className="text-[1.15rem] font-bold text-[#8B5A2B]">고객사 이야기</p>
-            <h2 id="stories-title" className="mt-2 break-keep text-[2.2rem] font-black leading-[1.2] tracking-[-0.03em] text-[#0B0E12] sm:text-[3.3rem]">
-              정책자금만 하는 곳이 아닙니다
+            <h2 id="stories-title" className="mt-2 break-keep text-[2.1rem] font-black leading-[1.2] tracking-[-0.03em] text-[#0B0E12] sm:text-[3.1rem]">
+              말이 아니라, 결과로 남겼습니다
             </h2>
-            <p className="mx-auto mt-4 max-w-2xl break-keep text-[1.22rem] leading-relaxed text-[#4B5563] sm:text-[1.4rem]">인증 · 세무 · 노무 · 주총 · 특허까지, 9년째 대표님 곁에서.</p>
+            <p className="mx-auto mt-4 max-w-2xl break-keep text-[1.22rem] leading-relaxed text-[#4B5563] sm:text-[1.4rem]">자금 · 인증 · 세무 · 노무 · 특허 · 개발까지, 9년째 대표님 곁에서.</p>
           </div>
 
           <p className={`mt-14 text-[#171B20] sm:mt-20 ${BAND_TITLE}`}>대표님들이 남긴 말</p>
@@ -220,19 +220,7 @@ export default function ClientStories() {
             ))}
           </div>
 
-          <div className="mt-14 flex flex-col items-center gap-4 text-center">
-            <p className="break-keep text-[1.5rem] font-black text-[#171B20] sm:text-[1.9rem]">대표님 회사 이야기도 들려주세요</p>
-            <div className="flex flex-col items-center gap-3 sm:flex-row">
-              <Link
-                to="/business-diagnosis"
-                data-story-cta
-                className="inline-flex min-h-[58px] items-center justify-center gap-2 rounded-xl bg-[#171B20] px-8 text-[1.15rem] font-black text-white transition-colors hover:bg-[#343B44]"
-              >
-                3분 진단 시작하기 <span aria-hidden className="text-[#E8B89A]">→</span>
-              </Link>
-              <MoreLink tone="light" />
-            </div>
-          </div>
+          {/* 상담 버튼은 이 아래(서비스 고르기 → 상담 신청)에 있다 */}
         </div>
       </div>
     </section>
