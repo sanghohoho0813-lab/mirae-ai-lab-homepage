@@ -85,7 +85,7 @@ export default function ClientStories() {
             </div>
           </div>
           <p className="mt-3 text-center text-[1.02rem] font-semibold text-[#8B5A2B] lg:hidden">옆으로 넘겨 보세요 →</p>
-          <p className="mt-3 text-center text-[0.96rem] text-[#5B636D]">고객이 보내 주신 메시지 그대로입니다. 회사 이름은 가렸습니다.</p>
+          <p className="mt-3 text-center text-[0.96rem] text-[#5B636D]">고객 메시지와 사례 기록에 남은 말 그대로입니다. 회사 이름은 가렸습니다.</p>
         </div>
       </div>
 

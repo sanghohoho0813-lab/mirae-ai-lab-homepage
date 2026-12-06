@@ -7,7 +7,7 @@ import BrandLogo from '../components/BrandLogo'
 import HeaderAccount from '../components/account/HeaderAccount'
 import LegalFooter from '../components/LegalFooter'
 import KakaoFloat from '../components/KakaoFloat'
-import { CLIENT_STORIES, PARTNER_STORIES, PRE_CONSULT, type ClientStory, type Win } from '../data/clientStories'
+import { CLIENT_STORIES, MORE_CASES, PARTNER_STORIES, PRE_CONSULT, type ClientStory, type Win } from '../data/clientStories'
 import { BUSINESS_CHOOSER_PATH, CLIENT_STORIES_PATH } from '../lib/businessRoutes'
 import { usePageMeta } from '../lib/pageMeta'
 
@@ -123,7 +123,34 @@ export default function ClientStoriesPage() {
           ))}
         </div>
 
-        <div className="mt-8 grid gap-4 md:grid-cols-2">
+        {/* 정책자금 사례 더 보기 — 블로그 성과 사례 · 예전 정리 자료 */}
+        <section data-more-cases aria-labelledby="more-cases-title" className="mt-14">
+          <h2 id="more-cases-title" className="break-keep text-[1.6rem] font-black tracking-tight text-[#171B20] sm:text-[2rem]">💰 정책자금 사례 더 보기</h2>
+          <p className="mt-2 break-keep text-[1.05rem] leading-relaxed text-[#4B5563] sm:text-[1.1rem]">어렵다는 말을 먼저 들었던 회사들입니다. 결과는 승인 금액 그대로 옮겼습니다.</p>
+          <ul className="mt-6 grid gap-4 md:grid-cols-2">
+            {MORE_CASES.map((c) => (
+              <li key={c.industry} data-more-case className="flex flex-col rounded-3xl border border-[#E7E1D8] bg-white p-5 sm:p-6">
+                <p className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full bg-[#171B20] px-3 py-1 text-[0.9rem] font-bold text-[#E6C396]">{c.industry}</span>
+                  <span className="text-[0.92rem] font-medium text-[#5B636D]">{c.region}</span>
+                </p>
+                <p className="mt-3 break-keep text-[1.35rem] font-black leading-snug tracking-tight text-[#8B5A2B] sm:text-[1.5rem]">{c.result}</p>
+                <dl className="mt-3 flex flex-col gap-2.5">
+                  <div>
+                    <dt className="text-[0.95rem] font-black text-[#171B20]">상황</dt>
+                    <dd className="mt-0.5 break-keep text-[1.04rem] leading-relaxed text-[#3F4752]">{c.situation}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[0.95rem] font-black text-[#171B20]">한 일</dt>
+                    <dd className="mt-0.5 break-keep text-[1.04rem] leading-relaxed text-[#3F4752]">{c.did}</dd>
+                  </div>
+                </dl>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <div className="mt-14 grid gap-4 md:grid-cols-2">
           <section data-story-partners className="rounded-3xl border border-[#E7E1D8] bg-white p-5 sm:p-7">
             <h2 className="text-[1.3rem] font-black text-[#171B20]">🤝 세무사·노무사와 한 팀으로</h2>
             <p className="mt-1.5 break-keep text-[1rem] text-[#646E78]">전문 자격이 필요한 일은 믿을 수 있는 세무법인·노무법인을 연결하고, 일정과 서류는 김 팀장이 조율합니다.</p>
