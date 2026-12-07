@@ -93,7 +93,8 @@ function WorkTabs() {
       {/* 폰: 버튼 아래 한 줄로 고른 쪽 설명 */}
       <p data-work-sub className="mt-3 break-keep text-center text-[0.98rem] font-semibold text-[#5B636D] sm:hidden">{WORK[tab].sub}</p>
       {keys.map((k) => (
-        <ul key={k} role="tabpanel" id={`work-panel-${k}`} aria-labelledby={`work-tab-${k}`} data-work-panel={k} hidden={tab !== k} className="mt-3 grid grid-cols-2 gap-2.5 sm:mt-4 sm:gap-4 lg:grid-cols-4">
+        <div key={k} role="tabpanel" id={`work-panel-${k}`} aria-labelledby={`work-tab-${k}`} data-work-panel={k} hidden={tab !== k}>
+          <ul className="mt-3 grid grid-cols-2 gap-2.5 sm:mt-4 sm:gap-4 lg:grid-cols-4">
           {WORK[k].items.map((a) => (
             <li key={a.tag} data-tag-tile={a.tag} className="flex flex-col items-center rounded-2xl bg-[#FBF8F3] px-2.5 py-3 text-center ring-1 ring-inset ring-[#EFE7DB] sm:px-4 sm:py-5">
               <span aria-hidden className="grid h-9 w-9 place-items-center rounded-xl bg-white text-[1.3rem] leading-none shadow-[0_2px_8px_rgba(23,27,32,0.06)] sm:h-11 sm:w-11 sm:text-[1.5rem]">
@@ -103,7 +104,8 @@ function WorkTabs() {
               <p className="mt-1 break-keep text-[0.92rem] leading-snug text-[#5B636D] sm:text-[0.98rem]">{a.short}</p>
             </li>
           ))}
-        </ul>
+          </ul>
+        </div>
       ))}
     </div>
   )
