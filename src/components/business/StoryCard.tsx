@@ -64,8 +64,8 @@ export default function StoryCard({
     >
       <p className="flex flex-wrap items-center gap-2">
         {featured && (
-          <span className="rounded-full bg-gradient-to-r from-[#E6C396] to-[#C99257] px-3 py-1 text-[0.95rem] font-black text-[#15110C]">
-            <span aria-hidden>🐧 </span>뉴본펭귄 최종 선정
+          <span data-penguin-badge className="glint rounded-full bg-gradient-to-r from-[#E6C396] to-[#C99257] px-3 py-1 text-[0.95rem] font-black text-[#15110C]">
+            <span aria-hidden>🐧 </span>최대 10억 뉴본펭귄 최종 선정
           </span>
         )}
         <span className="rounded-full bg-[#171B20] px-3 py-1 text-[0.95rem] font-bold text-[#E6C396]">{s.industry}</span>

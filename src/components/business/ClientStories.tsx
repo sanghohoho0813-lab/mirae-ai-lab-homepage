@@ -1,28 +1,23 @@
 // 고객사 이야기 — /business-services 비교표 아래.
 // 대표님 방향(2026-12-04): 잘 되는 회사 홈페이지처럼 화면마다 메시지는 하나, 글은 짧게, 글자는 크게. 걸린 시간(1주일·16일 등)은 쓰지 않는다.
-// 4차(2026-12-06): 고객 말씀 · 이런 일 · 결과를 모두 가로 한 줄(AutoStrip)로 — 아주 천천히 왼쪽으로 흐르고 좌우로 넘겨 본다.
-//   세로로 쌓던 격자를 한 줄로 바꿔 스크롤을 줄였다. [멈춤]은 모든 줄을 한꺼번에 멈춘다.
-// 6차(2026-12-07): 고객 말씀 1.2배 더(29 · 24px/초) · 줄마다 카드 세로 크기 통일 · 사례 카드는 번호 · 서류만 보이고 풀이는 [자세히 보기]
-//   [다른 고객사 사례 더 보기]는 가끔 반짝(shine-cta · twinkle).
-// 5차(2026-12-07): 카드 20% 작게 · 서로 겹쳐 많아 보이게 · 가운데가 가장 선명 · 누르면 그 자리에서 확대.
-//   속도: 고객 말씀 1.5배(24 · 20px/초), 이런 일 · 결과 2.5배(36px/초). 움직임은 transform 으로 부드럽게(AutoStrip).
-//   ① 아이보리: 고객사 이야기 → 카카오톡 말씀 줄(뉴본펭귄 4 + 다른 고객사 8) → 사례 인터뷰 말 줄(제목 없이)
-//      → 고객사별로 해 드린 일: 첫 사례(뉴본펭귄)는 바로 보이고 [다른 고객사 사례 더 보기]로 나머지 → 고객사별로 자세히 보기(전체 페이지)
-//   ② 흰색: 이런 일을 합니다 — 한 줄로 흐름
-//   ③ 먹색: 이런 결과들을 만들어 왔습니다 — 한 줄로 흐름 → 뉴본펭귄 사례 링크
-//   ④ 아이보리: 실제 서류 → 솔직함 두 줄 (상담 버튼은 페이지 맨 아래 서비스 고르기 · 상담 신청에)
+// 7차(2026-12-07): 고객 말씀 줄 1.2배 더(35 · 29px/초) · 카카오톡은 열한 곳(같은 고객사 최대 2장, 뉴본펭귄 3장)
+//   이런 일을 합니다 → AX · 컨설팅 두 개만(멈춰 있음, 누르면 아래에 펼침 · AX 먼저) · 결과에 정책자금 · 정부지원금 · 고용지원금 · 과태료 없이
+//   결과 칸 글자 가운데 정렬 · 뉴본펭귄 배지/띠는 3초마다 빛(glint) · '실제 서류'와 솔직함 두 줄은 뺐다(사례 카드에 있음) → 바로 서비스 고르기로.
+//   ① 아이보리: 고객사 이야기 → 카카오톡 말씀 줄 → 사례 인터뷰 말 줄(제목 없이) → [멈춤]
+//      → 고객사별로 해 드린 일: 첫 사례(뉴본펭귄)는 바로(번호 · 서류, 풀이는 [자세히 보기]) · [다른 고객사 사례 더 보기] → 고객사별로 자세히 보기
+//   ② 흰색: 이런 일을 합니다 — [AX] [컨설팅]
+//   ③ 먹색: 이런 결과들을 만들어 왔습니다 — 한 줄로 흐름 → 뉴본펭귄 사례 띠
+// 흐르는 줄은 AutoStrip(transform 으로 부드럽게 · 카드 20% 작게 겹쳐 · 가운데가 가장 선명 · 누르면 그 자리에서 확대).
 // 카카오톡은 받은 메시지 그대로(회사 이름만 '회사'로) — 데이터 · 표현 규칙은 data/clientStories.ts 머리말 참고.
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AREAS, CLIENT_STORIES, HONEST, PROOFS, RESULTS, REVIEWS } from '../../data/clientStories'
+import { AREAS, AX_AREAS, CLIENT_STORIES, RESULTS, REVIEWS } from '../../data/clientStories'
 import { CLIENT_STORIES_PATH } from '../../lib/businessRoutes'
 import AutoStrip, { PauseButton } from './AutoStrip'
 import { KakaoCard, SLIDES } from './KakaoCards'
 import StoryCard from './StoryCard'
 
 const CASE_PATH = '/business-services/cases/medical-waste'
-/** 대표님이 실제 파일을 넣기 전까지 '자료 준비 중' 빈칸을 보여 준다. 메인에 합치기 전에 빈칸이 남아 있으면 false 로 숨긴다 */
-const SHOW_PROOF_SLOTS = false
 const WRAP = 'mx-auto w-full max-w-6xl px-4 sm:px-6'
 const BAND_TITLE = 'break-keep text-center text-[1.8rem] font-black leading-[1.25] tracking-[-0.02em] sm:text-[2.5rem]'
 /** 한 줄로 흐르는 띠의 머리 — 제목은 왼쪽, [멈춤]은 오른쪽(글자 크기는 BAND_TITLE 과 같다) */
@@ -43,14 +38,82 @@ function Quote({ text, who, when, real }: { text: string; who: string; when: str
   )
 }
 
+const WORK = {
+  ax: { icon: '🤖', label: 'AX', sub: 'AI로 일하는 방식을 바꾸는 시스템 · 새 서비스', items: AX_AREAS },
+  consult: { icon: '📊', label: '컨설팅', sub: '정책자금 · 인증 · 세무 · 노무 · 특허', items: AREAS },
+} as const
+type WorkKey = keyof typeof WORK
+
+/** 이런 일을 합니다 — AX · 컨설팅 두 개(멈춰 있음). 누르면 그 아래에 하는 일이 펼쳐진다. 처음엔 AX */
+function WorkTabs() {
+  const [tab, setTab] = useState<WorkKey>('ax')
+  const keys: WorkKey[] = ['ax', 'consult']
+  const onKey = (e: React.KeyboardEvent) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+    e.preventDefault()
+    const next = tab === 'ax' ? 'consult' : 'ax'
+    setTab(next)
+    document.getElementById(`work-tab-${next}`)?.focus()
+  }
+  return (
+    <div data-work className="mx-auto mt-8 max-w-5xl">
+      <div role="tablist" aria-label="이런 일을 합니다" className="grid grid-cols-2 gap-3 sm:gap-4" onKeyDown={onKey}>
+        {keys.map((k) => {
+          const w = WORK[k]
+          const on = tab === k
+          return (
+            <button
+              key={k}
+              type="button"
+              role="tab"
+              id={`work-tab-${k}`}
+              data-work-tab={k}
+              aria-selected={on}
+              aria-controls={`work-panel-${k}`}
+              tabIndex={on ? 0 : -1}
+              onClick={() => setTab(k)}
+              className={`group flex items-center justify-center gap-2.5 rounded-2xl px-3 py-3.5 text-left transition-colors sm:justify-start sm:gap-4 sm:rounded-3xl sm:px-6 sm:py-6 ${
+                on ? 'bg-[#171B20] text-white shadow-[0_14px_30px_rgba(23,27,32,0.22)] ring-2 ring-[#D8A871]' : 'bg-[#FBF8F3] text-[#171B20] ring-1 ring-inset ring-[#E7E1D8] hover:bg-[#F5EFE6]'
+              }`}
+            >
+              <span aria-hidden className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl text-[1.5rem] leading-none sm:h-16 sm:w-16 sm:rounded-2xl sm:text-[2.2rem] ${on ? 'bg-white/10' : 'bg-white shadow-[0_2px_8px_rgba(23,27,32,0.06)]'}`}>
+                {w.icon}
+              </span>
+              <span className="min-w-0 sm:flex-1">
+                <span className={`block text-[1.55rem] font-black leading-tight tracking-tight sm:text-[2rem] ${on ? 'text-[#E6C396]' : ''}`}>{w.label}</span>
+                <span className={`mt-0.5 hidden break-keep text-[1rem] leading-snug sm:block ${on ? 'text-slate-300' : 'text-[#5B636D]'}`}>{w.sub}</span>
+              </span>
+              <svg viewBox="0 0 20 20" className={`hidden h-5 w-5 shrink-0 transition-transform sm:block ${on ? 'rotate-180 text-[#E6C396]' : 'text-[#8B5A2B]'}`} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M5 8l5 5 5-5" />
+              </svg>
+            </button>
+          )
+        })}
+      </div>
+      {/* 폰: 버튼 아래 한 줄로 고른 쪽 설명 */}
+      <p data-work-sub className="mt-3 break-keep text-center text-[0.98rem] font-semibold text-[#5B636D] sm:hidden">{WORK[tab].sub}</p>
+      {keys.map((k) => (
+        <ul key={k} role="tabpanel" id={`work-panel-${k}`} aria-labelledby={`work-tab-${k}`} data-work-panel={k} hidden={tab !== k} className="mt-3 grid grid-cols-2 gap-2.5 sm:mt-4 sm:gap-4 lg:grid-cols-4">
+          {WORK[k].items.map((a) => (
+            <li key={a.tag} data-tag-tile={a.tag} className="flex flex-col items-center rounded-2xl bg-[#FBF8F3] px-2.5 py-3 text-center ring-1 ring-inset ring-[#EFE7DB] sm:px-4 sm:py-5">
+              <span aria-hidden className="grid h-9 w-9 place-items-center rounded-xl bg-white text-[1.3rem] leading-none shadow-[0_2px_8px_rgba(23,27,32,0.06)] sm:h-11 sm:w-11 sm:text-[1.5rem]">
+                {a.icon}
+              </span>
+              <p className="mt-2 break-keep text-[1.05rem] font-black leading-snug text-[#171B20] sm:mt-2.5 sm:text-[1.15rem]">{a.tag}</p>
+              <p className="mt-1 break-keep text-[0.92rem] leading-snug text-[#5B636D] sm:text-[0.98rem]">{a.short}</p>
+            </li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  )
+}
+
 export default function ClientStories() {
   const [paused, setPaused] = useState(false)
   const [allCases, setAllCases] = useState(false)
   const toggle = () => setPaused((v) => !v)
   const [lead, ...others] = CLIENT_STORIES
-  const proofs = SHOW_PROOF_SLOTS ? PROOFS : PROOFS.filter((p) => p.src)
-  const shots = proofs.filter((p) => p.src)
-  const slots = proofs.filter((p) => !p.src)
   return (
     <section id="stories" data-client-stories aria-labelledby="stories-title" className="relative border-t border-[#E7E1D8]">
       {/* ① 고객사 이야기 — 대표님들이 실제로 남기신 말씀 */}
@@ -72,7 +135,7 @@ export default function ClientStories() {
             itemClass="w-[19.5rem] sm:w-[23rem]"
             label="고객사 카카오톡 메시지 — 천천히 왼쪽으로 흐르며, 옆으로 넘겨 볼 수 있어요"
             paused={paused}
-            speed={29}
+            speed={35}
             renderItem={(i, real) => <KakaoCard s={SLIDES[i]} real={real} />}
           />
         </div>
@@ -83,7 +146,7 @@ export default function ClientStories() {
             itemClass="w-[19.5rem] sm:w-[25rem]"
             label="사례 인터뷰에서 남기신 말 — 천천히 왼쪽으로 흐르며, 옆으로 넘겨 볼 수 있어요"
             paused={paused}
-            speed={24}
+            speed={29}
             renderItem={(i, real) => <Quote {...REVIEWS[i]} real={real} />}
           />
         </div>
@@ -130,34 +193,11 @@ export default function ClientStories() {
         </div>
       </div>
 
-      {/* ② 이런 일을 합니다 — 한 줄로 흐름 */}
+      {/* ② 이런 일을 합니다 — [AX] [컨설팅] 두 개만, 누르면 아래에 펼침(AX 먼저) */}
       <div className="bg-white py-12 sm:py-16">
-        <div className={`${WRAP} flex items-center justify-between gap-4`}>
-          <h3 className={`text-[#171B20] ${ROW_TITLE}`}>이런 일을 합니다</h3>
-          <PauseButton paused={paused} onToggle={toggle} compact />
-        </div>
-        <div data-tag-board className="mt-6 sm:mt-8">
-          <AutoStrip
-            name="areas"
-            count={AREAS.length}
-            itemClass="w-[14rem] sm:w-[16.5rem]"
-            fade="#FFFFFF"
-            label="이런 일을 합니다 — 왼쪽으로 흐르며, 옆으로 넘겨 볼 수 있어요"
-            paused={paused}
-            speed={36}
-            renderItem={(i, real) => {
-              const a = AREAS[i]
-              return (
-                <div {...(real ? { 'data-tag-tile': a.tag } : {})} className="flex min-h-[13rem] flex-col items-center justify-center rounded-3xl bg-[#FBF8F3] px-4 py-6 text-center shadow-[0_6px_18px_rgba(23,27,32,0.08)] ring-1 ring-inset ring-[#EFE7DB] sm:min-h-[14.5rem] sm:px-6 sm:py-7">
-                  <span aria-hidden className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-white text-[2.2rem] leading-none shadow-[0_2px_8px_rgba(23,27,32,0.06)] sm:h-[4.5rem] sm:w-[4.5rem] sm:text-[2.5rem]">
-                    {a.icon}
-                  </span>
-                  <p className="mt-3.5 break-keep text-[1.22rem] font-black leading-snug text-[#171B20] sm:text-[1.36rem]">{a.tag}</p>
-                  <p className="mt-1.5 break-keep text-[1rem] leading-snug text-[#5B636D] sm:text-[1.08rem]">{a.short}</p>
-                </div>
-              )
-            }}
-          />
+        <div className={WRAP}>
+          <h3 className={`text-[#171B20] ${BAND_TITLE}`}>이런 일을 합니다</h3>
+          <WorkTabs />
         </div>
       </div>
 
@@ -180,7 +220,7 @@ export default function ClientStories() {
             renderItem={(i, real) => {
               const m = RESULTS[i]
               return (
-                <div className="min-h-[11.5rem] rounded-3xl bg-[#232931] p-5 shadow-[0_8px_22px_rgba(0,0,0,0.35)] ring-1 ring-inset ring-white/10 sm:min-h-[13rem] sm:p-7">
+                <div className="flex min-h-[11.5rem] flex-col items-center justify-center rounded-3xl bg-[#232931] p-5 text-center shadow-[0_8px_22px_rgba(0,0,0,0.35)] ring-1 ring-inset ring-white/10 sm:min-h-[13rem] sm:p-7">
                   <span aria-hidden className="text-[1.9rem] leading-none">
                     {m.icon}
                   </span>
@@ -197,11 +237,11 @@ export default function ClientStories() {
           <Link
             to={CASE_PATH}
             data-story-penguin
-            className="group mx-auto mt-8 flex max-w-3xl flex-col items-center gap-1.5 rounded-2xl bg-gradient-to-r from-[#E6C396] to-[#C99257] px-6 py-5 text-center text-[#15110C] transition-[filter] hover:brightness-110 sm:mt-10 sm:flex-row sm:justify-between sm:text-left"
+            className="glint group mx-auto mt-8 flex max-w-3xl flex-col items-center gap-1.5 rounded-2xl bg-gradient-to-r from-[#E6C396] to-[#C99257] px-6 py-5 text-center text-[#15110C] transition-[filter] hover:brightness-110 sm:mt-10 sm:flex-row sm:justify-between sm:text-left"
           >
             <span className="min-w-0 break-keep">
               <span className="block text-[1rem] font-bold">🐧 가장 자세한 기록</span>
-              <span className="mt-0.5 block text-[1.25rem] font-black leading-snug sm:text-[1.4rem]">신용보증기금 뉴본펭귄 최종 선정 이야기</span>
+              <span className="mt-0.5 block text-[1.25rem] font-black leading-snug sm:text-[1.4rem]">신용보증기금 최대 10억 뉴본펭귄 최종 선정 이야기</span>
             </span>
             <span className="inline-flex shrink-0 items-center gap-1.5 text-[1.12rem] font-black">
               사례 보기 <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span>
@@ -210,85 +250,6 @@ export default function ClientStories() {
         </div>
       </div>
 
-      {/* ④ 실제 서류 → 솔직함 */}
-      <div className="bg-[#FBF8F3] py-16 sm:py-24">
-        <div className={WRAP}>
-          <h3 className={`text-[#171B20] ${BAND_TITLE}`}>실제 서류</h3>
-          <p className="mt-2 break-keep text-center text-[1.08rem] text-[#5B636D]">번호 · 회사명 · 대표자 · 주소는 가렸습니다. 누르면 크게 볼 수 있어요.</p>
-          <div data-story-proofs className="mt-9">
-            {[1, 2, 3].map((r) => {
-              const items = shots.filter((p) => (p.row ?? 1) === r)
-              if (!items.length) return null
-              // 줄 3(확인서 세로 3장)은 같은 크기 칸에 나란히 · 가로 한 장은 꽉 차게 · 가로+세로 한 쌍은 2.2:1
-              if (items.every((p) => !p.wide) && items.length > 1)
-                return (
-                  <ul key={r} className="mt-5 grid grid-cols-3 gap-2.5 sm:gap-4">
-                    {items.map((p) => (
-                      <li key={p.label} data-proof-slot="filled">
-                        <a href={p.src} target="_blank" rel="noopener" className="block overflow-hidden rounded-2xl bg-white p-1.5 ring-1 ring-inset ring-[#E7E1D8] transition hover:ring-[#C99257] sm:p-3">
-                          <img src={p.src} width={p.w} height={p.h} alt={`${p.label}(번호·회사명·대표자·주소 가림)`} loading="lazy" decoding="async" className="block aspect-[3/4] w-full object-contain" />
-                        </a>
-                        <p className="mt-2 break-keep text-center text-[0.95rem] font-semibold leading-snug text-[#343B44] sm:text-[1.04rem]">{p.label}</p>
-                      </li>
-                    ))}
-                  </ul>
-                )
-              return (
-                <div key={r} className={`grid gap-4 ${r > 1 ? 'mt-5' : ''} ${items.length > 1 ? 'lg:grid-cols-[2.2fr_1fr]' : ''}`}>
-                  {items.map((p) => (
-                    <figure key={p.label} data-proof-slot="filled" className="flex flex-col">
-                      {/* 넓은 화면: 세로로 긴 메일 사진은 옆 가로 사진 높이에 맞춰 위쪽만 보인다 */}
-                      <a
-                        href={p.src}
-                        target="_blank"
-                        rel="noopener"
-                        className={`relative block overflow-hidden rounded-2xl bg-white ring-1 ring-inset ring-[#E7E1D8] transition hover:ring-[#C99257] ${p.wide ? '' : 'lg:min-h-0 lg:flex-1'}`}
-                      >
-                        <img
-                          src={p.src}
-                          width={p.w}
-                          height={p.h}
-                          alt={p.label}
-                          loading="lazy"
-                          decoding="async"
-                          className={`block w-full ${p.wide ? 'h-auto' : 'max-h-[22rem] object-cover object-top lg:absolute lg:inset-0 lg:h-full lg:max-h-none'}`}
-                        />
-                      </a>
-                      <figcaption className="mt-2 break-keep text-[1.04rem] font-semibold text-[#343B44]">{p.label}</figcaption>
-                    </figure>
-                  ))}
-                </div>
-              )
-            })}
-            {slots.length > 0 && (
-              <ul className="mx-auto mt-6 grid max-w-xl grid-cols-3 gap-3 sm:gap-4">
-                {slots.map((p) => (
-                  <li key={p.label} data-proof-slot="empty">
-                    <div className="grid aspect-[4/5] w-full place-items-center rounded-2xl border-2 border-dashed border-[#D9CBB5] bg-white px-2 text-center text-[0.95rem] font-semibold leading-snug text-[#8B5A2B]">
-                      자료
-                      <br />
-                      준비 중
-                    </div>
-                    <p className="mt-2 break-keep text-center text-[1rem] font-semibold leading-snug text-[#343B44]">{p.label}</p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-
-          <div data-story-honest className="mx-auto mt-16 flex max-w-3xl flex-col gap-4 text-center">
-            {HONEST.map((t, i) => (
-              <p key={t} className="break-keep text-[1.2rem] font-bold leading-relaxed text-[#343B44] sm:text-[1.38rem]">
-                <span aria-hidden className="mr-1.5">
-                  {i === 0 ? '🙂' : '🔁'}
-                </span>
-                {t}
-              </p>
-            ))}
-          </div>
-          {/* 상담 버튼은 이 아래(서비스 고르기 → 상담 신청)에 있다 */}
-        </div>
-      </div>
     </section>
   )
 }

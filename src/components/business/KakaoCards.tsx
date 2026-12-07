@@ -14,16 +14,23 @@ const PENGUIN: Slide[] = PENGUIN_CHAT.map((d, i) => ({
   penguin: true,
   msgs: d.msgs.map((m) => (m.me ? m : { ...m, who: `의료폐기물 기업 ${m.who}` })),
 }))
-const THANKS: Slide[] = KAKAO_THANKS.map((k) => ({
-  id: k.id,
-  note: k.note,
-  icon: k.icon,
-  msgs: k.lines.map((l, i) => ({ who: k.who, hm: k.hm, text: l, noTime: i < k.lines.length - 1 })),
-}))
-// 뉴본펭귄 대화를 사이사이에: 8월 5일 → 새해 인사 → 근로계약서 → 10월 28일 → … (PENGUIN: 8.5 · 8.16 · 10.28 · 11.24)
-const T = THANKS
-const P = PENGUIN
-export const SLIDES: Slide[] = [P[0], T[0], T[1], P[2], T[2], T[3], P[3], T[4], T[5], P[1], T[6], T[7]].filter(Boolean)
+const THANKS: Record<string, Slide> = Object.fromEntries(
+  KAKAO_THANKS.map((k) => [
+    k.id,
+    {
+      id: k.id,
+      note: k.note,
+      icon: k.icon,
+      msgs: [...(k.me ? [{ me: true, hm: k.me.hm, text: k.me.text } as Msg] : []), ...k.lines.map((l, i) => ({ who: k.who, hm: k.hm, text: l, noTime: i < k.lines.length - 1 }))],
+    },
+  ]),
+)
+// 같은 고객사가 이웃하지 않게 섞는다(뉴본펭귄 대화는 8.5 · 10.28 · 11.24 세 장을 사이사이에)
+const ORDER = [
+  'P0', 'crane-mainbiz', 'sign-grow', 'mugwort-ax', 'special-mainbiz', 'P1', 'construction-newyear', 'uniform', 'telecom-venture',
+  'distribution', 'P2', 'special-staff', 'pre-founder', 'crane-review', 'sign-holiday', 'manufacturing', 'construction-extend', 'mugwort-done',
+]
+export const SLIDES: Slide[] = ORDER.map((id) => (id.startsWith('P') ? PENGUIN[Number(id.slice(1))] : THANKS[id])).filter(Boolean)
 
 /** 17:02 → 오후 5:02 (카카오톡 표기) */
 function ampm(hm: string) {
@@ -44,7 +51,7 @@ export function KakaoCard({ s, real }: { s: Slide; real: boolean }) {
         className={`flex w-full flex-col gap-2.5 rounded-[1.5rem] ${KAKAO_BG} px-3.5 pb-4 pt-3.5 sm:px-4 shadow-[0_10px_26px_rgba(23,27,32,0.16)] ${s.penguin ? 'ring-[2.5px] ring-[#D8A871]' : 'ring-1 ring-black/5'}`}>
         {s.penguin && (
           <p className="flex justify-center">
-            <span className="inline-flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 rounded-full bg-gradient-to-r from-[#E6C396] to-[#C99257] px-3 py-1 text-[0.78rem] font-black text-[#15110C] sm:text-[0.84rem]">
+            <span className="glint inline-flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 rounded-full bg-gradient-to-r from-[#E6C396] to-[#C99257] px-3 py-1 text-[0.78rem] font-black text-[#15110C] sm:text-[0.84rem]">
               <span className="whitespace-nowrap">
                 <span aria-hidden>🐧</span> 신용보증기금 뉴본펭귄 최종 선정
               </span>

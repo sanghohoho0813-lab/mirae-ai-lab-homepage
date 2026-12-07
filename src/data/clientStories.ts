@@ -23,10 +23,6 @@ export const PENGUIN_CHAT: { date: string; msgs: ChatMsg[] }[] = [
     ],
   },
   {
-    date: '8월 16일 일요일',
-    msgs: [{ who: '이사님', hm: '15:40', text: '네네~~~팀장님 빨간날은 쉬엄쉬엄하셔요~~\n애써주셔서 감사하고 보고 뭐 있음 연락드리겠습니다. 감사해요~~~' }],
-  },
-  {
     date: '10월 28일 수요일',
     msgs: [
       { me: true, hm: '00:28', file: true, text: '사업계획서 파일' },
@@ -43,16 +39,25 @@ export const PENGUIN_CHAT: { date: string; msgs: ChatMsg[] }[] = [
 ]
 
 /** 다른 고객사에서 받은 카카오톡 — 말풍선 카드 하나에 한 장면. note 는 장면 설명(날짜 대신 가운데 띠에) */
-// 넓은 화면에서 두 장씩 한 줄로 서므로, 길이가 비슷한 것끼리 이웃하게 순서를 잡았다(폰은 앞의 4장만 먼저 보이고 [말씀 더 보기]).
-export const KAKAO_THANKS: { id: string; icon: string; who: string; note: string; hm: string; lines: string[] }[] = [
-  { id: 'sign-newyear', icon: '🎨', who: '디자인·제작 기업 이사님', note: '새해 인사와 함께', hm: '11:25', lines: ['감사드립니다.\n새해 복 많이 받으세요.\n팀장님 덕분으로\n회사가 안전합니다.\n항상 감사드립니다.\n앞으로도 잘 부탁드립니다.'] },
-  { id: 'uniform', icon: '👔', who: '유니폼 도소매 실무 담당자님', note: '근로계약서 작성 프로그램을 받고', hm: '13:09', lines: ['일단, 이렇게 만들어주셔서 너무나도 감사합니다!', '해당건들만 있으면 잘 활용해서 사용할 것 같습니다!'] },
+// 7차(2026-12-07): '두세 곳 돌려 쓴 것'처럼 보이지 않게 고객사를 늘렸다 — 한 곳당 최대 2장(뉴본펭귄만 3장), 모두 열한 곳.
+// me 는 김 팀장이 보낸 말(노란 말풍선) — 장면을 이해하는 데 꼭 필요할 때만, 사람 이름은 뺐다.
+// 줄에 놓이는 순서는 components/business/KakaoCards.tsx 의 ORDER(같은 고객사가 붙지 않게).
+export const KAKAO_THANKS: { id: string; icon: string; who: string; note: string; hm: string; lines: string[]; me?: { hm: string; text: string } }[] = [
   { id: 'sign-grow', icon: '🎨', who: '디자인·제작 기업 이사님', note: '개인사업자 시절부터 함께해 오며', hm: '19:55', lines: ['팀장님께 너무 감사드립니다.\n신경을 많이 써주신 덕분에\n회사가 발전할 수 있었던것 같습니다. 감사드립니다.^^'] },
-  { id: 'pre-founder', icon: '💡', who: '예비창업자', note: '계약 전 상담 뒤', hm: '13:43', lines: ['넵넵 자세한 답변 감사합니다 👍\n말씀 처럼 특허준비하면서\n창업 준비하고있겠습니다'] },
-  { id: 'distribution', icon: '📦', who: '유통 기업 대표님', note: '궁금하던 안내문을 대신 살펴 드린 뒤', hm: '12:16', lines: ['알아봐 주시느라 고생하셨습니다.\n잘 확인해서 처리하도록 하겠습니다.\n시간내서 확인해주셔서 정말 감사드립니다.'] },
   { id: 'sign-holiday', icon: '🎨', who: '디자인·제작 기업 대표님', note: '보증 상담 전날, 회사 소개 자료를 받고', hm: '20:09', lines: ['휴일에도 이렇게 도움 주셔서 정말 감사드립니다.'] },
-  { id: 'sign-always', icon: '🎨', who: '디자인·제작 기업 대표님', note: '명절 인사와 함께', hm: '12:11', lines: ['항상 큰 도움 주셔서 매번 감사하게 생각하고 있습니다!'] },
-  { id: 'sign-rnd', icon: '🎨', who: '디자인·제작 기업 이사님', note: '연구전담부서 인정 소식을 전한 날', hm: '10:01', lines: ['고맙습니다. 감사드립니다.\n수고하셨습니다.^^'] },
+  { id: 'crane-mainbiz', icon: '🏗️', who: '크레인 장비 기업 대표님', note: '메인비즈 승인 소식을 전하자', hm: '11:13', me: { hm: '08:48', text: '메인비즈인증 승인됐네 ㅎㅎ 축하해~^^' }, lines: ['오 고마워~~ 이따보자!'] },
+  { id: 'crane-review', icon: '🏗️', who: '크레인 장비 기업 대표님', note: '재무 진단 제안서를 받고', hm: '17:45', lines: ['잘봤어~ 무슨자료를주면될까?'] },
+  { id: 'special-mainbiz', icon: '🚒', who: '특장차 제조·유통 대표님', note: '메인비즈 승인 문자를 받고', hm: '14:16', lines: ['이거 뭐야 승인 난건가'] },
+  { id: 'special-staff', icon: '🚒', who: '특장차 제조·유통 실무 담당자님', note: '요점만 정리해 보내 드리자', hm: '15:47', lines: ['안녕하세요!\n핵심내용만 간추려 주셔서 감사합니다.'] },
+  { id: 'mugwort-ax', icon: '🌿', who: '쑥뜸 관리 기업 대표님', note: '고객관리 AX 프로그램 시안을 보고', hm: '18:08', lines: ['네~~\n좋아요~~\n진행 하다가 더 좋은 디자인 생각나면 조정도 가능 한지요.'] },
+  { id: 'mugwort-done', icon: '🌿', who: '쑥뜸 관리 기업 대표님', note: '변경등기를 마무리하고', hm: '16:28', lines: ['네~~\n오늘 마무리 잘 했어요'] },
+  { id: 'construction-newyear', icon: '🧱', who: '건설 기업 대표님', note: '새해에 먼저 보내 주신 인사', hm: '20:04', lines: ['오랜만에 연락드리네요\n새해복 많이 받으세요!'] },
+  { id: 'construction-extend', icon: '🧱', who: '건설 기업 대표님', note: '보증 연장 방법을 권해 드리자', hm: '09:39', lines: ['네 연장하는게 나을것같아요'] },
+  { id: 'telecom-venture', icon: '📡', who: '정보통신공사 대표님', note: '벤처기업확인 신청을 마치고', hm: '16:01', lines: ['네 감사합니다'] },
+  { id: 'manufacturing', icon: '🏭', who: '제조 기업 이사님', note: '노무 담당 연결을 마치고', hm: '18:13', lines: ['수고 많으셨습니다 감사드립니다.\n앞으로 잘 부탁드립니다'] },
+  { id: 'uniform', icon: '👔', who: '유니폼 도소매 실무 담당자님', note: '근로계약서 작성 프로그램을 받고', hm: '13:09', lines: ['일단, 이렇게 만들어주셔서 너무나도 감사합니다!', '해당건들만 있으면 잘 활용해서 사용할 것 같습니다!'] },
+  { id: 'distribution', icon: '🧊', who: '유통 기업 대표님', note: '궁금하던 안내문을 대신 살펴 드린 뒤', hm: '12:16', lines: ['알아봐 주시느라 고생하셨습니다.\n잘 확인해서 처리하도록 하겠습니다.\n시간내서 확인해주셔서 정말 감사드립니다.'] },
+  { id: 'pre-founder', icon: '💡', who: '예비창업자', note: '계약 전 상담 뒤', hm: '13:43', lines: ['넵넵 자세한 답변 감사합니다 👍\n말씀 처럼 특허준비하면서\n창업 준비하고있겠습니다'] },
 ]
 
 /** 사례 인터뷰에서 남기신 말 — 대표님 블로그 사례 글에 실린 말 그대로(카카오톡이 아니라서 따로 보여 준다) */
@@ -63,7 +68,18 @@ export const REVIEWS: { text: string; who: string; when: string }[] = [
   { text: '저희의 핵심 경쟁력이라고 김 팀장님이 정확히 짚어주셨습니다.', who: '외식 프랜차이즈 대표님', when: '정책자금 사업계획서를 함께 준비한 뒤' },
 ]
 
-/** 이런 일을 합니다 — 이모지 · 이름 · 아주 짧은 말 */
+/** 이런 일을 합니다 — AX · 컨설팅 두 갈래(대표님 방향 2026-12-07: 많이 늘어놓으면 '똑같은 컨설팅 회사'로 보여서 둘로 묶고, 누르면 펼침)
+ *  AX 쪽은 실제로 만들어 드린 것에서 골랐다(뉴본펭귄 현장 운영 시스템 · 쑥뜸 고객관리 · 유니폼 근로계약서 · 사인물 디자인 재활용 · 새 사업 시제품). */
+export const AX_AREAS: { icon: string; tag: string; short: string }[] = [
+  { icon: '🖥️', tag: '맞춤 업무 시스템', short: '엑셀 · 카톡 · 수기를 한 화면으로' },
+  { icon: '🚚', tag: '현장 운영 시스템', short: '배차 · 수거 이력 · 경로 관리' },
+  { icon: '👥', tag: '고객관리 프로그램', short: '다시 오실 고객 · 매출 기회 알림' },
+  { icon: '📝', tag: '서류 자동 작성', short: '근로계약서 같은 반복 서류' },
+  { icon: '🗂️', tag: '자료 찾기 · 재활용', short: '지난 디자인 · 문서를 바로' },
+  { icon: '🚀', tag: '새 서비스 시제품', short: '본업을 넓힐 웹 · 앱(MVP)' },
+  { icon: '🤖', tag: 'AI 기능 연결', short: '요약 · 분류 · 추천' },
+  { icon: '🏅', tag: '기술의 근거로', short: '특허 출원 · 벤처기업확인 · 자금' },
+]
 export const AREAS: { icon: string; tag: string; short: string }[] = [
   { icon: '💰', tag: '정책자금', short: '어디에 · 언제 · 어떤 순서로' },
   { icon: '🏅', tag: '인증', short: '메인비즈 · ISO · 벤처기업확인' },
@@ -72,17 +88,21 @@ export const AREAS: { icon: string; tag: string; short: string }[] = [
   { icon: '🤝', tag: '노무', short: '근로계약서 · 지원금 · 산업안전' },
   { icon: '💡', tag: '특허 출원', short: '현장 아이디어를 기술로' },
   { icon: '🔑', tag: '승계 · 법인 정리', short: '배당 · 가업승계 · 지분' },
-  { icon: '🤖', tag: 'AI 업무 도구', short: '필요한 도구는 직접 제작' },
+  { icon: '🎯', tag: '정부지원금', short: '받을 수 있는 지원금을 빠짐없이' },
 ]
 
 /** 이런 결과들을 만들어 왔습니다 — 결과 이름(큰 글자) + 한 줄. 걸린 시간은 쓰지 않는다 */
 export const RESULTS: { icon: string; big: string; line: string }[] = [
+  { icon: '💰', big: '정책자금', line: '신용보증기금 · 중진공 · 신용보증재단' },
+  { icon: '🏛️', big: '정부지원금', line: '받을 수 있는 지원금을 빠짐없이' },
+  { icon: '🤝', big: '고용지원금', line: '청년일자리도약장려금 · 대체인력지원금' },
   { icon: '🏆', big: '메인비즈', line: '정책자금 · 지원사업 가점 인증' },
   { icon: '✅', big: 'ISO 3종', line: '품질 · 환경 · 안전 인증' },
   { icon: '🚀', big: '벤처기업확인', line: '기술 기업으로 인정' },
   { icon: '🔬', big: '연구전담부서', line: '설립부터 사후관리까지' },
   { icon: '📄', big: '특허 출원', line: '현장 아이디어를 기술로' },
   { icon: '💸', big: '세액공제 환급', line: '협업 세무법인과 다시 따져서' },
+  { icon: '🚫', big: '과태료 없이', line: '산업안전 점검 대비' },
   { icon: '🗂️', big: '임원 등기 정리', line: '빠져 있던 등기를 찾아서' },
   { icon: '🛡️', big: '추징 위험 차단', line: '부동산 사기 전 감면 요건 확인' },
 ]

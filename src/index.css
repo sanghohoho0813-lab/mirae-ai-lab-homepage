@@ -144,6 +144,26 @@
   pointer-events: none;
 }
 
+/* 뉴본펭귄 배지 · 띠 — 3초에 한 번 빛이 살짝 지나간다(있어 보이게). 빛줄기는 따로 합성되는 층이라 흐르는 카드 안에서도 다시 그리지 않는다 */
+.glint { position: relative; overflow: hidden; isolation: isolate; }
+.glint::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 42%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+  transform: translateX(-160%) skewX(-20deg);
+  animation: glint 3s ease-in-out infinite;
+  pointer-events: none;
+  will-change: transform;
+}
+@keyframes glint {
+  0% { transform: translateX(-160%) skewX(-20deg); }
+  32%, 100% { transform: translateX(360%) skewX(-20deg); }
+}
+
 /* 가끔 반짝이는 별 — 고객사 이야기 [다른 고객사 사례 더 보기] */
 .twinkle { display: inline-block; animation: twinkle 3.8s ease-in-out 0.8s infinite; }
 @keyframes twinkle {
@@ -298,6 +318,7 @@
     display: none;
   }
   .twinkle { animation: none; }
+  .glint::after { animation: none; display: none; }
   .animate-check-draw,
   .animate-ring-draw {
     stroke-dashoffset: 0 !important;
