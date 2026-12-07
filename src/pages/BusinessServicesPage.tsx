@@ -13,7 +13,7 @@
 // 상품 이름은 '2주 기술사업 빌드' · 'Full AX 구축' — '프로그램'을 붙이면 큰 글씨에서 폰 두 줄로 떨어져서 붙이지 않는다.
 //
 // 페이지 순서(대표님 방향 2026-12-06 — 폰 첫 화면에 상품 두 개가 너무 크게 보여서 상품은 맨 아래로):
-//   ① 첫 화면: 컨설팅에서 멈추지 않고, 직접 사업을 만들어 회사를 성장시켜 드립니다(컨설팅 + 개발, 처음부터 끝까지) + [상담 신청하기] [서비스 보기]
+//   ① 첫 화면: 컨설팅에서 멈추지 않고, 본업을 넓힐 새 사업을 만들어 회사를 성장시켜 드립니다(2026-12-07: '무슨 사업?' 오해 없게 기존 사업의 확장으로)(컨설팅 + 개발, 처음부터 끝까지) + [상담 신청하기] [서비스 보기]
 //   ② 비교표: 보통의 컨설팅 회사 · 보통의 개발사 · 미래AI랩(CompareTable)
 //   ③ 고객사 이야기(ClientStories) → ④ 서비스 고르기(01 · 02 카드, #products) → ⑤ 상담 신청(ConsultModal)
 import { useState, type ReactNode } from 'react'
@@ -216,16 +216,16 @@ export default function BusinessServicesPage() {
           </span>
           <span aria-hidden className="h-px w-6 shrink-0 bg-[#C99257]/70 sm:w-10" />
         </p>
-        {/* 폰: 컨설팅에서 멈추지 않고, / 직접 사업을 만들어 / 회사를 성장시켜 드립니다 — 세 줄이 각각 한 줄에 들어가게 화면 폭에 맞춰 줄인다 */}
-        <h1 className="hero-anim mt-4 break-keep text-[clamp(1.7rem,7.4vw,2.2rem)] font-black leading-[1.25] tracking-[-0.03em] text-[#0B0E12] [animation-delay:60ms] sm:mt-5 sm:text-[3.2rem]">
+        {/* 폰: 컨설팅에서 멈추지 않고, / 본업을 넓힐 새 사업을 만들어 / 회사를 성장시켜 드립니다 — 세 줄이 각각 한 줄에 들어가게 화면 폭에 맞춰 줄인다 */}
+        <h1 className="hero-anim mt-4 break-keep text-[clamp(1.35rem,6.9vw,2.2rem)] font-black leading-[1.25] tracking-[-0.03em] text-[#0B0E12] [animation-delay:60ms] sm:mt-5 sm:text-[3.2rem]">
           컨설팅에서 멈추지 않고,
           <br />
-          <span className="text-[#8B5A2B]">직접 사업을 만들어</span>
+          <span className="text-[#8B5A2B]">본업을 넓힐 새 사업을 만들어</span>
           <br />
           회사를 성장시켜 드립니다
         </h1>
         <p className="hero-anim mx-auto mt-5 max-w-2xl break-keep text-[1.12rem] leading-relaxed text-[#3F4752] [animation-delay:120ms] sm:text-[1.3rem]">
-          정책자금 · 인증 · 세무 컨설팅에 시스템 · 서비스 개발까지 한 팀이 맡습니다. 새로운 사업을 만드는 일부터 회사가 실제로 클 때까지, 처음부터 끝까지 곁에서 함께합니다.
+          정책자금 · 인증 · 세무 컨설팅에 시스템 · 서비스 개발까지 한 팀이 맡습니다. 지금 사업과 이어지는 새 서비스(웹 · 앱)를 만드는 일부터 회사가 실제로 클 때까지, 처음부터 끝까지 곁에서 함께합니다.
         </p>
         <ul data-hero-points className="hero-anim mt-7 flex flex-wrap justify-center gap-2.5 [animation-delay:160ms]">
           {[
