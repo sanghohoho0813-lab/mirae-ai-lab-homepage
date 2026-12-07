@@ -3,7 +3,7 @@
 // 보존했고, 여기서는 "지금 필요한 변화가 어느 쪽인지" 만 고르게 한다 — 선택은 즉시, 설명은 선택 이후에.
 // 두 트랙 모두 결국 같은 3분 진단 → 결과 → 상담 퍼널로 합류한다.
 //
-// 순서: 01 = 2주 기술사업 빌드(BASIC · 정상가 500만원, 런칭 파트너 특가 300만원), 02 = Full AX 구축(ADVANCED · 비용은 상담 때 안내 · 대표 상품). 대표님 요청(2026-11-30): 입증 자료가 쌓일 때까지 AX 가격은 숨긴다.
+// 순서: 01 = 2주 기술사업 빌드(BASIC · 가격 상자 없음 — 런칭 파트너 특가는 없앴다, 대표님 요청 2026-12-07), 02 = Full AX 구축(ADVANCED · 비용은 상담 때 안내 · 대표 상품). 대표님 요청(2026-11-30): 입증 자료가 쌓일 때까지 AX 가격은 숨긴다.
 //   더 큰 상품·메인 상품이 02 라는 게 한눈에 읽히게 02 를 어두운 카드 + 샴페인 골드로, 01 은 밝은 카드로 둔다.
 //   폰 첫 화면에서 02 머리(ADVANCED)가 살짝 보이도록 01 과 위 안내를 폰에서만 조밀하게 한다.
 //   data-track 값(ax / venture-mvp)은 유입 구분에 쓰이므로 순서가 바뀌어도 그대로 둔다.
@@ -25,7 +25,6 @@ import KakaoFloat from '../components/KakaoFloat'
 import { AX_START_PATH, BUSINESS_CHOOSER_PATH, VENTURE_MVP_PATH } from '../lib/businessRoutes'
 import { usePageMeta } from '../lib/pageMeta'
 import Orbit from '../components/business/VisualOrbit'
-import SlotMeter from '../components/venture/SlotMeter'
 import ClientStories from '../components/business/ClientStories'
 import CompareTable from '../components/business/CompareTable'
 import LineIcon from '../components/business/LineIcon'
@@ -33,7 +32,6 @@ import ConsultModal from '../components/ConsultModal'
 import { CONSULT_TOPIC_GROUPS } from '../lib/consultApi'
 import { useHashScroll } from '../lib/businessPageScroll'
 import { NOTO_FONT, useNotoSansKr } from '../lib/notoFont'
-import { VENTURE_SLOTS_LEFT_SHORT, VENTURE_SLOTS_TITLE } from '../data/ventureSlots'
 
 const PAGE_TITLE = '대표님 서비스 선택 | 미래AI랩 — 30인 미만 중소기업 AX · 기술사업·MVP'
 const PAGE_DESC =
@@ -167,9 +165,11 @@ function VentureVisual() {
 
 /** 02 — AX 깃발을 단 회사 건물과 성장 화살표, 정책자금·정부지원사업·투자연계: AX 로 경쟁력 있는 회사.
  *  대표님이 준비한 그림(배경 투명). 뒤에서 금색 궤도가 천천히 돈다. */
+// 크기: 01 그림 자리(VIS_PHONE)의 80% — 대표님 요청(2026-12-07) '움직이는 그림 20%만 줄여 줘'. 궤도 · 그림이 같이 줄어든다.
+const VIS_AX = '[--vw:clamp(80px,calc(80vw-196.8px),120px)] sm:[--vw:clamp(136px,22.4vw,184px)] lg:[--vw:clamp(112px,10vw,147.2px)] w-[var(--vw)]'
 function AxVisual() {
   return (
-    <span data-card-visual className={`relative block h-[calc(var(--vw)*0.96)] ${VIS_PHONE} lg:[--vw:clamp(140px,12.5vw,184px)]`}>
+    <span data-card-visual className={`relative block h-[calc(var(--vw)*0.96)] ${VIS_AX}`}>
       <Orbit tone="dark" shape="round" />
       <span className="absolute inset-0 flex items-center justify-center">
         <img
@@ -284,7 +284,7 @@ export default function BusinessServicesPage() {
           <Link
             to={VENTURE_MVP_PATH}
             data-track="venture-mvp"
-            aria-label="01 BASIC 2주 기술사업 빌드 — 아이디어는 작동하는 웹앱 서비스로, 회사는 벤처기업으로. 정상가 500만원, 런칭 특가는 선착순 5개사 중 마지막 1개사 남음. 2주 기술사업 패키지 보기"
+            aria-label="01 BASIC 2주 기술사업 빌드 — 아이디어는 작동하는 웹앱 서비스로, 회사는 벤처기업으로. 2주 기술사업 패키지 보기"
             className="hero-anim group relative flex flex-col overflow-hidden rounded-3xl border border-[#E7EAEE] bg-[#FFFDF9] p-4 pt-5 text-[#171B20] shadow-lg shadow-[#D47A4A]/10 transition duration-200 hover:-translate-y-1 hover:border-[#D47A4A]/50 hover:shadow-2xl hover:shadow-[#D47A4A]/20 [animation-delay:200ms] sm:p-7"
           >
             <span aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#E8B89A]/40 blur-3xl" />
@@ -299,31 +299,6 @@ export default function BusinessServicesPage() {
                   회사는 <span className="text-[#B4532A]">벤처기업으로</span>
                 </h2>
               </CardHead>
-              {/* 가격 — '원래 500만원인데 지금 300만원' 이 한눈에 읽히게: 정상가를 크게 두고 붉은 선으로 지운 뒤,
-                  아래 줄에 런칭 파트너 가격과 할인 금액을 붙인다(상세 페이지 첫 화면과 같은 숫자) */}
-              <div className="mt-3 rounded-2xl bg-[#171B20]/[0.035] px-4 py-3 ring-1 ring-inset ring-[#171B20]/10 sm:mt-5">
-                <p className="flex items-baseline gap-2">
-                  <span className="text-[0.84rem] font-bold text-[#646E78]">정상가</span>
-                  <del className="text-[1.2rem] font-black tabular-nums text-[#646E78] decoration-[#D2462E] decoration-[2.5px] sm:text-[1.3rem]">500만원</del>
-                </p>
-                <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span className="text-[0.88rem] font-black text-[#A84F26]">런칭 파트너 특가</span>
-                  <span className="text-[1.6rem] font-black leading-none tracking-tight text-[#171B20] sm:text-[1.8rem]">300만원</span>
-                  <span className="rounded-full bg-[#D2462E] px-2.5 py-1 text-[0.8rem] font-black leading-none text-white">200만원 할인</span>
-                </p>
-                {/* 선착순은 카드 머리가 아니라 할인 바로 아래 — 가격과 한 덩어리로 읽힌다. 남은 자리는 data/ventureSlots.ts */}
-                <p data-first-come-row className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 sm:mt-2">
-                  <span data-first-come className="inline-flex items-center gap-1.5 rounded-full bg-[#D47A4A] px-2.5 py-1 text-[0.8rem] font-black leading-none text-[#171B20]">
-                    {VENTURE_SLOTS_TITLE}
-                    <SlotMeter />
-                  </span>
-                  <span data-first-come-left className="inline-flex items-center gap-1.5 whitespace-nowrap text-[0.84rem] font-black text-[#A84F26]">
-                    <span aria-hidden className="slot-live h-1.5 w-1.5 rounded-full bg-[#D2462E]" />
-                    {VENTURE_SLOTS_LEFT_SHORT}
-                  </span>
-                </p>
-                <p className="mt-1.5 break-keep text-[0.74rem] leading-snug text-[#646E78] sm:mt-2">벤처기업확인 심사 수수료는 별도예요.</p>
-              </div>
             </div>
 
             <span className="relative mt-3.5 inline-flex min-h-[50px] sm:mt-4 w-full items-center justify-center gap-2 rounded-xl bg-[#171B20] px-5 text-[1.05rem] font-black text-white transition-colors group-hover:bg-[#343B44] sm:min-h-[52px]">

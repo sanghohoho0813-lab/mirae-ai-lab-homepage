@@ -253,23 +253,14 @@ for (const W of [390, 1280]) {
       ok(`${id}: 스크롤하면 하나씩 떠오르고 모두 보임(${n.shown}/${n.all})`, n.all > 5 && n.shown === n.all)
     }
     ok('가로 넘침 없음', (await overflow(p)) <= 0)
-    // 선착순 남은 자리(data/ventureSlots.ts) — 첫 화면 가격 상자 · 자주 묻는 질문 · 서비스 선택 01 카드가 같은 숫자
-    const slot = (sel) => p.evaluate((s) => {
-      const el = document.querySelector(s)
-      return el && { text: el.innerText.replace(/\s+/g, ' ').trim(), slots: [...el.querySelectorAll('[data-slot]')].map((e) => e.dataset.slot).join(',') }
-    }, sel)
-    const FIVE_ONE = 'taken,taken,taken,taken,open'
-    const hb = await slot('[data-mvp-slots]'), hl = await slot('[data-mvp-slots-left]')
-    ok('첫 화면: 선착순 5개사(칸 5개 중 남은 칸 1개) · 4개사 마감 · 마지막 1개사 남았어요', hb?.text === '선착순 5개사' && hb.slots === FIVE_ONE && hl?.text === '5개사 중 4개사 마감 · 마지막 1개사 남았어요', JSON.stringify([hb, hl]))
-    // 300만원은 가격 상자(첫 화면 · 01 카드)의 런칭 특가에만 — 자주 묻는 질문 · 검색 설명은 500만원
+    // 런칭 파트너 특가(300만원 · 선착순) 가격 상자는 없앴다(대표님 요청 2026-12-07) — 비용 500만원 · 심사 수수료 별도는 자주 묻는 질문에
     const faqText = await p.evaluate(() => document.getElementById('faq')?.textContent || '')
-    ok('자주 묻는 질문: 비용은 500만원 · 런칭 특가는 마지막 1개사 · 결제 500만원 · 300만원 없음', faqText.includes('비용은 500만원이에요. 런칭 특가는 선착순 5개사 중 지금 마지막 1개사만 남아 있어요.') && faqText.includes('500만원은 한 번에 결제') && !/(^|[^\d,])300만/.test(faqText))
-    ok('검색 설명: 비용 500만원 · 런칭 특가는 선착순 5개사 중 마지막 1개사 남음', (await p.evaluate(() => document.querySelector('meta[name=description]')?.content.endsWith('비용 500만원 · 런칭 특가는 선착순 5개사 중 마지막 1개사 남음.'))) === true)
-    ok('300만원은 첫 화면 가격 상자에만(본문 다른 곳 없음)', (await p.evaluate(() => { const box = document.querySelector('[data-mvp-price]'); const n = (t) => (t.match(/(^|[^\d,])300만/g) || []).length; const all = n(document.body.innerText); const inBox = n(box.innerText); return inBox === 1 && all === inBox })) === true)
+    ok('첫 화면: 가격 상자 없음(300만원 · 런칭 특가 · 선착순 없음)', (await p.evaluate(() => !document.querySelector('[data-mvp-price],[data-mvp-slots],[data-mvp-slots-left]') && !/(^|[^\d,])300만|런칭|선착순/.test(document.body.innerText))) === true)
+    ok('자주 묻는 질문: 비용은 500만원 · 심사 수수료 별도 · 결제 500만원 · 런칭 특가 없음', faqText.includes('비용은 500만원이에요.') && faqText.includes('500만원은 한 번에 결제') && !/런칭|선착순|(^|[^\d,])300만/.test(faqText))
+    ok('검색 설명: 비용 500만원(런칭 특가 없음)', (await p.evaluate(() => { const d = document.querySelector('meta[name=description]')?.content || ''; return d.endsWith('비용 500만원.') && !/런칭|선착순/.test(d) })) === true)
     ok('오류 없음', errs.length === 0, errs.join('|'))
     await go(p, '/business-services')
-    const card = await slot('[data-first-come-row]')
-    ok('서비스 선택 01 카드: 선착순 5개사(남은 칸 1개) · 마지막 1개사 남음 · 한 줄', card?.text === '선착순 5개사 마지막 1개사 남음' && card.slots === FIVE_ONE && (await p.evaluate(() => document.querySelector('[data-first-come-row]').getBoundingClientRect().height)) < 30, JSON.stringify(card))
+    ok('서비스 선택 01 카드: 가격 상자 없음(정상가 · 300만원 · 런칭 파트너 특가 · 선착순 없음)', (await p.evaluate(() => { const c = document.querySelector('[data-track="venture-mvp"]'); return !!c && !c.querySelector('[data-first-come-row],del') && !/300만|500만|런칭|선착순|정상가/.test(c.innerText + (c.getAttribute('aria-label') || '')) })) === true)
     ok('서비스 선택: 가로 넘침 없음', (await overflow(p)) <= 0)
     await ctx.close()
   }
@@ -395,14 +386,23 @@ for (const W of [390, 1280]) {
     await ctx.close()
   }
 }
+for (const [W, want] of [[390, 115.2], [1280, 128]]) {
+  h(`서비스 선택 02 Full AX 구축 카드 그림: 예전보다 20% 작게(대표님 요청 2026-12-07) · ${W}px`)
+  const { ctx, p, errs } = await newPage(b, W, W < 768 ? 844 : 900)
+  await go(p, '/business-services')
+  const v = await p.evaluate(() => { const r = document.querySelector('[data-track="ax"] [data-card-visual]').getBoundingClientRect(); const o = document.scrollingElement.scrollWidth - innerWidth; return { w: r.width, h: r.height, o } })
+  ok(`그림 폭 ${want}px(예전 ${want / 0.8}px의 80%) · 가로 넘침 없음`, Math.abs(v.w - want) <= 1 && v.o <= 0, JSON.stringify(v))
+  ok('오류 없음', errs.length === 0, errs.join('|'))
+  await ctx.close()
+}
 {
-  h('AX 가격은 숨김 — 상담 때 안내(대표님 요청 2026-11-30) · 2주 빌드 가격은 그대로')
+  h('AX 가격은 숨김 — 상담 때 안내(대표님 요청 2026-11-30) · 2주 빌드 가격 상자도 없앰(2026-12-07)')
   const { ctx, p, errs } = await newPage(b, 1280, 900)
   const AXP = /500만원부터|1,500만원|3,000만원부터|컨설팅비 100만원|1,000,000원부터|299만원|(STEP \d[^\n]*\(\d[\d,]*만원\))/
   await go(p, '/business-services')
   const card = await text(p, '[data-ax-price]')
   const all1 = await p.evaluate(() => document.body.innerText)
-  ok('서비스 선택 02 Full AX 구축: "비용은 상담 때 안내" · 01 2주 빌드 가격(500만원 → 300만원)은 그대로', card.startsWith('비용은 상담 때 안내') && !AXP.test(all1) && all1.includes('300만원'), card)
+  ok('서비스 선택 02 Full AX 구축: "비용은 상담 때 안내" · 01 2주 빌드 가격 상자도 없음', card.startsWith('비용은 상담 때 안내') && !AXP.test(all1) && !all1.includes('300만원'), card)
   await go(p, '/business-diagnosis')
   const diag = await p.evaluate(() => document.body.innerText)
   ok('AX Fit 진단 첫 화면: 상품 세 칸에 가격 없음', !AXP.test(diag) && !/만원부터/.test(diag), diag.slice(0, 80))
@@ -454,18 +454,20 @@ for (const W of [390, 1280]) {
   const head = await text(p, '[data-client-stories]')
   ok('제목은 \'고객사 이야기\' 하나 · 예전 문구(말이 아니라 · 9년째 · 대표님들이 남긴 말) 없음', (await text(p, '#stories-title')) === '고객사 이야기' && !/말이 아니라|9년째 대표님 곁에서|대표님들이 남긴 말/.test(head))
   const kk = await p.evaluate(() => { const r = document.querySelector('[data-strip="kakao"] [role="region"]'); const t = r.innerText; const dups = [...r.querySelectorAll('li[data-dup]')]; const c = [...r.querySelectorAll('[data-kakao-card]')].map((e) => e.closest('li').getBoundingClientRect()).map((b) => b.top + b.height / 2); return { cards: r.querySelectorAll('[data-kakao-card]').length, peng: r.querySelectorAll('[data-kakao-card][data-penguin]').length, dupHidden: dups.every((e) => e.getAttribute('aria-hidden') === 'true'), me: r.querySelectorAll('[data-kakao-card] [data-chat-me]').length, tab: r.tabIndex, label: r.getAttribute('aria-label'), t, oneRow: Math.max(...c) - Math.min(...c) <= 2 } })
-  ok('카카오톡 말씀 가로 한 줄: 18장(뉴본펭귄 3 + 다른 고객사 열 곳 15) · 한 줄 · 끝없이 잇는 복사본은 화면 읽기에서 숨김 · 노란 말풍선', kk.cards === 18 && kk.peng === 3 && kk.dupHidden && kk.me >= 18 && kk.oneRow, JSON.stringify({ ...kk, t: '' }))
+  ok('카카오톡 말씀 가로 한 줄: 17장(뉴본펭귄 3 + 다른 고객사 아홉 곳 14) · 한 줄 · 끝없이 잇는 복사본은 화면 읽기에서 숨김 · 노란 말풍선', kk.cards === 17 && kk.peng === 3 && kk.dupHidden && kk.me >= 17 && kk.oneRow, JSON.stringify({ ...kk, t: '' }))
   const eq = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-strip]')].map((s) => { const h = [...s.querySelectorAll('li')].map((li) => li.offsetHeight); return [s.dataset.strip, Math.max(...h) - Math.min(...h)] })))
   ok('줄마다 카드 세로 크기 같음(가장 큰 카드에 맞춤)', Object.values(eq).every((d) => d <= 1), JSON.stringify(eq))
   ok('뉴본펭귄 카드: 신용보증기금 뉴본펭귄 최종 선정 · 최대 10억', (await p.locator('[data-strip="kakao"] [data-kakao-card][data-penguin] [data-penguin-max]').count()) === 3 && kk.t.includes('최대 10억'))
-  ok('뉴본펭귄 감사 인사(대표님 · 이사님) + 다른 고객사(디자인 · 특장차 · 크레인 · 쑥뜸 · 건설 · 정보통신 · 제조 · 유니폼 · 유통 · 예비창업자)', ['감사합니다 고생하셨어요', '다시한번 감사해유', '엄...청....납니다', '회사가 발전할 수 있었던것', '이거 뭐야 승인 난건가', '오 고마워~~', '더 좋은 디자인', '연장하는게 나을것같아요', '자료 보내드렸습니다', '너무나도 감사합니다', '자세한 답변 감사합니다'].every((k) => kk.t.includes(k)))
+  ok('뉴본펭귄 감사 인사(대표님 · 이사님) + 다른 고객사(디자인 · 특장차 · 크레인 · 쑥뜸 · 건설 · 정보통신 · 제조 · 유니폼 · 유통 · 예비창업자)', ['감사합니다 고생하셨어요', '다시한번 감사해유', '엄...청....납니다', '회사가 발전할 수 있었던것', '이거 뭐야 승인 난건가', '오 고마워~~', '더 좋은 디자인', '연장하는게 나을것같아요', '회사가 안전합니다', '아프신 와중에도', '너무나도 감사합니다', '자세한 답변 감사합니다'].every((k) => kk.t.includes(k)))
   // 고객사 말로 끝나면 대화가 끊겨 보인다 — 카드마다 마지막은 김 팀장 답장(노란 말풍선)(대표님 방향 2026-12-07)
   const ends = await p.evaluate(() => [...document.querySelectorAll('[data-strip="kakao"] [data-kakao-card]')].filter((f) => !f.querySelector('blockquote').lastElementChild.hasAttribute('data-chat-me')).map((f) => f.getAttribute('data-kakao-card')))
-  ok('카카오톡 카드 18장 모두 김 팀장 답장으로 끝남(고객사 말씀 → 답장)', ends.length === 0, JSON.stringify(ends))
+  ok('카카오톡 카드 17장 모두 김 팀장 답장으로 끝남(고객사 말씀 → 답장)', ends.length === 0, JSON.stringify(ends))
   ok('특장차 승인 카드: 고객사 말씀 뒤에 축하 답장', await p.evaluate(() => { const t = document.querySelector('[data-strip="kakao"] [data-kakao-card="special-mainbiz"]').innerText; return t.indexOf('이거 뭐야 승인 난건가') < t.indexOf('승인난거야!') && t.includes('가점사항 추가로 하나 확보했네') }))
   ok('답장 표현: 벤처인증 대신 벤처기업확인', !kk.t.includes('벤처인증') && kk.t.includes('벤처기업확인 신청 완료했습니다'))
   const per = await p.evaluate(() => { const m = {}; for (const f of document.querySelectorAll('[data-strip="kakao"] [data-kakao-card]')) { const w = (f.querySelector('p.mb-1') || {}).textContent || ''; const k = f.hasAttribute('data-penguin') ? 'penguin' : w.replace(/(대표님|이사님|실무 담당자님)$/, '').trim(); m[k] = (m[k] || 0) + 1 } return m })
-  ok('같은 고객사는 최대 2장(뉴본펭귄만 3장) · 고객사 열 곳 넘게', Object.entries(per).every(([k, n]) => n <= (k === 'penguin' ? 3 : 2)) && Object.keys(per).length >= 10, JSON.stringify(per))
+  ok('같은 고객사는 최대 2장(뉴본펭귄 3장 · 디자인·제작 기업만 4장) · 고객사 열 곳', Object.entries(per).every(([k, n]) => n <= (k === 'penguin' ? 3 : k === '디자인·제작 기업' ? 4 : 2)) && Object.keys(per).length >= 10, JSON.stringify(per))
+  // 무슨 장면인지 흐린 카드는 뺐다(대표님 방향 2026-12-07)
+  ok('뺀 카드: 새해 인사만 · 자료 요청 · 요점 정리 없음', !['새해에 먼저 보내 주신 인사', '필요한 자료를 여쭤보자', '요점만 정리해 보내 드리자', '핵심내용만 간추려'].some((k) => kk.t.includes(k)))
   ok('옆으로 넘기는 영역: 키보드로 들어갈 수 있음 · 이름 있음', kk.tab === 0 && /옆으로 넘겨/.test(kk.label || ''))
   const strips = await p.evaluate(() => [...document.querySelectorAll('[data-strip]')].map((s) => { const r = s.querySelector('[role="region"]'); return [s.dataset.strip, r.tabIndex, r.querySelectorAll('li').length] }))
   ok('가로 한 줄 3개(카카오톡 · 인터뷰 · 결과 — 이런 일은 멈춰 있는 AX · 컨설팅)', JSON.stringify(strips.map((x) => x[0])) === '["kakao","interviews","results"]' && strips.every((x) => x[1] === 0 && x[2] >= 4), JSON.stringify(strips))
