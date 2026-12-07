@@ -6,24 +6,36 @@ import type { ClientStory, Win } from '../../data/clientStories'
 /** 대표님이 실제 파일을 넣기 전까지 '자료 준비 중' 빈칸을 보여 준다. 메인에 합치기 전에 빈칸이 남아 있으면 false 로 숨긴다 */
 const SHOW_PROOF_SLOTS = false
 
-function WinChip({ w }: { w: Win }) {
+/** 해 드린 일 번호 — 작은 원 안에 1, 2, 3 …(대표님 방향 2026-12-07: 체크 표시 대신 번호) */
+function No({ n, tone }: { n: number; tone: 'done' | 'ing' | 'wait' }) {
+  const c = tone === 'done' ? 'bg-[#96591F] text-white' : tone === 'ing' ? 'bg-[#A9491D] text-white' : 'bg-white text-[#6E5E47] ring-1 ring-inset ring-[#C9BBA5]'
+  return (
+    <span data-win-no={n} aria-hidden className={`grid h-[1.3rem] min-w-[1.3rem] shrink-0 place-items-center rounded-full px-1 text-[0.74rem] font-black leading-none tabular-nums ${c}`}>
+      {n}
+    </span>
+  )
+}
+
+function WinChip({ w, n }: { w: Win; n: number }) {
   if (w.st === 'wait')
     return (
-      <span data-win="wait" className="inline-flex items-center gap-1 rounded-lg border border-dashed border-[#C9BBA5] px-2.5 py-1 text-[0.95rem] font-semibold text-[#7B6A52]">
+      <span data-win="wait" className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-[#C9BBA5] px-2.5 py-1 text-[0.95rem] font-semibold text-[#7B6A52]">
+        <No n={n} tone="wait" />
         {w.t}
         <span className="text-[0.85rem] font-medium text-[#6E5E47]">· 결과 확인 중</span>
       </span>
     )
   if (w.st === 'ing')
     return (
-      <span data-win="ing" className="inline-flex items-center gap-1 rounded-lg bg-[#D47A4A]/12 px-2.5 py-1 text-[0.95rem] font-bold text-[#A84F26]">
+      <span data-win="ing" className="inline-flex items-center gap-1.5 rounded-lg bg-[#D47A4A]/12 px-2.5 py-1 text-[0.95rem] font-bold text-[#A84F26]">
+        <No n={n} tone="ing" />
         {w.t}
         <span className="text-[0.85rem] font-semibold">· 진행 중</span>
       </span>
     )
   return (
     <span data-win="done" className="inline-flex items-center gap-1.5 rounded-lg bg-[#F3E3CC]/70 px-2.5 py-1 text-[0.95rem] font-bold text-[#6B4019]">
-      <span aria-hidden className="text-[#A86A2E]">✓</span>
+      <No n={n} tone="done" />
       {w.t}
     </span>
   )
@@ -50,8 +62,8 @@ export default function StoryCard({ s, showProofs = true, heading = 'h2' }: { s:
       </p>
       <H className="mt-3 break-keep text-[1.45rem] font-black leading-snug tracking-tight text-[#171B20] sm:text-[1.75rem]">{s.headline}</H>
       <p className="mt-4 flex flex-wrap gap-2">
-        {s.wins.map((w) => (
-          <WinChip key={w.t} w={w} />
+        {s.wins.map((w, i) => (
+          <WinChip key={w.t} w={w} n={i + 1} />
         ))}
       </p>
       <dl className="mt-5 divide-y divide-[#F0EBE3] rounded-2xl bg-[#FBF8F3] px-4 ring-1 ring-inset ring-[#EFE7DB] sm:px-5">

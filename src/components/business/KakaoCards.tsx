@@ -41,7 +41,7 @@ export function KakaoCard({ s, real }: { s: Slide; real: boolean }) {
       <figure
         {...(real ? { 'data-kakao-card': s.id } : {})}
         {...(s.penguin ? { 'data-penguin': '' } : {})}
-        className={`flex w-full flex-col gap-2.5 rounded-[1.5rem] ${KAKAO_BG} px-3.5 pb-4 pt-3.5 sm:px-4 ${s.penguin ? 'ring-[2.5px] ring-[#D8A871]' : 'ring-1 ring-black/5'}`}>
+        className={`flex w-full flex-col gap-2.5 rounded-[1.5rem] ${KAKAO_BG} px-3.5 pb-4 pt-3.5 sm:px-4 shadow-[0_10px_26px_rgba(23,27,32,0.16)] ${s.penguin ? 'ring-[2.5px] ring-[#D8A871]' : 'ring-1 ring-black/5'}`}>
         {s.penguin && (
           <p className="flex justify-center">
             <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#E6C396] to-[#C99257] px-3 py-1 text-[0.84rem] font-black text-[#15110C]">

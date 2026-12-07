@@ -1,7 +1,9 @@
 // 고객사 이야기 — /business-services 비교표 아래.
 // 대표님 방향(2026-12-04): 잘 되는 회사 홈페이지처럼 화면마다 메시지는 하나, 글은 짧게, 글자는 크게. 걸린 시간(1주일·16일 등)은 쓰지 않는다.
 // 4차(2026-12-06): 고객 말씀 · 이런 일 · 결과를 모두 가로 한 줄(AutoStrip)로 — 아주 천천히 왼쪽으로 흐르고 좌우로 넘겨 본다.
-//   글자 크기는 그대로 두고, 세로로 쌓던 격자를 한 줄로 바꿔 스크롤을 줄였다. [멈춤]은 모든 줄을 한꺼번에 멈춘다.
+//   세로로 쌓던 격자를 한 줄로 바꿔 스크롤을 줄였다. [멈춤]은 모든 줄을 한꺼번에 멈춘다.
+// 5차(2026-12-07): 카드 20% 작게 · 서로 겹쳐 많아 보이게 · 가운데가 가장 선명 · 누르면 그 자리에서 확대.
+//   속도: 고객 말씀 1.5배(24 · 20px/초), 이런 일 · 결과 2.5배(36px/초). 움직임은 transform 으로 부드럽게(AutoStrip).
 //   ① 아이보리: 고객사 이야기 → 카카오톡 말씀 줄(뉴본펭귄 4 + 다른 고객사 8) → 사례 인터뷰 말 줄(제목 없이)
 //      → 고객사별로 해 드린 일: 첫 사례(뉴본펭귄)는 바로 보이고 [다른 고객사 사례 더 보기]로 나머지 → 고객사별로 자세히 보기(전체 페이지)
 //   ② 흰색: 이런 일을 합니다 — 한 줄로 흐름
@@ -26,7 +28,7 @@ const ROW_TITLE = 'min-w-0 break-keep text-[1.8rem] font-black leading-[1.25] tr
 
 function Quote({ text, who, when, real }: { text: string; who: string; when: string; real: boolean }) {
   return (
-    <figure {...(real ? { 'data-interview': '' } : {})} className="flex h-full flex-col rounded-3xl bg-white p-6 ring-1 ring-inset ring-[#E7E1D8] sm:p-7">
+    <figure {...(real ? { 'data-interview': '' } : {})} className="flex flex-col rounded-3xl bg-white p-6 shadow-[0_8px_22px_rgba(23,27,32,0.08)] ring-1 ring-inset ring-[#E7E1D8] sm:p-7">
       <span aria-hidden className="text-[2.6rem] font-black leading-none text-[#D8A871]">
         “
       </span>
@@ -68,7 +70,7 @@ export default function ClientStories() {
             itemClass="w-[19.5rem] sm:w-[23rem]"
             label="고객사 카카오톡 메시지 — 천천히 왼쪽으로 흐르며, 옆으로 넘겨 볼 수 있어요"
             paused={paused}
-            speed={16}
+            speed={24}
             renderItem={(i, real) => <KakaoCard s={SLIDES[i]} real={real} />}
           />
         </div>
@@ -77,10 +79,9 @@ export default function ClientStories() {
             name="interviews"
             count={REVIEWS.length}
             itemClass="w-[19.5rem] sm:w-[25rem]"
-            align="items-stretch"
             label="사례 인터뷰에서 남기신 말 — 천천히 왼쪽으로 흐르며, 옆으로 넘겨 볼 수 있어요"
             paused={paused}
-            speed={13}
+            speed={20}
             renderItem={(i, real) => <Quote {...REVIEWS[i]} real={real} />}
           />
         </div>
@@ -134,15 +135,14 @@ export default function ClientStories() {
             name="areas"
             count={AREAS.length}
             itemClass="w-[14rem] sm:w-[16.5rem]"
-            align="items-stretch"
-            fade="from-white"
-            label="이런 일을 합니다 — 천천히 왼쪽으로 흐르며, 옆으로 넘겨 볼 수 있어요"
+            fade="#FFFFFF"
+            label="이런 일을 합니다 — 왼쪽으로 흐르며, 옆으로 넘겨 볼 수 있어요"
             paused={paused}
-            speed={14}
+            speed={36}
             renderItem={(i, real) => {
               const a = AREAS[i]
               return (
-                <div {...(real ? { 'data-tag-tile': a.tag } : {})} className="h-full rounded-3xl bg-[#FBF8F3] px-4 py-6 text-center ring-1 ring-inset ring-[#EFE7DB] sm:px-6 sm:py-7">
+                <div {...(real ? { 'data-tag-tile': a.tag } : {})} className="flex min-h-[13rem] flex-col items-center justify-center rounded-3xl bg-[#FBF8F3] px-4 py-6 text-center shadow-[0_6px_18px_rgba(23,27,32,0.08)] ring-1 ring-inset ring-[#EFE7DB] sm:min-h-[14.5rem] sm:px-6 sm:py-7">
                   <span aria-hidden className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-white text-[2.2rem] leading-none shadow-[0_2px_8px_rgba(23,27,32,0.06)] sm:h-[4.5rem] sm:w-[4.5rem] sm:text-[2.5rem]">
                     {a.icon}
                   </span>
@@ -166,16 +166,15 @@ export default function ClientStories() {
             name="results"
             count={RESULTS.length}
             itemClass="w-[14rem] sm:w-[17rem]"
-            align="items-stretch"
-            fade="from-[#171B20]"
+            fade="#171B20"
             arrowTone="dark"
-            label="이런 결과들을 만들어 왔습니다 — 천천히 왼쪽으로 흐르며, 옆으로 넘겨 볼 수 있어요"
+            label="이런 결과들을 만들어 왔습니다 — 왼쪽으로 흐르며, 옆으로 넘겨 볼 수 있어요"
             paused={paused}
-            speed={14}
+            speed={36}
             renderItem={(i, real) => {
               const m = RESULTS[i]
               return (
-                <div className="h-full rounded-3xl bg-white/[0.06] p-5 ring-1 ring-inset ring-white/10 sm:p-7">
+                <div className="min-h-[11.5rem] rounded-3xl bg-[#232931] p-5 shadow-[0_8px_22px_rgba(0,0,0,0.35)] ring-1 ring-inset ring-white/10 sm:min-h-[13rem] sm:p-7">
                   <span aria-hidden className="text-[1.9rem] leading-none">
                     {m.icon}
                   </span>

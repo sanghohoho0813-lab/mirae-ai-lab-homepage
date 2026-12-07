@@ -40,13 +40,13 @@ export default function ClientStoriesPage() {
         </p>
         <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-[0.95rem] text-[#646E78]">
           <span className="inline-flex items-center gap-1.5">
-            <span aria-hidden className="text-[#A86A2E]">✓</span> 마친 일
+            <span aria-hidden className="h-3 w-3 rounded-full bg-[#96591F]" /> 마친 일
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-[#D47A4A]/60" /> 진행 중
+            <span aria-hidden className="h-3 w-3 rounded-full bg-[#A9491D]" /> 진행 중
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span aria-hidden className="h-2.5 w-4 rounded-sm border border-dashed border-[#C9BBA5]" /> 결과 확인 중
+            <span aria-hidden className="h-3 w-3 rounded-full border border-dashed border-[#9C8C74]" /> 결과 확인 중
           </span>
         </p>
 
