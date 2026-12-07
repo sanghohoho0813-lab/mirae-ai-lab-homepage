@@ -7,7 +7,7 @@
 //      → 고객사별로 해 드린 일: 첫 사례(뉴본펭귄)는 바로(번호 · 서류, 풀이는 [자세히 보기]) · [다른 고객사 사례 더 보기] → 고객사별로 자세히 보기
 //   ② 흰색: 이런 일을 합니다 — [AX] [컨설팅]
 //   ③ 먹색: 이런 결과들을 만들어 왔습니다 — 한 줄로 흐름 → 뉴본펭귄 사례 띠
-// 흐르는 줄은 AutoStrip(transform 으로 부드럽게 · 카드 20% 작게 겹쳐 · 가운데가 가장 선명 · 누르면 그 자리에서 확대).
+// 흐르는 줄은 AutoStrip(transform 으로 부드럽게 · 폰은 카드 20% 작게 겹쳐 가운데가 가장 선명 · PC는 겹치지 않고 나란히 · 누르면 그 자리에서 확대).
 // 카카오톡은 받은 메시지 그대로(회사 이름만 '회사'로) — 데이터 · 표현 규칙은 data/clientStories.ts 머리말 참고.
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -25,12 +25,14 @@ const BAND_TITLE = 'break-keep text-center text-[1.8rem] font-extrabold leading-
 const ROW_TITLE = 'min-w-0 break-keep text-[1.8rem] font-extrabold leading-[1.25] tracking-[-0.03em] sm:text-[2.5rem]'
 
 /** 구간 제목 위 작은 영문 꼬리표 — 고급스럽게(2026-12-07). 가운데 정렬이면 양옆 가는 선 */
-function Eyebrow({ children, tone = 'light', align = 'center' }: { children: string; tone?: 'light' | 'dark'; align?: 'center' | 'left' }) {
+function Eyebrow({ children, tone = 'light', align = 'center' }: { children: string; tone?: 'light' | 'dark'; align?: 'center' | 'left' | 'left-lg-center' }) {
+  // left-lg-center: 폰은 왼쪽(오른쪽에 [멈춤]), PC는 다른 구간 제목처럼 가운데
+  const lgc = align === 'left-lg-center'
   return (
-    <p data-eyebrow className={`flex items-center gap-3 text-[0.76rem] font-semibold uppercase tracking-[0.26em] sm:text-[0.8rem] ${align === 'center' ? 'justify-center' : ''} ${tone === 'dark' ? 'text-[#C9A06A]' : 'text-[#8A6534]'}`}>
+    <p data-eyebrow className={`flex items-center gap-3 text-[0.76rem] font-semibold uppercase tracking-[0.26em] sm:text-[0.8rem] ${align === 'center' ? 'justify-center' : lgc ? 'lg:justify-center' : ''} ${tone === 'dark' ? 'text-[#C9A06A]' : 'text-[#8A6534]'}`}>
       <span aria-hidden className="h-px w-7 bg-current opacity-50" />
       {children}
-      {align === 'center' && <span aria-hidden className="h-px w-7 bg-current opacity-50" />}
+      {align !== 'left' && <span aria-hidden className={`h-px w-7 bg-current opacity-50 ${lgc ? 'hidden lg:block' : ''}`} />}
     </p>
   )
 }
@@ -221,12 +223,15 @@ export default function ClientStories() {
 
       {/* ③ 이런 결과들을 만들어 왔습니다 — 먹색 띠, 한 줄로 흐름 */}
       <div className="bg-[#171B20] py-12 text-white sm:py-16">
-        <div className={`${WRAP} flex items-end justify-between gap-4`}>
-          <div className="min-w-0">
-            <Eyebrow tone="dark" align="left">Track Record</Eyebrow>
+        {/* PC: 제목은 다른 구간처럼 가운데, [멈춤]은 흐르는 줄 오른쪽 끝에 맞춘다(줄과 같은 폭 1400px · 안쪽 여백 64px) */}
+        <div className={`${WRAP} relative flex items-end justify-between gap-4 lg:block lg:max-w-[1400px] lg:px-16`}>
+          <div className="min-w-0 lg:text-center">
+            <Eyebrow tone="dark" align="left-lg-center">Track Record</Eyebrow>
             <h3 className={`mt-3 ${ROW_TITLE}`}>이런 결과들을 만들어 왔습니다</h3>
           </div>
-          <PauseButton paused={paused} onToggle={toggle} compact tone="dark" />
+          <div className="lg:absolute lg:bottom-0 lg:right-16">
+            <PauseButton paused={paused} onToggle={toggle} compact tone="dark" />
+          </div>
         </div>
         <div data-moments className="mt-6 sm:mt-8">
           <AutoStrip

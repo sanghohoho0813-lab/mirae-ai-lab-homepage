@@ -471,8 +471,14 @@ for (const W of [390, 1280]) {
   ok('옆으로 넘기는 영역: 키보드로 들어갈 수 있음 · 이름 있음', kk.tab === 0 && /옆으로 넘겨/.test(kk.label || ''))
   const strips = await p.evaluate(() => [...document.querySelectorAll('[data-strip]')].map((s) => { const r = s.querySelector('[role="region"]'); return [s.dataset.strip, r.tabIndex, r.querySelectorAll('li').length] }))
   ok('가로 한 줄 3개(카카오톡 · 인터뷰 · 결과 — 이런 일은 멈춰 있는 AX · 컨설팅)', JSON.stringify(strips.map((x) => x[0])) === '["kakao","interviews","results"]' && strips.every((x) => x[1] === 0 && x[2] >= 4), JSON.stringify(strips))
+  if (W < 1024) {
   const veil = await p.evaluate(() => { const li = [...document.querySelectorAll('[data-strip="kakao"] li')].filter((e) => e.style.visibility !== 'hidden').map((e) => ({ z: +e.style.zIndex, v: +e.lastElementChild.style.opacity, sc: new DOMMatrix(getComputedStyle(e).transform).a })); li.sort((a, b) => b.z - a.z); return { top: li[0], side: li[li.length - 1], n: li.length } })
-  ok('겹쳐 보이기: 가운데 카드가 맨 위 · 가장 크고 선명 · 양옆은 작고 흐리게', veil.n >= 2 && veil.top.v < 0.15 && veil.side.v > veil.top.v && veil.side.sc < veil.top.sc, JSON.stringify(veil))
+  ok('폰: 겹쳐 보이기: 가운데 카드가 맨 위 · 가장 크고 선명 · 양옆은 작고 흐리게', veil.n >= 2 && veil.top.v < 0.15 && veil.side.v > veil.top.v && veil.side.sc < veil.top.sc, JSON.stringify(veil))
+  } else {
+    // PC(대표님 방향 2026-12-07 'PC에 맞게'): 겹치지 않고 같은 크기 · 같은 선명도로 나란히
+    const pc = await p.evaluate(() => { const li = [...document.querySelectorAll('[data-strip="kakao"] li')].map((e) => ({ r: e.getBoundingClientRect(), sc: new DOMMatrix(getComputedStyle(e).transform).a, v: +e.lastElementChild.style.opacity })).filter((x) => x.r.right > 0 && x.r.left < innerWidth).sort((a, b) => a.r.left - b.r.left); const gaps = li.slice(1).map((x, i) => x.r.left - li[i].r.right); return { n: li.length, sc: [...new Set(li.map((x) => x.sc.toFixed(3)))], v: Math.max(...li.map((x) => x.v)), minGap: Math.min(...gaps) } })
+    ok('PC: 카드가 겹치지 않고 같은 크기 · 같은 선명도로 나란히(간격 24px)', pc.n >= 3 && pc.sc.length === 1 && pc.sc[0] === '1.000' && pc.v === 0 && pc.minGap >= 20, JSON.stringify(pc))
+  }
   ok('\'사례 인터뷰에서 남기신 말\' 제목 글자 없음', !head.includes('사례 인터뷰에서 남기신 말'))
   const sl = (n = 'kakao') => p.evaluate((n) => document.querySelector(`[data-strip="${n}"] [role="region"]`).stripPos, n)
   const r0 = await sl(); await p.waitForTimeout(1200)
@@ -545,6 +551,28 @@ for (const W of [390, 1280]) {
   await p.click('[data-story-expand]'); await p.waitForTimeout(300)
   ok('[다른 고객사 사례 더 보기] → 10곳 모두(뉴본펭귄 · 특장차 순) · 버튼 사라짐', (await p.locator('[data-story-inline] [data-story-card]').count()) === 10 && (await p.getAttribute('[data-story-inline] [data-story-card] >> nth=1', 'data-story-card')) === 'special-vehicle' && (await p.locator('[data-story-expand]').count()) === 0)
   await p.locator('[data-client-stories]').screenshot({ path: `${S}/stories-${W}.png` })
+  await ctx.close()
+}
+{
+  h('PC 넓은 화면(1920px): 흐르는 줄 세 개는 가운데 1400px 안에 · 겹치지 않음 · 결과 제목도 가운데 · 그림자 잘림 없음')
+  const { ctx, p, errs } = await newPage(b, 1920, 1080)
+  await go(p, '/business-services')
+  await p.locator('[data-strip="results"]').scrollIntoViewIfNeeded(); await p.waitForTimeout(300)
+  const r = await p.evaluate(() => {
+    const h = [...document.querySelectorAll('h3')].find((e) => e.textContent.includes('이런 결과들을'))
+    const hb = h.getBoundingClientRect()
+    return {
+      strips: [...document.querySelectorAll('[data-strip]')].map((s) => { const b = s.getBoundingClientRect(); return [s.dataset.strip, Math.round(b.left), Math.round(b.width)] }),
+      title: [Math.round(hb.left + hb.width / 2), getComputedStyle(h).textAlign],
+      clip: [...document.querySelectorAll('[data-strip-clip]')].map((c) => { const cs = getComputedStyle(c); const box = c.querySelector('[role=region]').getBoundingClientRect(); const cb = c.getBoundingClientRect(); return [cs.overflowX, Math.round(box.top - cb.top), Math.round(cb.bottom - box.bottom)] }),
+    }
+  })
+  ok('줄 세 개: 폭 1400px 이하 · 화면 가운데', r.strips.length === 3 && r.strips.every(([, l, w]) => w <= 1400 && Math.abs(l + w / 2 - 960) <= 1), JSON.stringify(r.strips))
+  ok('결과 제목: 다른 구간처럼 가운데', r.title[1] === 'center' && Math.abs(r.title[0] - 960) <= 2, JSON.stringify(r.title))
+  ok('가로로만 자르고 위아래는 여유(그림자 · 확대 카드 안 잘림)', r.clip.every(([o, t, b2]) => o === 'clip' && t >= 40 && b2 >= 40), JSON.stringify(r.clip))
+  ok('가로 넘침 없음', (await overflow(p)) <= 0)
+  ok('오류 없음', errs.length === 0, errs.join('|'))
+  await p.locator('[data-client-stories]').screenshot({ path: `${S}/stories-1920.png` })
   await ctx.close()
 }
 for (const W of [390, 1280]) {

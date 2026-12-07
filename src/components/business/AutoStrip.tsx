@@ -8,12 +8,32 @@
 //   · 마우스를 올리거나 · 만지거나 · 크게 본 카드가 있으면 멈추고, 손을 떼면 잠시 뒤 다시 흐른다. paused(공통 [멈춤])면 계속 멈춤.
 //   · 끝없이 이어지게 카드 위치를 한 바퀴 길이로 돌려 쓴다. 화면이 넓으면 복사본을 더 붙인다(복사본은 화면 읽기에서 숨김 · data-dup).
 //   · 움직임 줄이기(prefers-reduced-motion)를 켠 분께는 저절로 흐르지 않는다(넘겨 보기 · 확대는 그대로).
+//   · PC(1024px 이상)는 따로(대표님 방향 2026-12-07 'PC에 맞게'): 겹치지 않고 같은 크기로 간격을 두고 나란히 흐른다.
+//     화면 끝에서 끝까지 퍼지지 않게 가운데 폭(최대 1400px) 안에 담고, ‹ › 버튼은 그 바깥 여백에 둔다.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
 export function usePrefersReducedMotion() {
   const [reduce] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
   return reduce
 }
+
+const DESK_Q = '(min-width: 1024px)'
+/** PC 폭인지 — 창 크기를 바꾸면 따라 바뀐다 */
+export function useDesk() {
+  const [desk, setDesk] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(DESK_Q).matches)
+  useEffect(() => {
+    const mq = window.matchMedia?.(DESK_Q)
+    if (!mq) return
+    const on = () => setDesk(mq.matches)
+    on()
+    mq.addEventListener?.('change', on)
+    return () => mq.removeEventListener?.('change', on)
+  }, [])
+  return desk
+}
+
+/** PC: 카드 사이 간격(px) */
+const DESK_GAP = 24
 
 /** 테스트 · 확인용 — 지금 흐른 거리(px)를 영역 요소에 붙여 둔다 */
 export type StripEl = HTMLDivElement & { stripPos?: number }
@@ -29,6 +49,7 @@ export default function AutoStrip({
   paused,
   speed = 24,
   scale = 0.8,
+  deskScale = 0.9,
   overlap = 0.3,
   fade = '#FBF8F3',
   arrowTone = 'light',
@@ -46,6 +67,8 @@ export default function AutoStrip({
   speed?: number
   /** 카드 크기 배율(0.8 = 20% 작게) */
   scale?: number
+  /** PC 카드 크기 배율 — PC는 겹치지 않으니 조금 크게 */
+  deskScale?: number
   /** 이웃 카드와 겹치는 비율(카드 폭 기준) */
   overlap?: number
   /** 양 끝을 흐리게 하는 바탕색 */
@@ -55,6 +78,8 @@ export default function AutoStrip({
   const box = useRef<StripEl>(null)
   const list = useRef<HTMLUListElement>(null)
   const reduce = usePrefersReducedMotion()
+  const desk = useDesk()
+  const sc0 = desk ? deskScale : scale // 지금 쓰는 카드 배율
   const [copies, setCopies] = useState(2)
   const [height, setHeight] = useState(0)
   const [zoomed, setZoomed] = useState<number | null>(null)
@@ -86,9 +111,9 @@ export default function AutoStrip({
       // 카드 세로 크기를 가장 큰 카드에 맞춘다(대칭) — 잠깐 auto 로 풀어 제 키를 잰 뒤 가장 큰 값으로 고정
       ul.style.setProperty('--card-h', 'auto')
       const h = Math.max(...items.slice(0, count).map((li) => li.offsetHeight))
-      ul.style.setProperty('--card-h', `${(h / scale).toFixed(2)}px`)
+      ul.style.setProperty('--card-h', `${(h / sc0).toFixed(2)}px`)
       setHeight(h)
-      const step = w * (1 - overlap)
+      const step = desk ? w + DESK_GAP : w * (1 - overlap)
       const need = Math.max(1, Math.ceil((el.clientWidth + 2 * w) / (count * step)))
       setCopies((c) => (c === need ? c : need))
     }
@@ -101,7 +126,7 @@ export default function AutoStrip({
       alive = false
       ro?.disconnect()
     }
-  }, [count, overlap, scale, copies])
+  }, [count, overlap, sc0, desk, copies])
 
   useEffect(() => {
     const el = box.current
@@ -130,7 +155,7 @@ export default function AutoStrip({
       if (n && visible && dims.current.w) {
         w = dims.current.w
         vw = dims.current.vw
-        const step = w * (1 - overlap)
+        const step = desk ? w + DESK_GAP : w * (1 - overlap)
         const total = n * step
         if (!started && w && vw) {
           pos = w / 2 - vw / 2 // 첫 카드가 가운데에서 시작
@@ -176,7 +201,8 @@ export default function AutoStrip({
           const dist = Math.abs(x + w / 2 - half)
           const nd = Math.min(dist / reach, 1)
           const isZoom = zoomRef.current === k
-          const sc = isZoom ? ZOOM : 1 - 0.2 * nd
+          // PC: 모두 같은 크기 · 같은 선명도(겹치지 않으니 가운데 강조 없음)
+          const sc = isZoom ? ZOOM : desk ? 1 : 1 - 0.2 * nd
           // 매 프레임 바뀌는 건 transform 하나(화면 합성만 다시 — 카드를 다시 그리지 않음)
           s.transform = `translate3d(${x.toFixed(2)}px,-50%,0) scale(${sc.toFixed(4)})`
           // 겹침 순서 · 흐림은 값이 바뀔 때만 넣는다(쓸데없는 다시 그리기 방지)
@@ -184,7 +210,7 @@ export default function AutoStrip({
           if (s.zIndex !== z) s.zIndex = z
           // 흐리게는 카드 자체 투명도가 아니라 바탕색 막으로 — 겹친 뒤 카드 글자가 비쳐 보이지 않게(막은 따로 합성되는 층)
           const veil = li[k].lastElementChild as HTMLElement | null
-          const vo = isZoom ? '0' : (Math.round(66 * nd) / 100).toString()
+          const vo = isZoom || desk ? '0' : (Math.round(66 * nd) / 100).toString()
           if (veil && veil.style.opacity !== vo) veil.style.opacity = vo
         }
       }
@@ -283,7 +309,7 @@ export default function AutoStrip({
       document.removeEventListener('pointerdown', onDocDown)
       io?.disconnect()
     }
-  }, [reduce, speed, overlap])
+  }, [reduce, speed, overlap, desk])
 
   const arrow = (dir: -1 | 1) => (
     <button
@@ -295,7 +321,7 @@ export default function AutoStrip({
       }}
       aria-label={dir < 0 ? '이전으로 넘기기' : '다음으로 넘기기'}
       style={{ zIndex: 3100 }}
-      className={`absolute top-1/2 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full shadow-[0_4px_14px_rgba(0,0,0,0.14)] transition-colors sm:grid ${dir < 0 ? 'left-3 lg:left-5' : 'right-3 lg:right-5'} ${
+      className={`absolute top-1/2 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full shadow-[0_4px_14px_rgba(0,0,0,0.14)] transition-colors sm:grid lg:h-12 lg:w-12 ${dir < 0 ? 'left-3 lg:left-1' : 'right-3 lg:right-1'} ${
         arrowTone === 'dark' ? 'bg-[#2A3038] text-white ring-1 ring-white/15 hover:bg-[#3A414B]' : 'bg-white text-[#253341] ring-1 ring-black/10 hover:bg-[#F2F5F8]'
       }`}
     >
@@ -306,16 +332,26 @@ export default function AutoStrip({
   )
 
   const n = copies * count
+  // 위아래 여유 — 카드 그림자 · 누른 카드 확대가 잘리지 않게(가로로 자르는 겉 상자만 위아래로 넓히고, 자리는 차지하지 않게 음수 여백.
+  //   음수 여백이 바깥으로 겹쳐 새지 않게 data-strip 은 flow-root)
+  const extra = Math.ceil((height * (ZOOM - 1)) / 2) + 40
+  // 양 끝 흐림은 바탕색 막 대신 가리개(mask) — 그림자 · 이웃 줄 위에 색을 덧칠하지 않는다
+  const mask = 'linear-gradient(to right, transparent, #000 var(--strip-fade), #000 calc(100% - var(--strip-fade)), transparent)'
   return (
-    <div data-strip={name} className="relative" style={{ zIndex: zoomed !== null ? 30 : undefined }}>
+    <div data-strip={name} className="relative flow-root lg:mx-auto lg:max-w-[1400px] lg:px-16" style={{ zIndex: zoomed !== null ? 30 : undefined }}>
+      <div
+        data-strip-clip
+        style={{ overflowX: 'clip', paddingBlock: extra, marginBlock: -extra, pointerEvents: 'none', maskImage: mask, WebkitMaskImage: mask }}
+        className="relative [--strip-fade:24px] sm:[--strip-fade:64px] lg:[--strip-fade:88px]"
+      >
       <div
         ref={box}
         tabIndex={0}
         role="region"
         aria-label={label}
         data-zoomed-open={zoomed !== null ? '' : undefined}
-        // 가로로만 자른다(overflow-x: clip) — 크게 본 카드는 위아래로 넘쳐도 보이게
-        style={{ height: height ? height + 24 : undefined, overflowX: 'clip', overflowY: 'visible', touchAction: 'pan-y' }}
+        // 자르기는 겉 상자(data-strip-clip)가 가로로만 — 크게 본 카드 · 그림자는 위아래로 넘쳐도 보이게
+        style={{ height: height ? height + 24 : undefined, touchAction: 'pan-y', pointerEvents: 'auto' }}
         className="relative cursor-grab select-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#D47A4A]"
       >
         <ul ref={list} className="absolute inset-0">
@@ -332,7 +368,7 @@ export default function AutoStrip({
                 className={`absolute left-0 top-1/2 origin-center cursor-pointer [will-change:transform] ${zoomed === k ? 'drop-shadow-[0_18px_30px_rgba(0,0,0,0.28)]' : ''}`}
                 style={{ transform: 'translate3d(-200vw,-50%,0)' }}
               >
-                <div className={`flex flex-col [&>*]:flex-1 ${itemClass}`} style={{ zoom: scale, height: 'var(--card-h, auto)' }}>
+                <div className={`flex flex-col [&>*]:flex-1 ${itemClass}`} style={{ zoom: sc0, height: 'var(--card-h, auto)' }}>
                   {renderItem(i, real)}
                 </div>
                 <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[1.2rem] [will-change:opacity]" style={{ background: fade, opacity: 0 }} />
@@ -341,9 +377,7 @@ export default function AutoStrip({
           })}
         </ul>
       </div>
-      {/* 양 끝을 바탕색으로 살짝 흐리게 — 이어지는 느낌(크게 본 카드보다는 아래) */}
-      <span aria-hidden style={{ zIndex: 2000, backgroundImage: `linear-gradient(to right, ${fade}, transparent)` }} className="pointer-events-none absolute inset-y-0 left-0 w-6 sm:w-16" />
-      <span aria-hidden style={{ zIndex: 2000, backgroundImage: `linear-gradient(to left, ${fade}, transparent)` }} className="pointer-events-none absolute inset-y-0 right-0 w-6 sm:w-16" />
+      </div>
       {arrow(-1)}
       {arrow(1)}
     </div>
