@@ -83,7 +83,10 @@ export default function AutoStrip({
       if (!items.length) return
       const w = items[0].offsetWidth
       dims.current = { w, vw: el.clientWidth }
+      // 카드 세로 크기를 가장 큰 카드에 맞춘다(대칭) — 잠깐 auto 로 풀어 제 키를 잰 뒤 가장 큰 값으로 고정
+      ul.style.setProperty('--card-h', 'auto')
       const h = Math.max(...items.slice(0, count).map((li) => li.offsetHeight))
+      ul.style.setProperty('--card-h', `${(h / scale).toFixed(2)}px`)
       setHeight(h)
       const step = w * (1 - overlap)
       const need = Math.max(1, Math.ceil((el.clientWidth + 2 * w) / (count * step)))
@@ -92,9 +95,13 @@ export default function AutoStrip({
     measure()
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null
     ro?.observe(el)
-    for (const li of [...ul.children].slice(0, count)) ro?.observe(li)
-    return () => ro?.disconnect()
-  }, [count, overlap])
+    let alive = true
+    document.fonts?.ready.then(() => alive && measure())
+    return () => {
+      alive = false
+      ro?.disconnect()
+    }
+  }, [count, overlap, scale, copies])
 
   useEffect(() => {
     const el = box.current
@@ -162,6 +169,7 @@ export default function AutoStrip({
         // 카드 배치 — 가운데일수록 크고 선명하게, 위로
         const half = vw / 2
         const reach = Math.max(half, 2 * step)
+        const zq = step / 8
         for (let k = 0; k < n; k++) {
           const x = (((k * step - pos + w) % total) + total) % total - w
           const s = li[k].style
@@ -169,11 +177,15 @@ export default function AutoStrip({
           const nd = Math.min(dist / reach, 1)
           const isZoom = zoomRef.current === k
           const sc = isZoom ? ZOOM : 1 - 0.2 * nd
+          // 매 프레임 바뀌는 건 transform 하나(화면 합성만 다시 — 카드를 다시 그리지 않음)
           s.transform = `translate3d(${x.toFixed(2)}px,-50%,0) scale(${sc.toFixed(4)})`
-          s.zIndex = String(isZoom ? 3000 : 1000 - Math.round(dist))
-          // 흐리게는 카드 자체 투명도가 아니라 바탕색 막으로 — 겹친 뒤 카드 글자가 비쳐 보이지 않게
+          // 겹침 순서 · 흐림은 값이 바뀔 때만 넣는다(쓸데없는 다시 그리기 방지)
+          const z = String(isZoom ? 3000 : 1000 - Math.floor(dist / zq))
+          if (s.zIndex !== z) s.zIndex = z
+          // 흐리게는 카드 자체 투명도가 아니라 바탕색 막으로 — 겹친 뒤 카드 글자가 비쳐 보이지 않게(막은 따로 합성되는 층)
           const veil = li[k].lastElementChild as HTMLElement | null
-          if (veil) veil.style.opacity = isZoom ? '0' : (0.66 * nd).toFixed(3)
+          const vo = isZoom ? '0' : (Math.round(66 * nd) / 100).toString()
+          if (veil && veil.style.opacity !== vo) veil.style.opacity = vo
         }
       }
       raf = requestAnimationFrame(frame)
@@ -302,8 +314,8 @@ export default function AutoStrip({
         role="region"
         aria-label={label}
         data-zoomed-open={zoomed !== null ? '' : undefined}
-        // 가로로만 자른다 — 크게 본 카드는 위아래로 넘쳐도 보이게
-        style={{ height: height ? height + 24 : undefined, clipPath: 'inset(-45% 0 -45% 0)', touchAction: 'pan-y' }}
+        // 가로로만 자른다(overflow-x: clip) — 크게 본 카드는 위아래로 넘쳐도 보이게
+        style={{ height: height ? height + 24 : undefined, overflowX: 'clip', overflowY: 'visible', touchAction: 'pan-y' }}
         className="relative cursor-grab select-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#D47A4A]"
       >
         <ul ref={list} className="absolute inset-0">
@@ -320,10 +332,10 @@ export default function AutoStrip({
                 className={`absolute left-0 top-1/2 origin-center cursor-pointer [will-change:transform] ${zoomed === k ? 'drop-shadow-[0_18px_30px_rgba(0,0,0,0.28)]' : ''}`}
                 style={{ transform: 'translate3d(-200vw,-50%,0)' }}
               >
-                <div className={itemClass} style={{ zoom: scale }}>
+                <div className={`flex flex-col [&>*]:flex-1 ${itemClass}`} style={{ zoom: scale, height: 'var(--card-h, auto)' }}>
                   {renderItem(i, real)}
                 </div>
-                <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[1.2rem]" style={{ background: fade, opacity: 0 }} />
+                <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[1.2rem] [will-change:opacity]" style={{ background: fade, opacity: 0 }} />
               </li>
             )
           })}

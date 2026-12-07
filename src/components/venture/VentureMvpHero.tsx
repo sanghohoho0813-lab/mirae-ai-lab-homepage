@@ -13,7 +13,8 @@ import Orbit from '../business/VisualOrbit'
 export default function VentureMvpHero() {
   return (
     <section data-mvp-hero className="relative overflow-hidden bg-[#171B20] text-white">
-      <div aria-hidden className="pointer-events-none absolute -right-24 -top-32 h-[26rem] w-[26rem] rounded-full bg-[#D47A4A]/25 blur-3xl" />
+      {/* 폰: 주황빛이 좁은 화면을 다 덮지 않게 작고 옅게 · PC는 그대로 */}
+      <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-[15rem] w-[15rem] rounded-full bg-[#D47A4A]/[0.12] blur-3xl sm:-right-24 sm:-top-32 sm:h-[26rem] sm:w-[26rem] sm:bg-[#D47A4A]/25" />
       <div aria-hidden className="pointer-events-none absolute -bottom-40 -left-24 h-[22rem] w-[22rem] rounded-full bg-[#E8B89A]/10 blur-3xl" />
 
       {/* 첫 화면 높이는 AX 상세와 같게 — 폰은 한 화면을 통째로 써 다음 구간이 보이지 않게,

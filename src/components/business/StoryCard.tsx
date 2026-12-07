@@ -41,7 +41,18 @@ function WinChip({ w, n }: { w: Win; n: number }) {
   )
 }
 
-export default function StoryCard({ s, showProofs = true, heading = 'h2' }: { s: ClientStory; showProofs?: boolean; heading?: 'h2' | 'h3' | 'h4' }) {
+export default function StoryCard({
+  s,
+  showProofs = true,
+  heading = 'h2',
+  collapsible = false,
+}: {
+  s: ClientStory
+  showProofs?: boolean
+  heading?: 'h2' | 'h3' | 'h4'
+  /** 서비스 선택 페이지: 해 드린 일(번호) · 서류만 바로 보이고, 출발점 같은 긴 풀이는 [자세히 보기]로 접어 둔다(대표님 방향 2026-12-07) */
+  collapsible?: boolean
+}) {
   const proofs = !showProofs ? [] : SHOW_PROOF_SLOTS ? s.proofs : s.proofs.filter((p) => p.src)
   const H = heading
   const featured = !!s.link
@@ -66,14 +77,6 @@ export default function StoryCard({ s, showProofs = true, heading = 'h2' }: { s:
           <WinChip key={w.t} w={w} n={i + 1} />
         ))}
       </p>
-      <dl className="mt-5 divide-y divide-[#F0EBE3] rounded-2xl bg-[#FBF8F3] px-4 ring-1 ring-inset ring-[#EFE7DB] sm:px-5">
-        {s.details.map(([k, v]) => (
-          <div key={k} className="grid gap-1 py-3.5 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
-            <dt className="break-keep text-[1.05rem] font-black text-[#171B20]">{k}</dt>
-            <dd className="break-keep text-[1.08rem] leading-relaxed text-[#3F4752]">{v}</dd>
-          </div>
-        ))}
-      </dl>
       {proofs.length > 0 && (
         <ul className="mt-5 flex gap-3 overflow-x-auto pb-1">
           {proofs.map((p) => (
@@ -93,6 +96,37 @@ export default function StoryCard({ s, showProofs = true, heading = 'h2' }: { s:
             </li>
           ))}
         </ul>
+      )}
+      {collapsible ? (
+        <details data-story-more className="group mt-5 rounded-2xl bg-[#FBF8F3] ring-1 ring-inset ring-[#EFE7DB]">
+          <summary className="flex min-h-[3.25rem] cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-4 py-2.5 text-[1.05rem] font-black text-[#171B20] transition-colors hover:bg-[#F5EFE6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D47A4A] sm:px-5 [&::-webkit-details-marker]:hidden">
+            <span className="min-w-0 break-keep">어떻게 했는지 자세히 보기</span>
+            <span className="inline-flex shrink-0 items-center gap-1 text-[0.92rem] font-bold text-[#A84F26]">
+              <span className="group-open:hidden">펼쳐보기</span>
+              <span className="hidden group-open:inline">접기</span>
+              <svg viewBox="0 0 20 20" className="h-4 w-4 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M5 8l5 5 5-5" />
+              </svg>
+            </span>
+          </summary>
+          <dl className="divide-y divide-[#F0EBE3] border-t border-[#EFE7DB] px-4 sm:px-5">
+            {s.details.map(([k, v]) => (
+              <div key={k} className="grid gap-1 py-3.5 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
+                <dt className="break-keep text-[1.05rem] font-black text-[#171B20]">{k}</dt>
+                <dd className="break-keep text-[1.08rem] leading-relaxed text-[#3F4752]">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+      ) : (
+        <dl className="mt-5 divide-y divide-[#F0EBE3] rounded-2xl bg-[#FBF8F3] px-4 ring-1 ring-inset ring-[#EFE7DB] sm:px-5">
+          {s.details.map(([k, v]) => (
+            <div key={k} className="grid gap-1 py-3.5 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
+              <dt className="break-keep text-[1.05rem] font-black text-[#171B20]">{k}</dt>
+              <dd className="break-keep text-[1.08rem] leading-relaxed text-[#3F4752]">{v}</dd>
+            </div>
+          ))}
+        </dl>
       )}
       {s.link && (
         <Link

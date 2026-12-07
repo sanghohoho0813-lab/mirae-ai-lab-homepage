@@ -31,7 +31,7 @@ type Choice = {
 type Tone = 'ivory' | 'navy'
 const TONE: Record<Tone, { card: string; glow: string; kicker: string; title: string; desc: string; arrow: string }> = {
   ivory: {
-    card: 'bg-[#F2EDE6] text-[#0B0E12] shadow-[0_30px_80px_-30px_rgba(216,168,113,0.45)] ring-1 ring-[#E6C396]/60 hover:shadow-[0_40px_90px_-30px_rgba(216,168,113,0.6)]',
+    card: 'bg-[#F2EDE6] text-[#0B0E12] shadow-[0_20px_50px_-30px_rgba(216,168,113,0.25)] sm:shadow-[0_30px_80px_-30px_rgba(216,168,113,0.45)] ring-1 ring-[#E6C396]/60 hover:shadow-[0_40px_90px_-30px_rgba(216,168,113,0.6)]',
     glow: 'bg-[#E6C396]/45',
     kicker: 'text-[#8B5A2B]',
     title: 'text-[#0B0E12]',
@@ -80,8 +80,9 @@ export default function GatewayPage() {
     <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#0B0E12] text-white antialiased [word-break:keep-all]">
       {/* 배경 — 위 오른쪽 골드 빛, 아래 왼쪽 푸른 회색 빛, 아주 옅은 격자 */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="absolute -right-40 -top-48 h-[40rem] w-[40rem] rounded-full bg-[#D8A871]/[0.13] blur-3xl" />
-        <div className="absolute -bottom-56 -left-40 h-[36rem] w-[36rem] rounded-full bg-[#5A78AA]/[0.12] blur-3xl" />
+        {/* 폰: 좁은 화면을 금빛이 다 덮어 갈색으로 보이지 않게 작고 옅게(대표님 방향 2026-12-07 — PC처럼 검은 느낌) · PC는 그대로 */}
+        <div className="absolute -right-32 -top-40 h-[20rem] w-[20rem] rounded-full bg-[#D8A871]/[0.06] blur-3xl sm:-right-40 sm:-top-48 sm:h-[40rem] sm:w-[40rem] sm:bg-[#D8A871]/[0.13]" />
+        <div className="absolute -bottom-40 -left-32 h-[20rem] w-[20rem] rounded-full bg-[#5A78AA]/[0.07] blur-3xl sm:-bottom-56 sm:-left-40 sm:h-[36rem] sm:w-[36rem] sm:bg-[#5A78AA]/[0.12]" />
         <div className="absolute inset-0 opacity-[0.05] [background-image:linear-gradient(rgba(255,255,255,.6)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.6)_1px,transparent_1px)] [background-size:72px_72px] [mask-image:radial-gradient(ellipse_at_50%_30%,black,transparent_70%)]" />
       </div>
 

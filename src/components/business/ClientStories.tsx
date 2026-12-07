@@ -2,6 +2,8 @@
 // 대표님 방향(2026-12-04): 잘 되는 회사 홈페이지처럼 화면마다 메시지는 하나, 글은 짧게, 글자는 크게. 걸린 시간(1주일·16일 등)은 쓰지 않는다.
 // 4차(2026-12-06): 고객 말씀 · 이런 일 · 결과를 모두 가로 한 줄(AutoStrip)로 — 아주 천천히 왼쪽으로 흐르고 좌우로 넘겨 본다.
 //   세로로 쌓던 격자를 한 줄로 바꿔 스크롤을 줄였다. [멈춤]은 모든 줄을 한꺼번에 멈춘다.
+// 6차(2026-12-07): 고객 말씀 1.2배 더(29 · 24px/초) · 줄마다 카드 세로 크기 통일 · 사례 카드는 번호 · 서류만 보이고 풀이는 [자세히 보기]
+//   [다른 고객사 사례 더 보기]는 가끔 반짝(shine-cta · twinkle).
 // 5차(2026-12-07): 카드 20% 작게 · 서로 겹쳐 많아 보이게 · 가운데가 가장 선명 · 누르면 그 자리에서 확대.
 //   속도: 고객 말씀 1.5배(24 · 20px/초), 이런 일 · 결과 2.5배(36px/초). 움직임은 transform 으로 부드럽게(AutoStrip).
 //   ① 아이보리: 고객사 이야기 → 카카오톡 말씀 줄(뉴본펭귄 4 + 다른 고객사 8) → 사례 인터뷰 말 줄(제목 없이)
@@ -70,7 +72,7 @@ export default function ClientStories() {
             itemClass="w-[19.5rem] sm:w-[23rem]"
             label="고객사 카카오톡 메시지 — 천천히 왼쪽으로 흐르며, 옆으로 넘겨 볼 수 있어요"
             paused={paused}
-            speed={24}
+            speed={29}
             renderItem={(i, real) => <KakaoCard s={SLIDES[i]} real={real} />}
           />
         </div>
@@ -81,7 +83,7 @@ export default function ClientStories() {
             itemClass="w-[19.5rem] sm:w-[25rem]"
             label="사례 인터뷰에서 남기신 말 — 천천히 왼쪽으로 흐르며, 옆으로 넘겨 볼 수 있어요"
             paused={paused}
-            speed={20}
+            speed={24}
             renderItem={(i, real) => <Quote {...REVIEWS[i]} real={real} />}
           />
         </div>
@@ -98,8 +100,8 @@ export default function ClientStories() {
           <div data-story-inline className="mx-auto mt-14 max-w-5xl sm:mt-20">
             <h3 className={`text-[#171B20] ${BAND_TITLE}`}>고객사별로 해 드린 일</h3>
             <div className="mt-8 flex flex-col gap-5">
-              <StoryCard s={lead} heading="h4" showProofs={false} />
-              {allCases && others.map((s) => <StoryCard key={s.id} s={s} heading="h4" showProofs={false} />)}
+              <StoryCard s={lead} heading="h4" collapsible />
+              {allCases && others.map((s) => <StoryCard key={s.id} s={s} heading="h4" collapsible />)}
             </div>
             <div className="mt-6 flex flex-col items-center gap-3">
               {!allCases && (
@@ -108,8 +110,12 @@ export default function ClientStories() {
                   data-story-expand
                   aria-expanded={false}
                   onClick={() => setAllCases(true)}
-                  className="group inline-flex min-h-[60px] w-full max-w-sm items-center justify-center gap-2 rounded-2xl bg-[#171B20] px-8 text-[1.15rem] font-black text-white shadow-[0_10px_24px_rgba(23,27,32,0.18)] transition-colors hover:bg-[#343B44] sm:w-auto"
+                  className="shine-cta group inline-flex min-h-[60px] w-full max-w-sm items-center justify-center gap-2 rounded-2xl bg-[#171B20] px-8 text-[1.15rem] font-black text-white shadow-[0_10px_24px_rgba(23,27,32,0.18)] transition-colors hover:bg-[#343B44] sm:w-auto"
                 >
+                  {/* 가끔 반짝 — 빛줄기(shine-cta)가 지나가고 별이 반짝인다. 움직임 줄이기 설정이면 둘 다 멈춤(index.css) */}
+                  <span aria-hidden data-twinkle className="twinkle text-[1.05rem]">
+                    ✨
+                  </span>
                   다른 고객사 사례 더 보기
                   <svg viewBox="0 0 20 20" className="h-5 w-5 text-[#E8B89A]" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                     <path d="M5 8l5 5 5-5" />
