@@ -8,13 +8,21 @@ const KAKAO_BG = 'bg-[#B2C7DA]'
 type Msg = ChatMsg & { noTime?: boolean }
 type Slide = { id: string; note: string; icon: string; penguin?: boolean; msgs: Msg[] }
 
+/** 카카오톡처럼 — 같은 사람이 같은 분에 이어 보낸 말은 마지막 말풍선에만 시각을 붙인다 */
+function withTimes(msgs: Msg[]): Msg[] {
+  return msgs.map((m, i) => {
+    const n = msgs[i + 1]
+    return { ...m, noTime: !!n && !!n.me === !!m.me && n.who === m.who && n.hm === m.hm }
+  })
+}
 const PENGUIN: Slide[] = PENGUIN_CHAT.map((d, i) => ({
   id: `penguin-${i + 1}`,
   note: d.date,
   icon: '🚛',
   penguin: true,
-  msgs: d.msgs.map((m) => (m.me ? m : { ...m, who: `의료폐기물 기업 ${m.who}` })),
+  msgs: withTimes(d.msgs.map((m) => (m.me ? m : { ...m, who: `의료폐기물 기업 ${m.who}` }))),
 }))
+// 고객사 말씀 앞뒤로 김 팀장이 보낸 말(me)과 이어진 대화(after) — 카드는 늘 김 팀장 답장으로 끝난다(대표님 방향 2026-12-07)
 const THANKS: Record<string, Slide> = Object.fromEntries(
   KAKAO_THANKS.map((k) => [
     k.id,
@@ -22,7 +30,11 @@ const THANKS: Record<string, Slide> = Object.fromEntries(
       id: k.id,
       note: k.note,
       icon: k.icon,
-      msgs: [...(k.me ? [{ me: true, hm: k.me.hm, text: k.me.text } as Msg] : []), ...k.lines.map((l, i) => ({ who: k.who, hm: k.hm, text: l, noTime: i < k.lines.length - 1 }))],
+      msgs: withTimes([
+        ...(k.me ? [{ me: true, hm: k.me.hm, text: k.me.text }] : []),
+        ...k.lines.map((l) => ({ who: k.who, hm: k.hm, text: l })),
+        ...k.after.map((a) => (a.me ? { me: true, hm: a.hm, text: a.text } : { who: k.who, hm: a.hm, text: a.text })),
+      ]),
     },
   ]),
 )
@@ -67,10 +79,12 @@ export function KakaoCard({ s, real }: { s: Slide; real: boolean }) {
         </p>
         <blockquote className="flex flex-col gap-1.5">
           {s.msgs.map((m, i) => {
-            if (m.me)
+            const prev = s.msgs[i - 1]
+            if (m.me) {
+              const firstMe = !prev || !prev.me
               return (
-                <div key={i} data-chat-me className="mt-1 flex items-end justify-end gap-1.5">
-                  <Time hm={m.hm} />
+                <div key={i} data-chat-me className={`${firstMe && i > 0 ? 'mt-1' : ''} flex items-end justify-end gap-1.5`}>
+                  {!m.noTime && <Time hm={m.hm} />}
                   {m.file ? (
                     <p className="flex items-center gap-2.5 rounded-[18px] rounded-tr-[5px] bg-white px-3 py-2.5 shadow-[0_1px_1px_rgba(0,0,0,0.06)]">
                       <span aria-hidden className="grid h-9 w-9 place-items-center rounded-lg bg-[#3B82C4] text-[1.05rem]">
@@ -79,11 +93,11 @@ export function KakaoCard({ s, real }: { s: Slide; real: boolean }) {
                       <span className="text-[1rem] font-semibold text-[#191919]">{m.text}</span>
                     </p>
                   ) : (
-                    <p className="max-w-[15rem] whitespace-pre-line break-keep rounded-[18px] rounded-tr-[5px] bg-[#FEE500] px-3.5 py-2.5 text-[1.03rem] leading-[1.55] text-[#191919] sm:text-[1.08rem]">{m.text}</p>
+                    <p className={`max-w-[15rem] whitespace-pre-line break-keep rounded-[18px] bg-[#FEE500] px-3.5 py-2.5 text-[1.03rem] leading-[1.55] text-[#191919] sm:text-[1.08rem] ${firstMe ? 'rounded-tr-[5px]' : ''}`}>{m.text}</p>
                   )}
                 </div>
               )
-            const prev = s.msgs[i - 1]
+            }
             const first = !prev || prev.me || prev.who !== m.who
             return (
               <div key={i} className={first && i > 0 ? 'mt-1' : ''}>
