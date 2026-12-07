@@ -1,6 +1,7 @@
 // 고객사 카카오톡 말씀 카드 — 가로 한 줄(AutoStrip)에 나란히 놓여 아주 천천히 왼쪽으로 흐른다(대표님 방향 2026-12-06).
 // 카드: 뉴본펭귄 고객사 대화(날짜별 4장, 금색 테두리) + 다른 고객사 메시지 8장을 섞어서. 내용은 data/clientStories.ts(받은 메시지 그대로).
 import { KAKAO_THANKS, PENGUIN_CHAT, type ChatMsg } from '../../data/clientStories'
+import LineIcon, { KakaoAvatar } from './LineIcon'
 
 const KAKAO_BG = 'bg-[#B2C7DA]'
 
@@ -53,7 +54,7 @@ export function KakaoCard({ s, real }: { s: Slide; real: boolean }) {
           <p className="flex justify-center">
             <span className="glint inline-flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 rounded-full bg-gradient-to-r from-[#E6C396] to-[#C99257] px-3 py-1 text-[0.78rem] font-black text-[#15110C] sm:text-[0.84rem]">
               <span className="whitespace-nowrap">
-                <span aria-hidden>🐧</span> 신용보증기금 뉴본펭귄 최종 선정
+                <LineIcon name="award" className="mr-0.5 inline h-[1em] w-[1em] align-[-0.12em]" />신용보증기금 뉴본펭귄 최종 선정
               </span>
               <b data-penguin-max className="whitespace-nowrap rounded-md bg-[#15110C] px-1.5 py-px text-[0.76rem] font-black text-[#F1D3A6] sm:text-[0.8rem]">
                 최대 10억
@@ -88,9 +89,7 @@ export function KakaoCard({ s, real }: { s: Slide; real: boolean }) {
               <div key={i} className={first && i > 0 ? 'mt-1' : ''}>
                 {first && (
                   <p className="mb-1 flex items-center gap-1.5 break-keep text-[0.88rem] font-semibold text-[#253341]">
-                    <span aria-hidden className="grid h-7 w-7 shrink-0 place-items-center rounded-[10px] bg-[#EEF2F6] text-[1rem] leading-none">
-                      {s.icon}
-                    </span>
+                    <KakaoAvatar />
                     {m.who}
                   </p>
                 )}

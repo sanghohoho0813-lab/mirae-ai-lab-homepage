@@ -11,25 +11,37 @@
 // 카카오톡은 받은 메시지 그대로(회사 이름만 '회사'로) — 데이터 · 표현 규칙은 data/clientStories.ts 머리말 참고.
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AREAS, AX_AREAS, CLIENT_STORIES, RESULTS, REVIEWS } from '../../data/clientStories'
+import { AREAS, AX_AREAS, CLIENT_STORIES, EXPERT_NOTE, RESULTS, REVIEWS } from '../../data/clientStories'
 import { CLIENT_STORIES_PATH } from '../../lib/businessRoutes'
 import AutoStrip, { PauseButton } from './AutoStrip'
 import { KakaoCard, SLIDES } from './KakaoCards'
 import StoryCard from './StoryCard'
+import LineIcon from './LineIcon'
 
 const CASE_PATH = '/business-services/cases/medical-waste'
 const WRAP = 'mx-auto w-full max-w-6xl px-4 sm:px-6'
-const BAND_TITLE = 'break-keep text-center text-[1.8rem] font-black leading-[1.25] tracking-[-0.02em] sm:text-[2.5rem]'
+const BAND_TITLE = 'break-keep text-center text-[1.8rem] font-extrabold leading-[1.25] tracking-[-0.03em] sm:text-[2.5rem]'
 /** 한 줄로 흐르는 띠의 머리 — 제목은 왼쪽, [멈춤]은 오른쪽(글자 크기는 BAND_TITLE 과 같다) */
-const ROW_TITLE = 'min-w-0 break-keep text-[1.8rem] font-black leading-[1.25] tracking-[-0.02em] sm:text-[2.5rem]'
+const ROW_TITLE = 'min-w-0 break-keep text-[1.8rem] font-extrabold leading-[1.25] tracking-[-0.03em] sm:text-[2.5rem]'
+
+/** 구간 제목 위 작은 영문 꼬리표 — 고급스럽게(2026-12-07). 가운데 정렬이면 양옆 가는 선 */
+function Eyebrow({ children, tone = 'light', align = 'center' }: { children: string; tone?: 'light' | 'dark'; align?: 'center' | 'left' }) {
+  return (
+    <p data-eyebrow className={`flex items-center gap-3 text-[0.76rem] font-semibold uppercase tracking-[0.26em] sm:text-[0.8rem] ${align === 'center' ? 'justify-center' : ''} ${tone === 'dark' ? 'text-[#C9A06A]' : 'text-[#8A6534]'}`}>
+      <span aria-hidden className="h-px w-7 bg-current opacity-50" />
+      {children}
+      {align === 'center' && <span aria-hidden className="h-px w-7 bg-current opacity-50" />}
+    </p>
+  )
+}
 
 function Quote({ text, who, when, real }: { text: string; who: string; when: string; real: boolean }) {
   return (
     <figure {...(real ? { 'data-interview': '' } : {})} className="flex flex-col rounded-3xl bg-white p-6 shadow-[0_8px_22px_rgba(23,27,32,0.08)] ring-1 ring-inset ring-[#E7E1D8] sm:p-7">
-      <span aria-hidden className="text-[2.6rem] font-black leading-none text-[#D8A871]">
+      <span aria-hidden className="font-serif text-[2.8rem] leading-none text-[#C9A06A]">
         “
       </span>
-      <blockquote className="mt-0.5 whitespace-normal break-keep text-[1.2rem] font-bold leading-[1.55] tracking-tight text-[#171B20] sm:text-[1.28rem]">{text}</blockquote>
+      <blockquote className="mt-0.5 whitespace-normal break-keep text-[1.2rem] font-semibold leading-[1.6] tracking-tight text-[#171B20] sm:text-[1.28rem]">{text}</blockquote>
       <figcaption className="mt-auto pt-4">
         <span className="block text-[1.02rem] font-bold text-[#8B5A2B]">— {who}</span>
         <span className="mt-0.5 block break-keep text-[0.94rem] text-[#5B636D]">{when}</span>
@@ -39,8 +51,8 @@ function Quote({ text, who, when, real }: { text: string; who: string; when: str
 }
 
 const WORK = {
-  ax: { icon: '🤖', label: 'AX', sub: 'AI로 일하는 방식을 바꾸는 시스템 · 새 서비스', items: AX_AREAS },
-  consult: { icon: '📊', label: '컨설팅', sub: '정책자금 · 인증 · 세무 · 노무 · 특허', items: AREAS },
+  ax: { icon: 'cpu', label: 'AX', sub: 'AI로 일하는 방식을 바꾸는 시스템 · 새 서비스', items: AX_AREAS },
+  consult: { icon: 'briefcase', label: '컨설팅', sub: '정책자금 · 인증 · 세무 · 노무 · 특허', items: AREAS },
 } as const
 type WorkKey = keyof typeof WORK
 
@@ -72,15 +84,15 @@ function WorkTabs() {
               aria-controls={`work-panel-${k}`}
               tabIndex={on ? 0 : -1}
               onClick={() => setTab(k)}
-              className={`group flex items-center justify-center gap-2.5 rounded-2xl px-3 py-3.5 text-left transition-colors sm:justify-start sm:gap-4 sm:rounded-3xl sm:px-6 sm:py-6 ${
-                on ? 'bg-[#171B20] text-white shadow-[0_14px_30px_rgba(23,27,32,0.22)] ring-2 ring-[#D8A871]' : 'bg-[#FBF8F3] text-[#171B20] ring-1 ring-inset ring-[#E7E1D8] hover:bg-[#F5EFE6]'
+              className={`group flex items-center justify-center gap-2.5 rounded-2xl px-3 py-3.5 text-left transition-colors sm:justify-start sm:gap-4 sm:px-6 sm:py-6 ${
+                on ? 'bg-[#14181D] text-white shadow-[0_18px_40px_-12px_rgba(20,24,29,0.45)] ring-1 ring-[#C9A06A]/60' : 'bg-white text-[#171B20] ring-1 ring-inset ring-[#E4DCCF] hover:bg-[#FBF8F3]'
               }`}
             >
-              <span aria-hidden className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl text-[1.5rem] leading-none sm:h-16 sm:w-16 sm:rounded-2xl sm:text-[2.2rem] ${on ? 'bg-white/10' : 'bg-white shadow-[0_2px_8px_rgba(23,27,32,0.06)]'}`}>
-                {w.icon}
+              <span aria-hidden className={`grid h-11 w-11 shrink-0 place-items-center rounded-full sm:h-14 sm:w-14 ${on ? 'bg-white/[0.07] text-[#E6C396] ring-1 ring-[#C9A06A]/40' : 'bg-white text-[#8A6534] ring-1 ring-[#E4DCCF]'}`}>
+                <LineIcon name={w.icon} className="h-6 w-6 sm:h-7 sm:w-7" />
               </span>
               <span className="min-w-0 sm:flex-1">
-                <span className={`block text-[1.55rem] font-black leading-tight tracking-tight sm:text-[2rem] ${on ? 'text-[#E6C396]' : ''}`}>{w.label}</span>
+                <span className={`block text-[1.55rem] font-extrabold leading-tight tracking-tight sm:text-[2rem] ${on ? 'text-[#E6C396]' : ''}`}>{w.label}</span>
                 <span className={`mt-0.5 hidden break-keep text-[1rem] leading-snug sm:block ${on ? 'text-slate-300' : 'text-[#5B636D]'}`}>{w.sub}</span>
               </span>
               <svg viewBox="0 0 20 20" className={`hidden h-5 w-5 shrink-0 transition-transform sm:block ${on ? 'rotate-180 text-[#E6C396]' : 'text-[#8B5A2B]'}`} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -96,11 +108,11 @@ function WorkTabs() {
         <div key={k} role="tabpanel" id={`work-panel-${k}`} aria-labelledby={`work-tab-${k}`} data-work-panel={k} hidden={tab !== k}>
           <ul className="mt-3 grid grid-cols-2 gap-2.5 sm:mt-4 sm:gap-4 lg:grid-cols-4">
           {WORK[k].items.map((a) => (
-            <li key={a.tag} data-tag-tile={a.tag} className="flex flex-col items-center rounded-2xl bg-[#FBF8F3] px-2.5 py-3 text-center ring-1 ring-inset ring-[#EFE7DB] sm:px-4 sm:py-5">
-              <span aria-hidden className="grid h-9 w-9 place-items-center rounded-xl bg-white text-[1.3rem] leading-none shadow-[0_2px_8px_rgba(23,27,32,0.06)] sm:h-11 sm:w-11 sm:text-[1.5rem]">
-                {a.icon}
+            <li key={a.tag} data-tag-tile={a.tag} className="flex flex-col items-center rounded-xl bg-[#FBF9F5] px-2.5 py-3.5 text-center ring-1 ring-inset ring-[#ECE5DA] sm:px-4 sm:py-5">
+              <span aria-hidden className="grid h-10 w-10 place-items-center rounded-full bg-white text-[#8A6534] ring-1 ring-[#E4DCCF] sm:h-11 sm:w-11">
+                <LineIcon name={a.icon} className="h-[1.3rem] w-[1.3rem] sm:h-6 sm:w-6" />
               </span>
-              <p className="mt-2 break-keep text-[1.05rem] font-black leading-snug text-[#171B20] sm:mt-2.5 sm:text-[1.15rem]">{a.tag}</p>
+              <p className="mt-2.5 break-keep text-[1.05rem] font-bold leading-snug text-[#171B20] sm:text-[1.12rem]">{a.tag}</p>
               <p className="mt-1 break-keep text-[0.92rem] leading-snug text-[#5B636D] sm:text-[0.98rem]">{a.short}</p>
             </li>
           ))}
@@ -122,7 +134,8 @@ export default function ClientStories() {
       <div className="bg-[#FBF8F3] py-16 sm:py-24">
         <div className={WRAP}>
           <div className="text-center">
-            <h2 id="stories-title" className="break-keep text-[2.3rem] font-black leading-[1.2] tracking-[-0.03em] text-[#0B0E12] sm:text-[3.3rem]">
+            <Eyebrow>Client Stories</Eyebrow>
+            <h2 id="stories-title" className="mt-3 break-keep text-[2.3rem] font-extrabold leading-[1.2] tracking-[-0.035em] text-[#0B0E12] sm:text-[3.3rem]">
               고객사 이야기
             </h2>
             <p className="mx-auto mt-3 max-w-2xl break-keep text-[1.18rem] leading-relaxed text-[#4B5563] sm:text-[1.35rem]">대표님들이 실제로 남겨 주신 말씀입니다.</p>
@@ -163,7 +176,9 @@ export default function ClientStories() {
 
           {/* 고객사별로 해 드린 일 — 첫 사례는 바로, 나머지는 [더 보기] */}
           <div data-story-inline className="mx-auto mt-14 max-w-5xl sm:mt-20">
-            <h3 className={`text-[#171B20] ${BAND_TITLE}`}>고객사별로 해 드린 일</h3>
+            <Eyebrow>Case Studies</Eyebrow>
+            <h3 className={`mt-3 text-[#171B20] ${BAND_TITLE}`}>고객사별로 해 드린 일</h3>
+            <p data-expert-note className="mx-auto mt-3 max-w-3xl break-keep text-center text-[0.96rem] leading-relaxed text-[#5B636D] sm:text-[1rem]">{EXPERT_NOTE}</p>
             <div className="mt-8 flex flex-col gap-5">
               <StoryCard s={lead} heading="h4" collapsible />
               {allCases && others.map((s) => <StoryCard key={s.id} s={s} heading="h4" collapsible />)}
@@ -175,11 +190,11 @@ export default function ClientStories() {
                   data-story-expand
                   aria-expanded={false}
                   onClick={() => setAllCases(true)}
-                  className="shine-cta group inline-flex min-h-[60px] w-full max-w-sm items-center justify-center gap-2 rounded-2xl bg-[#171B20] px-8 text-[1.15rem] font-black text-white shadow-[0_10px_24px_rgba(23,27,32,0.18)] transition-colors hover:bg-[#343B44] sm:w-auto"
+                  className="shine-cta group inline-flex min-h-[60px] w-full max-w-sm items-center justify-center gap-2.5 rounded-xl bg-[#14181D] px-8 text-[1.12rem] font-bold text-white shadow-[0_14px_30px_-12px_rgba(20,24,29,0.5)] ring-1 ring-[#C9A06A]/40 transition-colors hover:bg-[#262C33] sm:w-auto"
                 >
                   {/* 가끔 반짝 — 빛줄기(shine-cta)가 지나가고 별이 반짝인다. 움직임 줄이기 설정이면 둘 다 멈춤(index.css) */}
-                  <span aria-hidden data-twinkle className="twinkle text-[1.05rem]">
-                    ✨
+                  <span aria-hidden data-twinkle className="twinkle text-[#E6C396]">
+                    <LineIcon name="sparkle" className="h-5 w-5" />
                   </span>
                   다른 고객사 사례 더 보기
                   <svg viewBox="0 0 20 20" className="h-5 w-5 text-[#E8B89A]" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -187,7 +202,7 @@ export default function ClientStories() {
                   </svg>
                 </button>
               )}
-              <Link to={CLIENT_STORIES_PATH} data-story-more-link className="group inline-flex min-h-11 items-center gap-1.5 text-[1.08rem] font-black text-[#171B20] underline decoration-[#D8A871] decoration-2 underline-offset-[6px] hover:text-[#8B5A2B]">
+              <Link to={CLIENT_STORIES_PATH} data-story-more-link className="group inline-flex min-h-11 items-center gap-1.5 text-[1.05rem] font-bold text-[#171B20] underline decoration-[#D8A871] decoration-2 underline-offset-[6px] hover:text-[#8B5A2B]">
                 고객사별로 자세히 보기(정책자금 사례 포함) <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span>
               </Link>
             </div>
@@ -198,15 +213,19 @@ export default function ClientStories() {
       {/* ② 이런 일을 합니다 — [AX] [컨설팅] 두 개만, 누르면 아래에 펼침(AX 먼저) */}
       <div className="bg-white py-12 sm:py-16">
         <div className={WRAP}>
-          <h3 className={`text-[#171B20] ${BAND_TITLE}`}>이런 일을 합니다</h3>
+          <Eyebrow>What We Do</Eyebrow>
+          <h3 className={`mt-3 text-[#171B20] ${BAND_TITLE}`}>이런 일을 합니다</h3>
           <WorkTabs />
         </div>
       </div>
 
       {/* ③ 이런 결과들을 만들어 왔습니다 — 먹색 띠, 한 줄로 흐름 */}
       <div className="bg-[#171B20] py-12 text-white sm:py-16">
-        <div className={`${WRAP} flex items-center justify-between gap-4`}>
-          <h3 className={ROW_TITLE}>이런 결과들을 만들어 왔습니다</h3>
+        <div className={`${WRAP} flex items-end justify-between gap-4`}>
+          <div className="min-w-0">
+            <Eyebrow tone="dark" align="left">Track Record</Eyebrow>
+            <h3 className={`mt-3 ${ROW_TITLE}`}>이런 결과들을 만들어 왔습니다</h3>
+          </div>
           <PauseButton paused={paused} onToggle={toggle} compact tone="dark" />
         </div>
         <div data-moments className="mt-6 sm:mt-8">
@@ -222,11 +241,11 @@ export default function ClientStories() {
             renderItem={(i, real) => {
               const m = RESULTS[i]
               return (
-                <div className="flex min-h-[11.5rem] flex-col items-center justify-center rounded-3xl bg-[#232931] p-5 text-center shadow-[0_8px_22px_rgba(0,0,0,0.35)] ring-1 ring-inset ring-white/10 sm:min-h-[13rem] sm:p-7">
-                  <span aria-hidden className="text-[1.9rem] leading-none">
-                    {m.icon}
+                <div className="flex min-h-[11.5rem] flex-col items-center justify-center rounded-2xl border-t border-[#C9A06A]/45 bg-[#1F252C] p-5 text-center shadow-[0_18px_36px_-14px_rgba(0,0,0,0.7)] ring-1 ring-inset ring-white/[0.07] sm:min-h-[13rem] sm:p-7">
+                  <span aria-hidden className="text-[#C9A06A]">
+                    <LineIcon name={m.icon} className="h-8 w-8" strokeWidth={1.4} />
                   </span>
-                  <p {...(real ? { 'data-moment-big': '' } : {})} className="mt-3 break-keep text-[1.45rem] font-black leading-tight tracking-tight text-[#E6C396] sm:text-[1.9rem]">
+                  <p {...(real ? { 'data-moment-big': '' } : {})} className="mt-3 break-keep text-[1.45rem] font-extrabold leading-tight tracking-tight text-[#E6C396] sm:text-[1.85rem]">
                     {m.big}
                   </p>
                   <p className="mt-2 break-keep text-[1.02rem] leading-snug text-slate-200 sm:text-[1.12rem]">{m.line}</p>
@@ -239,13 +258,15 @@ export default function ClientStories() {
           <Link
             to={CASE_PATH}
             data-story-penguin
-            className="glint group mx-auto mt-8 flex max-w-3xl flex-col items-center gap-1.5 rounded-2xl bg-gradient-to-r from-[#E6C396] to-[#C99257] px-6 py-5 text-center text-[#15110C] transition-[filter] hover:brightness-110 sm:mt-10 sm:flex-row sm:justify-between sm:text-left"
+            className="glint group mx-auto mt-8 flex max-w-3xl flex-col items-center gap-1.5 rounded-2xl bg-[#1F252C] px-6 py-5 text-center text-white ring-1 ring-[#C9A06A]/55 transition-colors hover:bg-[#262D35] sm:mt-10 sm:flex-row sm:justify-between sm:px-8 sm:text-left"
           >
             <span className="min-w-0 break-keep">
-              <span className="block text-[1rem] font-bold">🐧 가장 자세한 기록</span>
-              <span className="mt-0.5 block text-[1.25rem] font-black leading-snug sm:text-[1.4rem]">신용보증기금 최대 10억 뉴본펭귄 최종 선정 이야기</span>
+              <span className="inline-flex items-center gap-1.5 text-[0.95rem] font-semibold text-[#C9A06A]">
+                <LineIcon name="award" className="h-[1.1rem] w-[1.1rem]" /> 가장 자세한 기록
+              </span>
+              <span className="mt-1 block text-[1.22rem] font-extrabold leading-snug sm:text-[1.35rem]">신용보증기금 최대 10억 뉴본펭귄 최종 선정 이야기</span>
             </span>
-            <span className="inline-flex shrink-0 items-center gap-1.5 text-[1.12rem] font-black">
+            <span className="inline-flex shrink-0 items-center gap-1.5 text-[1.05rem] font-bold text-[#E6C396]">
               사례 보기 <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span>
             </span>
           </Link>

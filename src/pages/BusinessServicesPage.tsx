@@ -28,6 +28,7 @@ import Orbit from '../components/business/VisualOrbit'
 import SlotMeter from '../components/venture/SlotMeter'
 import ClientStories from '../components/business/ClientStories'
 import CompareTable from '../components/business/CompareTable'
+import LineIcon from '../components/business/LineIcon'
 import ConsultModal from '../components/ConsultModal'
 import { CONSULT_TOPIC_GROUPS } from '../lib/consultApi'
 import { useHashScroll } from '../lib/businessPageScroll'
@@ -229,12 +230,14 @@ export default function BusinessServicesPage() {
         </p>
         <ul data-hero-points className="hero-anim mt-7 flex flex-wrap justify-center gap-2.5 [animation-delay:160ms]">
           {[
-            ['📊', '경영 컨설팅 9년'],
-            ['🛠️', '개발까지 직접'],
-            ['🤝', '처음부터 끝까지'],
+            ['chart', '경영 컨설팅 9년'],
+            ['code', '개발까지 직접'],
+            ['route', '처음부터 끝까지'],
           ].map(([i, t]) => (
-            <li key={t} className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[1rem] font-bold text-[#343B44] ring-1 ring-inset ring-[#E7E1D8] sm:text-[1.08rem]">
-              <span aria-hidden>{i}</span>
+            <li key={t} className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[1rem] font-semibold text-[#343B44] ring-1 ring-inset ring-[#E4DCCF] sm:text-[1.08rem]">
+              <span aria-hidden className="text-[#8A6534]">
+                <LineIcon name={i} className="h-[1.1rem] w-[1.1rem]" strokeWidth={1.8} />
+              </span>
               {t}
             </li>
           ))}

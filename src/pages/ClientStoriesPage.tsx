@@ -7,7 +7,7 @@ import BrandLogo from '../components/BrandLogo'
 import HeaderAccount from '../components/account/HeaderAccount'
 import LegalFooter from '../components/LegalFooter'
 import KakaoFloat from '../components/KakaoFloat'
-import { CLIENT_STORIES, MORE_CASES, PARTNER_STORIES, PRE_CONSULT } from '../data/clientStories'
+import { CLIENT_STORIES, EXPERT_NOTE, MORE_CASES, MORE_CASES_NOTE, PARTNER_STORIES, PRE_CONSULT } from '../data/clientStories'
 import StoryCard from '../components/business/StoryCard'
 import { BUSINESS_CHOOSER_PATH, CLIENT_STORIES_PATH } from '../lib/businessRoutes'
 import { usePageMeta } from '../lib/pageMeta'
@@ -38,6 +38,7 @@ export default function ClientStoriesPage() {
         <p className="mt-3 max-w-3xl break-keep text-[1.15rem] leading-relaxed text-[#4B5563] sm:text-[1.25rem]">
           어떤 회사에 무엇을 해 드렸는지 일부를 골라 옮겼습니다. 회사 이름은 가리고 업종만 적었습니다.
         </p>
+        <p data-expert-note className="mt-3 max-w-3xl break-keep rounded-xl bg-white px-4 py-3 text-[0.98rem] leading-relaxed text-[#4B5563] ring-1 ring-inset ring-[#E7E1D8] sm:text-[1.02rem]">{EXPERT_NOTE}</p>
         <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-[0.95rem] text-[#646E78]">
           <span className="inline-flex items-center gap-1.5">
             <span aria-hidden className="h-3 w-3 rounded-full bg-[#96591F]" /> 마친 일
@@ -63,14 +64,13 @@ export default function ClientStoriesPage() {
                     s.link ? 'bg-[#F3E3CC] text-[#5A3A17] hover:bg-[#EBD3B0]' : 'bg-white text-[#343B44] ring-1 ring-inset ring-[#E7E1D8] hover:bg-[#F4F1EC] sm:bg-[#F4F1EC] sm:ring-0'
                   }`}
                 >
-                  {s.link && <span aria-hidden className="mr-1">🐧</span>}
                   {s.industry}
                 </a>
               </li>
             ))}
             <li>
               <a href="#more-cases" className="inline-flex min-h-10 items-center whitespace-nowrap rounded-full bg-white ring-1 ring-inset ring-[#E7E1D8] sm:bg-[#F4F1EC] sm:ring-0 px-3.5 text-[0.98rem] font-bold text-[#343B44] transition-colors hover:bg-[#E9E3DA]">
-                💰 정책자금 사례 더 보기
+                정책자금 사례 더 보기
               </a>
             </li>
           </ul>
@@ -84,7 +84,7 @@ export default function ClientStoriesPage() {
 
         {/* 정책자금 사례 더 보기 — 블로그 성과 사례 · 예전 정리 자료 */}
         <section id="more-cases" data-more-cases aria-labelledby="more-cases-title" className="mt-14 scroll-mt-24">
-          <h2 id="more-cases-title" className="break-keep text-[1.6rem] font-black tracking-tight text-[#171B20] sm:text-[2rem]">💰 정책자금 사례 더 보기</h2>
+          <h2 id="more-cases-title" className="break-keep text-[1.6rem] font-black tracking-tight text-[#171B20] sm:text-[2rem]">정책자금 사례 더 보기</h2>
           <p className="mt-2 break-keep text-[1.05rem] leading-relaxed text-[#4B5563] sm:text-[1.1rem]">어렵다는 말을 먼저 들었던 회사들입니다. 결과는 승인 금액 그대로 옮겼습니다.</p>
           <ul className="mt-6 grid gap-4 md:grid-cols-2">
             {MORE_CASES.map((c) => (
@@ -107,12 +107,17 @@ export default function ClientStoriesPage() {
               </li>
             ))}
           </ul>
+          {/* 맨 끝 한 줄 — 실린 사례는 일부 */}
+          <div data-more-note className="mt-5 rounded-3xl bg-[#171B20] px-6 py-7 text-center sm:px-10 sm:py-9">
+            <p className="break-keep text-[1.35rem] font-black leading-snug tracking-tight text-[#E6C396] sm:text-[1.8rem]">{MORE_CASES_NOTE.big}</p>
+            <p className="mt-2 break-keep text-[1rem] text-slate-300 sm:text-[1.06rem]">{MORE_CASES_NOTE.small}</p>
+          </div>
         </section>
 
         <div className="mt-14 grid gap-4 md:grid-cols-2">
           <section data-story-partners className="rounded-3xl border border-[#E7E1D8] bg-white p-5 sm:p-7">
-            <h2 className="text-[1.3rem] font-black text-[#171B20]">🤝 세무사·노무사와 한 팀으로</h2>
-            <p className="mt-1.5 break-keep text-[1rem] text-[#646E78]">전문 자격이 필요한 일은 믿을 수 있는 세무법인·노무법인을 연결하고, 일정과 서류는 김 팀장이 조율합니다.</p>
+            <h2 className="text-[1.3rem] font-extrabold text-[#171B20]">세무사·노무사와 한 팀으로</h2>
+            <p className="mt-1.5 break-keep text-[1rem] text-[#646E78]">전문 자격이 필요한 일은 방향과 초안까지 김 팀장이 잡고, 그 이상은 믿을 수 있는 세무법인 · 노무법인 · 변호사를 연결해 일정과 서류를 조율합니다.</p>
             <ul className="mt-3 flex flex-col gap-3">
               {PARTNER_STORIES.map((p) => (
                 <li key={p.industry} className="break-keep text-[1.05rem] leading-relaxed text-[#3F4752]">
@@ -124,7 +129,7 @@ export default function ClientStoriesPage() {
             </ul>
           </section>
           <section data-story-preconsult className="rounded-3xl border border-[#E7E1D8] bg-white p-5 sm:p-7">
-            <h2 className="text-[1.3rem] font-black text-[#171B20]">🙂 계약 전에도 솔직하게</h2>
+            <h2 className="text-[1.3rem] font-extrabold text-[#171B20]">계약 전에도 솔직하게</h2>
             <ul className="mt-3 flex flex-col gap-2.5">
               {PRE_CONSULT.map((t) => (
                 <li key={t} className="flex items-start gap-2.5 break-keep text-[1.05rem] leading-relaxed text-[#3F4752]">
