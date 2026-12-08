@@ -1,12 +1,12 @@
 // 고객사 카카오톡 말씀 카드 — 가로 한 줄(AutoStrip)에 나란히 놓여 아주 천천히 왼쪽으로 흐른다(대표님 방향 2026-12-06).
-// 카드: 뉴본펭귄 고객사 대화(날짜별 3장, 금색 테두리) + 다른 고객사 메시지 14장을 섞어서 17장. 내용은 data/clientStories.ts(받은 메시지 그대로).
+// 카드: 뉴본펭귄 고객사 대화(날짜별 3장, 금색 테두리) + 다른 고객사 메시지 17장을 섞어서 20장. 내용은 data/clientStories.ts(받은 메시지 그대로).
 import { KAKAO_THANKS, PENGUIN_CHAT, type ChatMsg } from '../../data/clientStories'
 import LineIcon, { KakaoAvatar } from './LineIcon'
 
 const KAKAO_BG = 'bg-[#B2C7DA]'
 
 type Msg = ChatMsg & { noTime?: boolean }
-type Slide = { id: string; note: string; icon: string; penguin?: boolean; msgs: Msg[] }
+type Slide = { id: string; note: string; icon: string; penguin?: boolean; friend?: boolean; msgs: Msg[] }
 
 /** 카카오톡처럼 — 같은 사람이 같은 분에 이어 보낸 말은 마지막 말풍선에만 시각을 붙인다 */
 function withTimes(msgs: Msg[]): Msg[] {
@@ -30,18 +30,19 @@ const THANKS: Record<string, Slide> = Object.fromEntries(
       id: k.id,
       note: k.note,
       icon: k.icon,
+      friend: k.friend,
       msgs: withTimes([
         ...(k.me ? [{ me: true, hm: k.me.hm, text: k.me.text }] : []),
         ...k.lines.map((l) => ({ who: k.who, hm: k.hm, text: l })),
-        ...k.after.map((a) => (a.me ? { me: true, hm: a.hm, text: a.text } : { who: k.who, hm: a.hm, text: a.text })),
+        ...k.after.map((a) => (a.me ? { me: true, hm: a.hm, text: a.text, file: a.file } : { who: k.who, hm: a.hm, text: a.text })),
       ]),
     },
   ]),
 )
 // 같은 고객사가 이웃하지 않게 섞는다(뉴본펭귄 대화는 8.5 · 10.28 · 11.24 세 장을 사이사이에)
 const ORDER = [
-  'P0', 'crane-mainbiz', 'sign-grow', 'mugwort-ax', 'special-mainbiz', 'P1', 'sign-newyear', 'uniform', 'telecom-venture',
-  'sign-sick', 'distribution', 'P2', 'pre-founder', 'crane-review', 'sign-holiday', 'construction-extend', 'mugwort-done',
+  'P0', 'crane-mainbiz', 'sign-grow', 'telecom-patent', 'special-mainbiz', 'mugwort-ax', 'P1', 'sign-newyear', 'uniform', 'pre-founder-patent',
+  'telecom-venture', 'sign-sick', 'distribution', 'crane-start', 'P2', 'special-docs', 'pre-founder', 'sign-holiday', 'construction-extend', 'mugwort-done',
 ]
 export const SLIDES: Slide[] = ORDER.map((id) => (id.startsWith('P') ? PENGUIN[Number(id.slice(1))] : THANKS[id])).filter(Boolean)
 
@@ -86,9 +87,9 @@ export function KakaoCard({ s, real }: { s: Slide; real: boolean }) {
                 <div key={i} data-chat-me className={`${firstMe && i > 0 ? 'mt-1' : ''} flex items-end justify-end gap-1.5`}>
                   {!m.noTime && <Time hm={m.hm} />}
                   {m.file ? (
-                    <p className="flex items-center gap-2.5 rounded-[18px] rounded-tr-[5px] bg-white px-3 py-2.5 shadow-[0_1px_1px_rgba(0,0,0,0.06)]">
-                      <span aria-hidden className="grid h-9 w-9 place-items-center rounded-lg bg-[#3B82C4] text-[1.05rem]">
-                        📄
+                    <p className={`flex items-center gap-2.5 rounded-[18px] bg-white px-3 py-2.5 shadow-[0_1px_1px_rgba(0,0,0,0.06)] ${firstMe ? 'rounded-tr-[5px]' : ''}`}>
+                      <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#3B82C4] text-white">
+                        <LineIcon name="file" className="h-5 w-5" strokeWidth={1.8} />
                       </span>
                       <span className="text-[1rem] font-semibold text-[#191919]">{m.text}</span>
                     </p>
@@ -105,6 +106,12 @@ export function KakaoCard({ s, real }: { s: Slide; real: boolean }) {
                   <p className="mb-1 flex items-center gap-1.5 break-keep text-[0.88rem] font-semibold text-[#253341]">
                     <KakaoAvatar />
                     {m.who}
+                    {/* 반말로 주고받는 지인 회사 — '왜 반말하지?' 싶지 않게(대표님 방향 2026-12-08) */}
+                    {s.friend && (
+                      <span data-friend className="font-medium text-[#4A5A6A]">
+                        (지인 회사)
+                      </span>
+                    )}
                   </p>
                 )}
                 <div className="flex items-end gap-1.5">
