@@ -1,5 +1,5 @@
 // 고객사 카카오톡 말씀 카드 — 가로 한 줄(AutoStrip)에 나란히 놓여 아주 천천히 왼쪽으로 흐른다(대표님 방향 2026-12-06).
-// 카드: 뉴본펭귄 고객사 대화(날짜별 3장, 금색 테두리) + 다른 고객사 메시지 14장을 섞어서 17장. 내용은 data/clientStories.ts(받은 메시지 그대로).
+// 카드: 뉴본펭귄 고객사 대화(날짜별 3장, 금색 테두리) + 다른 고객사 메시지 17장을 섞어서 20장. 내용은 data/clientStories.ts(받은 메시지 그대로).
 import { KAKAO_THANKS, PENGUIN_CHAT, type ChatMsg } from '../../data/clientStories'
 import LineIcon, { KakaoAvatar } from './LineIcon'
 
@@ -41,8 +41,8 @@ const THANKS: Record<string, Slide> = Object.fromEntries(
 )
 // 같은 고객사가 이웃하지 않게 섞는다(뉴본펭귄 대화는 8.5 · 10.28 · 11.24 세 장을 사이사이에)
 const ORDER = [
-  'P0', 'crane-mainbiz', 'sign-grow', 'telecom-patent', 'special-mainbiz', 'mugwort-ax', 'P1', 'sign-newyear', 'uniform', 'pre-founder-patent',
-  'telecom-venture', 'distribution', 'P2', 'pre-founder', 'sign-holiday', 'construction-extend', 'mugwort-done',
+  'P0', 'crane-mainbiz', 'sign-grow', 'telecom-patent', 'special-mainbiz', 'mugwort-ax', 'distribution-registry', 'P1', 'sign-newyear', 'uniform',
+  'special-articles', 'pre-founder-patent', 'telecom-venture', 'sign-patent', 'distribution', 'P2', 'pre-founder', 'sign-holiday', 'construction-extend', 'mugwort-done',
 ]
 export const SLIDES: Slide[] = ORDER.map((id) => (id.startsWith('P') ? PENGUIN[Number(id.slice(1))] : THANKS[id])).filter(Boolean)
 
