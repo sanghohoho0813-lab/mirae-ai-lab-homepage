@@ -108,7 +108,7 @@ export function KakaoCard({ s, real }: { s: Slide; real: boolean }) {
                     {m.who}
                     {/* 반말로 주고받는 지인 회사 — '왜 반말하지?' 싶지 않게(대표님 방향 2026-12-08) */}
                     {s.friend && (
-                      <span data-friend className="font-medium text-[#4A5A6A]">
+                      <span data-friend className="font-medium text-[#34465A]">
                         (지인 회사)
                       </span>
                     )}

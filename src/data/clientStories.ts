@@ -67,7 +67,7 @@ export const KAKAO_THANKS: { id: string; icon: string; who: string; note: string
   { id: 'pre-founder', icon: '💡', who: '예비창업자', note: '계약 전 상담 뒤', hm: '13:43', lines: ['넵넵 자세한 답변 감사합니다 👍\n말씀 처럼 특허준비하면서\n창업 준비하고있겠습니다'], after: [{ me: true, hm: '14:04', text: '네 대표님 연락주세요.ㅎㅎ\n좋은 하루 보내시고요~^^' }] },
   { id: 'special-docs', icon: '🚒', who: '특장차 제조·유통 실무 담당자님', note: '인증 서류를 바로 챙겨 주시고', hm: '18:10', me: { hm: '18:10', text: '수고많으셨습니다!!' }, lines: ['기다려주셔서 감사합니다 ㅎㅎ!'], after: [{ me: true, hm: '18:10', text: '아닙니다~^^' }, { me: true, hm: '18:10', text: '덕분에 인증 빨리 받을 수 있을 것 같아요' }], friend: true },
   { id: 'telecom-patent', icon: '📡', who: '정보통신공사 대표님', note: '특허 출원을 마치고', hm: '16:45', me: { hm: '16:45', text: '출원 완료입니다.' }, lines: ['수고하셨습니다.'], after: [{ me: true, hm: '16:46', text: '특허출원번호통지서', file: true }] },
-  { id: 'pre-founder-patent', icon: '💡', who: '예비창업자', note: '특허 등록은 변리사 상담을 권하자', hm: '16:58', me: { hm: '16:38', text: '등록까지 고려하신다면\n처음부터 변리사하고 상담하시는게\n좋으실 것 같긴 합니다.' }, lines: ['아 넵넵 감사합니다'], after: [{ hm: '16:59', text: '자세히 답변 주셔서 감사합니다' }, { me: true, hm: '17:04', text: '네네~^^' }] },
+  { id: 'pre-founder-patent', icon: '💡', who: '예비창업자', note: '등록까지는 변리사 상담을 권하자', hm: '16:58', me: { hm: '16:38', text: '등록까지 고려하신다면\n처음부터 변리사하고 상담하시는게\n좋으실 것 같긴 합니다.' }, lines: ['아 넵넵 감사합니다'], after: [{ hm: '16:59', text: '자세히 답변 주셔서 감사합니다' }, { me: true, hm: '17:04', text: '네네~^^' }] },
 ]
 
 /** 사례 인터뷰에서 남기신 말 — 대표님 블로그 사례 글에 실린 말 그대로(카카오톡이 아니라서 따로 보여 준다) */
