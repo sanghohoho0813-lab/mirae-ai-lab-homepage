@@ -17,7 +17,7 @@ import { scrollToSection } from './lib/businessPageScroll'
 //  ⚠️ '얼마나 빨라졌는지' 같은 성과 숫자는 기준선을 재는 중이라 말하지 않는다.
 // 4차(2026-10): 상세 페이지는 영상으로 대신한다(대표님 목소리 · 4분 9초) — 히어로 → 영상 → 출시 알림 신청(이름·소속·이메일·연락처)
 //  → 자주 묻는 질문 · 믿고 맡기는 이유 · 전자책 · 문의. 예전 상세 구간(매일 여는 화면 · 대시보드 · 운영 방식 · 모듈 · 출시 일정)은
-//  SHOW_DETAIL 로 숨겨 두었다(지우지 않음). 오픈은 11월 중 계획 — 영상에서 말한 대로 초기 함께하는 분께 무료 체험 기회·할인 혜택 '안내 예정'까지만 적는다.
+//  SHOW_DETAIL 로 숨겨 두었다(지우지 않음). 출시는 1월 목표(퀄리티 보완으로 조금 늦어짐 · 대표님 방향 2026-12-11) — 영상에서 말한 대로 초기 함께하는 분께 무료 체험 기회·할인 혜택 '안내 예정'까지만 적는다.
 const SHOW_DETAIL = false
 
 // 컨설턴트 운영 OS 소개 영상(9:16) — 원본·녹음·자막은 media/ax-videos/consultant-v2/
@@ -183,7 +183,7 @@ const trustAwards = [
 const faqs = [
   {
     q: '지금 바로 쓸 수 있나요?',
-    a: '아직은요. 11월 중 오픈을 계획하고 있어요. 절세 모듈은 세무사 같은 전문가 검증을 거쳐 열 예정이에요. 출시 알림을 신청해 주시면 오픈 소식을 가장 먼저 알려 드릴게요.',
+    a: '아직은요. 1월 출시를 목표로 계속 보완하고 있어요. 퀄리티를 높이느라 조금 늦어지고 있어요. 절세 모듈은 세무사 같은 전문가 검증을 거쳐 열 예정이에요. 출시 알림을 신청해 주시면 오픈 소식을 가장 먼저 알려 드릴게요.',
   },
   {
     q: '요금은 어떻게 되나요?',
@@ -330,7 +330,7 @@ function App() {
             <div className="max-w-2xl">
               <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-slate-200 backdrop-blur">
                 <span className="h-2 w-2 rounded-full bg-sky-400" />
-                MIRAE AI LAB OS · 11월 오픈 예정
+                MIRAE AI LAB OS · 1월 출시 목표
               </span>
 
               <h1 className="mt-6 text-[1.9rem] font-extrabold leading-[1.18] tracking-tight text-white sm:text-[2.6rem] lg:text-[3rem]">

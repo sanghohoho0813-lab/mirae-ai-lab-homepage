@@ -62,7 +62,7 @@ export default function OsLaunchSignup() {
             <br /> 가장 먼저 알려 드릴게요
           </h2>
           <p className="mt-4 break-keep text-lg leading-relaxed text-slate-600">
-            컨설턴트 운영 OS는 <b className="font-bold text-slate-900">11월 중 오픈</b>을 계획하고 있어요. 절세 모듈은 세무사 같은 전문가 검증을 거쳐 열 예정이에요.
+            컨설턴트 운영 OS는 <b className="font-bold text-slate-900">1월 출시</b>를 목표로 계속 보완하고 있어요. 퀄리티를 높이느라 조금 늦어지고 있어요. 절세 모듈은 세무사 같은 전문가 검증을 거쳐 열 예정이에요.
           </p>
           <ul className="mt-6 grid gap-2.5">
             {['오픈 소식을 가장 먼저 알려 드려요', '초기에 함께해 주시는 분께는 무료로 써 보실 기회와 할인 혜택도 같이 안내드릴 예정이에요', '이름 · 소속 · 이메일 · 연락처만 남겨 주세요'].map((t) => (

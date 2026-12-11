@@ -23,7 +23,7 @@ for (const W of [390, 1280]) {
     await p.waitForTimeout(500)
     ok('영상 파일·포스터를 받지 않음', media.length === 0, media.join(','))
     const t = await text(p)
-    ok('11월 오픈 예정 표기 · 예전 일정(10월부터) 없음', t.includes('11월 오픈 예정') && !t.includes('10월부터'))
+    ok('1월 출시 목표 표기 · 예전 일정(10월부터 · 11월 오픈) 없음', t.includes('1월 출시 목표') && !t.includes('10월부터') && !t.includes('11월 오픈') && !t.includes('11월 중'))
     ok('남은 구간 순서: 영상 → 출시 알림 → 질문 → 전자책 → 문의', await p.evaluate(() => { const ids = ['film', 'signup', 'faq', 'resources', 'inquiry'].map((id) => document.getElementById(id)?.getBoundingClientRect().top); return ids.every((x, i) => x != null && (i === 0 || x > ids[i - 1])) }))
     ok('가로 넘침 없음', (await overflow(p)) <= 0)
     await p.locator('[data-os-signup-cta]').click(); await p.waitForTimeout(900)

@@ -151,7 +151,7 @@ const CONSULTANT_MENU: MenuConfig = {
   topSub: 'MIRAE AI LAB OS · 컨설턴트 운영 OS',
   lead: {
     label: '출시 알림 신청',
-    desc: '11월 중 오픈 예정이에요. 출시되면 가장 먼저 알려 드릴게요.',
+    desc: '1월 출시 목표로 보완 중이에요. 출시되면 가장 먼저 알려 드릴게요.',
     to: '/consultants#signup',
   },
   groups: [
