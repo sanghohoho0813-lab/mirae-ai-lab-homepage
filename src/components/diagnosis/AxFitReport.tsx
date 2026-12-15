@@ -1,4 +1,4 @@
-// 3분 AX Fit 결과 — 설문 결과표가 아니라 "진단서"처럼 읽히게 구성한다.
+// 1분 AX Fit 결과 — 설문 결과표가 아니라 "진단서"처럼 읽히게 구성한다.
 //   ① 판정 카드(어두운 패널): 상황 요약 → 한 문장 판정 → 추천 시작 상품(가격) → MVP·플랫폼형·풀 패키지 사다리
 //      → 대표님 답에서 뽑은 '이 상품을 권하는 이유' → 정산 안내
 //   ② 대표님 상황에 맞춰 같이 준비할 것: 상담 이유(정책자금·지원사업·투자·인증…)별 한 줄
@@ -277,7 +277,7 @@ export default function AxFitReportView({ report, submitted, consultationConsent
               <path className="animate-check-draw" d="M5 12.5 10 17.5 19 7" />
             </svg>
           </span>
-          <p className={`${eyebrow} text-emerald-300 print:text-emerald-700`}>3분 AX Fit 진단 완료</p>
+          <p className={`${eyebrow} text-emerald-300 print:text-emerald-700`}>1분 AX Fit 진단 완료</p>
         </div>
 
         {/* 대표님이 답한 상황 — 한 줄 요약 */}

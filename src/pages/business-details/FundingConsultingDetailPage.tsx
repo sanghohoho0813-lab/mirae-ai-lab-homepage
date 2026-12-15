@@ -165,7 +165,7 @@ function Tip({ term, children, className = '' }: { term: string; children: React
   )
 }
 
-// 반복되는 CTA 묶음 — 3분 AX 진단 + 상담 신청
+// 반복되는 CTA 묶음 — 1분 AX 진단 + 상담 신청
 function CtaButtons({ dark = false, onConsult }: { dark?: boolean; onConsult: () => void }) {
   return (
     <div className="mx-auto mt-8 flex w-full max-w-md flex-col gap-2.5 sm:flex-row sm:justify-center">
@@ -173,7 +173,7 @@ function CtaButtons({ dark = false, onConsult }: { dark?: boolean; onConsult: ()
         to="/business-diagnosis"
         className="flex min-h-[52px] flex-1 items-center justify-center rounded-xl bg-teal-400 px-6 text-[1.29rem] sm:text-[1.521rem] font-black text-slate-900 shadow-lg shadow-teal-500/20 transition-transform hover:-translate-y-0.5"
       >
-        3분 AX 진단
+        1분 AX 진단
       </Link>
       <button
         type="button"
@@ -293,7 +293,7 @@ export default function FundingConsultingDetailPage() {
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <Link to="/business-services" className="hidden text-[1.02rem] font-medium text-slate-600 transition-colors hover:text-slate-900 lg:inline">서비스몰 홈</Link>
             <Link to="/business-diagnosis" className="whitespace-nowrap rounded-lg bg-slate-900 px-3 py-2 text-[0.95rem] sm:px-4 sm:text-[1.02rem] font-semibold text-white shadow-sm transition-colors hover:bg-slate-700">
-              3분 AX 진단
+              1분 AX 진단
             </Link>
             <HeaderAccount />
           </div>
@@ -344,7 +344,7 @@ export default function FundingConsultingDetailPage() {
               to="/business-diagnosis"
               className="flex min-h-[52px] flex-1 items-center justify-center rounded-xl bg-teal-400 px-7 text-[1.33rem] sm:text-[1.573rem] font-black text-slate-900 shadow-lg shadow-teal-500/20 transition-transform hover:-translate-y-0.5"
             >
-              3분 AX 진단
+              1분 AX 진단
             </Link>
             <button
               type="button"
@@ -836,7 +836,7 @@ export default function FundingConsultingDetailPage() {
             이번에도 몇천만원에서 멈출지,<br /><span className="text-amber-300">1억원 이상을 설명할 자료</span>가 있는지<br />먼저 확인해 보세요.
           </h2>
           <p className="mx-auto mt-4 max-w-md text-[1.26rem] sm:text-[1.495rem] leading-relaxed text-slate-300">
-            3분 AX 진단으로 시작해, <b className="text-white">{FLAGSHIP.name}</b> 상담으로 이어 가세요.
+            1분 AX 진단으로 시작해, <b className="text-white">{FLAGSHIP.name}</b> 상담으로 이어 가세요.
           </p>
           <CtaButtons dark onConsult={openConsult} />
           <p className="mt-5 text-[1.1rem] sm:text-[1.3rem] leading-relaxed text-slate-400">진단만 받는 데는 비용이 들지 않아요.</p>
@@ -862,10 +862,10 @@ export default function FundingConsultingDetailPage() {
         <div data-bottom-bar className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-slate-200 bg-white/95 px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-4px_16px_rgba(15,23,42,0.06)] backdrop-blur-md sm:hidden">
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[1.2rem] sm:text-[1.417rem] font-black text-slate-900">{FLAGSHIP.name}</span>
-            <span className="block truncate text-[1.1rem] sm:text-[1.3rem] font-medium text-slate-500">3분 AX 진단으로 시작하세요</span>
+            <span className="block truncate text-[1.1rem] sm:text-[1.3rem] font-medium text-slate-500">1분 AX 진단으로 시작하세요</span>
           </span>
           <Link to="/business-diagnosis" className="flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl bg-slate-900 px-6 text-[1.2rem] sm:text-[1.417rem] font-bold text-white">
-            3분 AX 진단
+            1분 AX 진단
           </Link>
         </div>
       )}

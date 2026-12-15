@@ -1,4 +1,4 @@
-// 3분 AX Fit 시작 화면 — 설문지가 아니라 '판단 시작' 느낌 (토스풍 간결 모션).
+// 1분 AX Fit 시작 화면 — 설문지가 아니라 '판단 시작' 느낌 (토스풍 간결 모션).
 // 결과로 나오는 상품 세 가지(MVP · 플랫폼형 · 풀 패키지)를 미리 보여주어, 무엇을 판단하는 진단인지 먼저 알린다.
 import { AX_FIT_INFO, QUESTION_COUNT } from '../../data/businessDiagnosisQuestions'
 import { PACKAGE_META, PACKAGE_ORDER } from '../../lib/businessDiagnosisEngine'
@@ -46,10 +46,10 @@ export default function DiagnosisStart({ hasSaved, onStart, onResume }: Props) {
           onClick={onStart}
           className="flex min-h-[56px] items-center justify-center gap-1.5 rounded-2xl bg-[#171B20] px-7 py-4 text-lg font-black text-white shadow-lg shadow-[#171B20]/15 transition-all hover:-translate-y-0.5 hover:bg-[#0B0E12] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C99257]"
         >
-          3분 AX Fit 시작하기
+          1분 AX Fit 시작하기
           <span aria-hidden>→</span>
         </button>
-        <p className="text-center text-[0.85rem] font-medium text-slate-500">질문 {QUESTION_COUNT}개 이내 · 약 3분 · 로그인 없이 시작</p>
+        <p className="text-center text-[0.85rem] font-medium text-slate-500">질문 {QUESTION_COUNT}개 이내 · 약 1분 · 로그인 없이 시작</p>
         {hasSaved && (
           <button
             type="button"

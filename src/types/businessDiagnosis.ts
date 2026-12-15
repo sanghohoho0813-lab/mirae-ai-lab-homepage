@@ -1,4 +1,4 @@
-// 3분 AX Fit — 공용 타입.
+// 1분 AX Fit — 공용 타입.
 // 질문·점수는 데이터/엔진 파일에서 관리하고, 화면 컴포넌트는 이 타입만 사용합니다.
 //
 // v5: 종합 경영진단(정책자금·고용·인증·홈페이지)을 AX 적합성 진단으로 전면 교체.
@@ -65,7 +65,7 @@ export type AxFitProblem = {
   answerLabel?: string
 }
 
-/** 3분 AX Fit 결과 보고서 */
+/** 1분 AX Fit 결과 보고서 */
 export type AxFitReport = {
   version: number
   /** 시작 추천 상품 (예산에 맞춰 목표보다 한 단계 낮게 시작할 수 있다) */

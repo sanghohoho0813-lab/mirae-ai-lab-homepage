@@ -199,7 +199,7 @@ export function AxFilmCost({ diagnosisHref }: { diagnosisHref: string }) {
               <br /> 먼저 확인해 보세요
             </p>
             <Link to={diagnosisHref} className={END_PRIMARY}>
-              3분 AX Fit 진단 받기 <span aria-hidden>→</span>
+              1분 AX Fit 진단 받기 <span aria-hidden>→</span>
             </Link>
             <button type="button" onClick={() => scrollToSection('faq', 'smooth')} className={END_SECONDARY}>
               자주 묻는 질문 보기 <span aria-hidden>↓</span>
@@ -242,7 +242,7 @@ export function AxCostByConsult({ diagnosisHref }: { diagnosisHref: string }) {
             data-ax-cost-diagnosis
             className="shine-cta flex min-h-14 w-full max-w-xs items-center justify-center gap-2 rounded-2xl bg-[#171B20] px-7 text-[1.1rem] font-black text-white shadow-xl shadow-[#171B20]/20 transition-transform hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 sm:w-auto"
           >
-            3분 AX Fit 진단 받기 <span aria-hidden className="text-[#E8B89A]">→</span>
+            1분 AX Fit 진단 받기 <span aria-hidden className="text-[#E8B89A]">→</span>
           </Link>
           <a
             href={consultLinks.kakaoChat}

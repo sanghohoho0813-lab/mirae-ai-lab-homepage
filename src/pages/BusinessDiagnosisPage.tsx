@@ -1,4 +1,4 @@
-// 3분 AX Fit — 단일 흐름 오케스트레이터.
+// 1분 AX Fit — 단일 흐름 오케스트레이터.
 // 화면: start → question(최대 12, 예비창업 7) → report → gate(상담 신청) → report(접수됨)
 // 빠른 전환(단일선택 자동 진행), 답변은 localStorage 즉시 저장, 서버 동기화는 완료·제출 시점.
 import { type MouseEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -95,7 +95,7 @@ export default function BusinessDiagnosisPage() {
   }
 
   useEffect(() => {
-    document.title = '3분 AX Fit | 미래AI랩'
+    document.title = '1분 AX Fit | 미래AI랩'
     window.scrollTo(0, 0)
     captureUtmOnce()
     return () => {

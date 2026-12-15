@@ -440,7 +440,7 @@ for (const W of [390, 1280]) {
   await p.click('[role="dialog"] [aria-label="닫기"]'); await p.waitForTimeout(400)
   await p.click('[data-hero-products]'); await p.waitForTimeout(700)
   ok('[서비스 보기] → 상품 구간으로', Math.abs(await p.evaluate(() => document.getElementById('products').getBoundingClientRect().top)) < 160)
-  ok('맨 아래: 상담 신청하기 + 3분 진단', (await p.locator('[data-final-cta] [data-consult-open="final"]').count()) === 1 && (await p.getAttribute('[data-final-cta] [data-final-diagnosis]', 'href')) === '/business-diagnosis')
+  ok('맨 아래: 상담 신청하기 + 1분 진단', (await p.locator('[data-final-cta] [data-consult-open="final"]').count()) === 1 && (await p.getAttribute('[data-final-cta] [data-final-diagnosis]', 'href')) === '/business-diagnosis')
   ok('가로 넘침 없음', (await overflow(p)) <= 0)
   ok('오류 없음', errs.length === 0, errs.join('|'))
   await p.screenshot({ path: `${S}/chooser-top-${W}.png` })

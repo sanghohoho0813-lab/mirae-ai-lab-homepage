@@ -65,7 +65,7 @@ const BUSINESS_MENU: MenuConfig = {
   topSub: '중소기업 AX · 기술사업',
   lead: {
     label: '우리 회사 AX 가능성 진단',
-    desc: '3분이면 돼요. 정비가 먼저인지, 작게 시작할지, 크게 만들지부터 알려 드려요.',
+    desc: '1분이면 돼요. 정비가 먼저인지, 작게 시작할지, 크게 만들지부터 알려 드려요.',
     to: '/business-diagnosis',
     match: (p) => p.startsWith('/business-diagnosis'),
   },

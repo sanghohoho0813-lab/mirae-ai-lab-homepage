@@ -149,7 +149,7 @@ export default function ClientStoriesPage() {
               data-story-cta
               className="inline-flex min-h-[58px] items-center justify-center gap-2 rounded-xl bg-[#171B20] px-8 text-[1.15rem] font-black text-white transition-colors hover:bg-[#343B44]"
             >
-              3분 진단 시작하기 <span aria-hidden className="text-[#E8B89A]">→</span>
+              1분 진단 시작하기 <span aria-hidden className="text-[#E8B89A]">→</span>
             </Link>
             <Link to={BACK} className="inline-flex min-h-[58px] items-center justify-center rounded-xl border-2 border-[#171B20] px-7 text-[1.1rem] font-black text-[#171B20] transition hover:bg-[#171B20] hover:text-white">
               ← 고객사 이야기로

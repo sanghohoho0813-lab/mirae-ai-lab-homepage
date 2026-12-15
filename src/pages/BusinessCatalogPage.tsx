@@ -59,7 +59,7 @@ export default function BusinessCatalogPage() {
               to="/business-diagnosis"
               className="whitespace-nowrap rounded-lg bg-slate-900 px-3 py-2 text-[0.95rem] font-semibold text-white shadow-sm transition-colors hover:bg-slate-700 sm:px-4 sm:text-[1.02rem]"
             >
-              3분 AX 진단
+              1분 AX 진단
             </Link>
             <HeaderAccount />
           </div>
@@ -84,7 +84,7 @@ export default function BusinessCatalogPage() {
             지금 신청할 수 있는 컨설팅을<br className="sm:hidden" /> 한 화면에 모았어요.
           </h1>
           <p className="mt-4 max-w-3xl break-keep text-[1.2rem] leading-relaxed text-slate-600 sm:text-[1.43rem]">
-            전부 하실 필요는 없어요. 3분 AX 진단으로 필요한 순서부터 정하고 하나씩 준비하시면 돼요.
+            전부 하실 필요는 없어요. 1분 AX 진단으로 필요한 순서부터 정하고 하나씩 준비하시면 돼요.
           </p>
 
           {/* 카테고리(상황) 탭 */}
@@ -141,7 +141,7 @@ export default function BusinessCatalogPage() {
               to="/business-diagnosis"
               className="flex min-h-[56px] flex-1 items-center justify-center rounded-xl bg-blue-600 px-6 text-[1.26rem] font-black text-white transition-transform hover:-translate-y-0.5 sm:text-[1.495rem]"
             >
-              🩺 3분 AX 진단으로 순서 정하기
+              🩺 1분 AX 진단으로 순서 정하기
             </Link>
             <button
               type="button"

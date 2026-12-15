@@ -1,4 +1,4 @@
-// 3분 AX Fit — localStorage 저장.
+// 1분 AX Fit — localStorage 저장.
 // 진행 세션(miraeBusinessDiagnosis) + 완료 결과 기록(miraeBusinessDiagnosisHistory) 분리.
 // v5(AX Fit)는 이전 종합진단(v3·v4)과 질문이 전혀 달라 호환되지 않으므로, 버전이 다르면 안전 초기화한다.
 import type { AxFitReport, DiagnosisSession, SavedResult } from '../types/businessDiagnosis'

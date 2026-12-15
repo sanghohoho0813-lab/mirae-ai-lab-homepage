@@ -50,7 +50,7 @@ function ErrorFallback({ updated }: { updated: boolean }) {
             ? '새로고침하면 최신 화면으로 바로 이어집니다.'
             : '일시적인 문제일 수 있어요. 새로고침하면 대부분 바로 해결됩니다.'}
         </p>
-        <p className="mt-1.5 text-[0.88rem] leading-relaxed text-[#6B7680]">3분 진단 답변은 이 기기에 저장돼 있어, 다시 열면 이어서 할 수 있어요.</p>
+        <p className="mt-1.5 text-[0.88rem] leading-relaxed text-[#6B7680]">1분 진단 답변은 이 기기에 저장돼 있어, 다시 열면 이어서 할 수 있어요.</p>
 
         <button
           type="button"

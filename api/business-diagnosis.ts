@@ -1,4 +1,4 @@
-// /api/business-diagnosis — 3분 AX Fit 익명 저장 API (action: session | submit | event).
+// /api/business-diagnosis — 1분 AX Fit 익명 저장 API (action: session | submit | event).
 // 자체 포함(외부 helper import 0개) + 동적 supabase import. service_role 전용.
 // ⚠️ SUPABASE_SERVICE_ROLE_KEY 는 서버에서만 사용 (VITE_ 환경변수 금지, 프론트 노출 금지).
 // 원칙:
@@ -271,7 +271,7 @@ async function sendDiagnosisEmail(p: {
   <div style="font-family:-apple-system,'Apple SD Gothic Neo','Segoe UI',sans-serif;background:#f1f5f9;padding:24px">
     <div style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden">
       <div style="background:#0f172a;padding:20px 24px">
-        <p style="margin:0;color:#38bdf8;font-size:12px;font-weight:700;letter-spacing:1px">미래 AI 랩 · 3분 AX Fit</p>
+        <p style="margin:0;color:#38bdf8;font-size:12px;font-weight:700;letter-spacing:1px">미래 AI 랩 · 1분 AX Fit</p>
         <p style="margin:6px 0 0;color:#ffffff;font-size:18px;font-weight:700">새 진단 접수 · ${escapeHtml(p.companyName)}${axGrade ? ` (${escapeHtml(axGrade)})` : ''} · 우선순위 ${escapeHtml(p.grade)} ${p.score}점</p>
       </div>
       <table style="width:100%;border-collapse:collapse">${kvHtml}</table>
@@ -279,7 +279,7 @@ async function sendDiagnosisEmail(p: {
       ${interestsHtml}
       ${foldHtml}
       <div style="padding:14px 24px;background:#f8fafc;color:#64748b;font-size:12px;line-height:1.6">
-        이 메일은 3분 AX Fit 상담 신청 시 자동 발송되었습니다. ${p.email ? '회신(Reply) 시 문의자 이메일로 답장됩니다.' : '위 연락처로 직접 연락하실 수 있습니다.'}
+        이 메일은 1분 AX Fit 상담 신청 시 자동 발송되었습니다. ${p.email ? '회신(Reply) 시 문의자 이메일로 답장됩니다.' : '위 연락처로 직접 연락하실 수 있습니다.'}
       </div>
     </div>
   </div>`
@@ -289,7 +289,7 @@ async function sendDiagnosisEmail(p: {
     : ''
 
   const text =
-    `미래 AI 랩 · 3분 AX Fit 접수 — ${p.companyName}${axGrade ? ` (${axGrade})` : ''} · 우선순위 ${p.grade} ${p.score}점\n\n` +
+    `미래 AI 랩 · 1분 AX Fit 접수 — ${p.companyName}${axGrade ? ` (${axGrade})` : ''} · 우선순위 ${p.grade} ${p.score}점\n\n` +
     kv.map(([k, v]) => `■ ${k}\n${v}`).join('\n\n') +
     answersText +
     interestLines(p.interests || []) +

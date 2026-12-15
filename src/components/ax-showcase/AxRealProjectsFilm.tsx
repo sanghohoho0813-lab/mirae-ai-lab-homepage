@@ -116,7 +116,7 @@ export default function AxRealProjectsFilm({ diagnosisHref }: { diagnosisHref: s
               2편 이어 보기 <span aria-hidden>↓</span>
             </button>
             <Link to={diagnosisHref} className={END_SECONDARY}>
-              3분 AX Fit 진단 받기 <span aria-hidden>→</span>
+              1분 AX Fit 진단 받기 <span aria-hidden>→</span>
             </Link>
             <button type="button" onClick={replay} className={END_REPLAY}>
               처음부터 다시 보기
@@ -147,7 +147,7 @@ export default function AxRealProjectsFilm({ diagnosisHref }: { diagnosisHref: s
               )}
             </button>
             <Link to={diagnosisHref} className={END_SECONDARY}>
-              3분 AX Fit 진단 받기 <span aria-hidden>→</span>
+              1분 AX Fit 진단 받기 <span aria-hidden>→</span>
             </Link>
             <button type="button" onClick={replay} className={END_REPLAY}>
               처음부터 다시 보기

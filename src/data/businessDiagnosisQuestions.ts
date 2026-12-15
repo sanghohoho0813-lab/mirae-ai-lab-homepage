@@ -1,4 +1,4 @@
-// 3분 AX Fit — 질문 데이터 (화면 로직과 분리).
+// 1분 AX Fit — 질문 데이터 (화면 로직과 분리).
 // 질문을 추가/수정할 때 이 파일과 추천 엔진(src/lib/businessDiagnosisEngine.ts),
 // 서버 재계산(api/business-diagnosis.ts 의 axPackage·scoreLead)을 같이 고칩니다.
 //
@@ -16,7 +16,7 @@ import type { DiagnosisAnswers, DiagnosisQuestion, DiagnosisStage, InlineFeedbac
 export const DIAGNOSIS_VERSION = 6
 
 export const AX_FIT_INFO = {
-  name: '3분 AX Fit',
+  name: '1분 AX Fit',
   copy: '지금 상황과 일하는 방식을 보고, 어디서부터 시작하면 좋을지 판단해 드려요.',
 } as const
 

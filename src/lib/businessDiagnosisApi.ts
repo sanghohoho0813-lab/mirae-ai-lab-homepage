@@ -1,4 +1,4 @@
-// 3분 AX Fit — 서버 저장 API 클라이언트.
+// 1분 AX Fit — 서버 저장 API 클라이언트.
 // 익명 사용자는 Supabase 를 직접 쓰지 않고 이 API(/api/business-diagnosis, service_role 서버 전용)로만 저장합니다.
 // 답변은 localStorage 즉시 저장, 서버 동기화는 완료·제출 시점 중심. 이벤트는 중요 행동만.
 import type { AxFitReport, DiagnosisAnswers, DiagnosisSession, LeadFormData } from '../types/businessDiagnosis'

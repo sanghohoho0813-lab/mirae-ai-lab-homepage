@@ -1,4 +1,4 @@
-// /admin/business-leads — 3분 AX Fit 리드 DB 관리 (관리자 전용).
+// /admin/business-leads — 1분 AX Fit 리드 DB 관리 (관리자 전용).
 // 기존 /admin 권한 체계(useAuth.isAdmin) 재사용. 목록·필터·검색·상세·상태관리·CSV.
 // 개인정보 보호: 목록에서는 전화번호 마스킹, 상세에서만 전체 표시. 콘솔 출력 금지.
 import { useEffect, useMemo, useState } from 'react'
@@ -314,7 +314,7 @@ export default function AdminBusinessLeadsPage() {
         <div className="mx-auto flex max-w-[1400px] items-center justify-between px-5 py-3">
           <div className="flex items-center gap-3">
             <Link to="/admin" className="text-sm font-semibold text-slate-500 hover:text-slate-900">← 관리자 홈</Link>
-            <h1 className="text-lg font-black tracking-tight">3분 AX Fit 리드 DB</h1>
+            <h1 className="text-lg font-black tracking-tight">1분 AX Fit 리드 DB</h1>
           </div>
           <div className="flex items-center gap-2">
             <button type="button" onClick={() => void reload()} disabled={busy} className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50">

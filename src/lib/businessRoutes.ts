@@ -2,7 +2,7 @@
 // 헤더 메뉴는 AX 페이지의 구간을 가리킨다(상세 안내를 다시 보이면 예전처럼 상세 안내 앵커를 가리킨다).
 //
 // 흐름: / → /business-services(2-Track 선택) → ① /business-services/ax-start(AX: 히어로 → 소개 영상 2편 → 직접 만든 화면 22개 → FAQ → 실제 프로젝트 영상 → 마무리)
-//                                                → 3분 진단 → 상담
+//                                                → 1분 진단 → 상담
 //                                            ② /business-services/venture-mvp(기술사업·MVP: 히어로 → 소개 영상 → 예시 10개) → 상담
 // AX 상세 안내(/business-services/ax, 스토리 04~12)는 잠시 숨김 — 들어오면 AX 페이지로 보낸다. 다시 보이려면 SHOW_AX_GUIDE = true
 export const BUSINESS_CHOOSER_PATH = '/business-services'

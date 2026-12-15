@@ -1106,7 +1106,7 @@ export default function CaseMedwastePage() {
             </p>
             <div className="relative mt-1 flex flex-wrap gap-2">
               <Link to="/business-diagnosis" className="inline-flex min-h-12 items-center gap-1.5 rounded-xl bg-[#D8A871] px-4 font-black text-[#171B20] transition-colors hover:bg-[#E6C396]">
-                3분 AX Fit 진단 받기 <span aria-hidden>→</span>
+                1분 AX Fit 진단 받기 <span aria-hidden>→</span>
               </Link>
               <Link to={back} className="inline-flex min-h-12 items-center gap-1.5 rounded-xl bg-white/10 px-4 font-bold text-white ring-1 ring-white/25 transition-colors hover:bg-white/20">
                 실제 프로젝트 영상 보기

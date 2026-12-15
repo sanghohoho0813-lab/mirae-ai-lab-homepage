@@ -1,7 +1,7 @@
 // 대표 고객 전용 2-Track 선택 페이지 (/business-services).
 // 예전엔 이 주소가 곧 AX 홈(히어로 + 스토리 01~03)이었다. 그 화면은 /business-services/ax-start 로 옮겨 그대로
 // 보존했고, 여기서는 "지금 필요한 변화가 어느 쪽인지" 만 고르게 한다 — 선택은 즉시, 설명은 선택 이후에.
-// 두 트랙 모두 결국 같은 3분 진단 → 결과 → 상담 퍼널로 합류한다.
+// 두 트랙 모두 결국 같은 1분 진단 → 결과 → 상담 퍼널로 합류한다.
 //
 // 순서: 01 = 2주 기술사업 빌드(BASIC · 가격 상자 없음 — 런칭 파트너 특가는 없앴다, 대표님 요청 2026-12-07), 02 = Full AX 구축(ADVANCED · 비용은 상담 때 안내 · 대표 상품). 대표님 요청(2026-11-30): 입증 자료가 쌓일 때까지 AX 가격은 숨긴다.
 //   더 큰 상품·메인 상품이 02 라는 게 한눈에 읽히게 02 를 어두운 카드 + 샴페인 골드로, 01 은 밝은 카드로 둔다.
@@ -40,7 +40,7 @@ const PAGE_DESC =
 // "AX = 대기업" 이라는 인상을 먼저 걷어내는 자리.
 // 새로 지어낸 말은 두지 않는다 — 셋 다 이미 사이트에 있는 사실을 끌어올린 것이다.
 //   · 30인 미만 중소기업 / ERP·POS 그대로 사용 → AX 상세 안내 FAQ
-//   · 'MVP부터 작게' → 3분 AX Fit 결과(예산·필요에 맞춰 시작 상품을 낮춰 권한다)
+//   · 'MVP부터 작게' → 1분 AX Fit 결과(예산·필요에 맞춰 시작 상품을 낮춰 권한다)
 const SME_POINTS = [
   {
     t: '지금 쓰는 방식 그대로에서',
@@ -346,7 +346,7 @@ export default function BusinessServicesPage() {
               {/* 가격 — 입증 자료가 쌓일 때까지 숨긴다(대표님 요청 2026-11-30). 범위는 진단과 상담 뒤에 정한다 */}
               <p data-ax-price className="mt-5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
                 <span className="text-[1.3rem] font-black leading-none tracking-tight text-white sm:text-[1.5rem]">비용은 상담 때 안내</span>
-                <span className="text-[0.86rem] font-semibold text-slate-400">· 범위는 3분 진단과 상담 뒤에 정해요</span>
+                <span className="text-[0.86rem] font-semibold text-slate-400">· 범위는 1분 진단과 상담 뒤에 정해요</span>
               </p>
             </div>
 
@@ -357,7 +357,7 @@ export default function BusinessServicesPage() {
         </div>
 
         <p className="mt-5 text-center text-[0.86rem] text-[#646E78] sm:mt-7 sm:text-[0.95rem]">
-          어느 쪽이든 <b className="font-semibold text-[#343B44]">3분 진단 → 결과 → 상담</b> 순서로 진행돼요.
+          어느 쪽이든 <b className="font-semibold text-[#343B44]">1분 진단 → 결과 → 상담</b> 순서로 진행돼요.
         </p>
 
         {/* 중소기업이 기준이라는 것 — 대부분은 여기까지 읽지 않고 두 카드 중 하나를 바로 고른다.
@@ -402,7 +402,7 @@ export default function BusinessServicesPage() {
       </div>
       </section>
 
-      {/* ⑤ 상담 신청 — 바로 신청하거나, 3분 진단부터 */}
+      {/* ⑤ 상담 신청 — 바로 신청하거나, 1분 진단부터 */}
       <section data-final-cta aria-labelledby="final-cta-title" className="bg-gradient-to-br from-[#12161B] via-[#1B2027] to-[#262B32] py-16 text-center text-white sm:py-20">
         <div className="mx-auto w-full max-w-3xl px-4 sm:px-6">
           <h2 id="final-cta-title" className="break-keep text-[1.75rem] font-black leading-[1.3] tracking-tight sm:text-[2.4rem]">
@@ -425,7 +425,7 @@ export default function BusinessServicesPage() {
               data-final-diagnosis
               className="inline-flex min-h-[58px] w-full max-w-xs items-center justify-center gap-2 rounded-xl border-2 border-[#E6C396]/70 px-7 text-[1.1rem] font-black text-[#E6C396] transition hover:bg-[#E6C396] hover:text-[#15110C] sm:w-auto"
             >
-              3분 진단 먼저 해 보기
+              1분 진단 먼저 해 보기
             </Link>
           </div>
         </div>

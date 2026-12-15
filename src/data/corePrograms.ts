@@ -103,7 +103,7 @@ export function getCoreProgram(key: CoreProgramKey): CoreProgram {
 
 // ── 메인 페이지 유료 프로그램 = A·B 2종 (단일 소스) ───────────────────────────
 // A(자금조달 실행형)는 legacy CORE_PROGRAMS의 B, B(AX 결합)는 legacy C에 대응한다.
-// 무료 '3분 기업진단'이 최초 진입점이며, 기업진단·자금전략(legacy A)은 메인 카드에서 제외되고
+// 무료 '1분 기업진단'이 최초 진입점이며, 기업진단·자금전략(legacy A)은 메인 카드에서 제외되고
 // 정책자금 상세 페이지(/business-services/funding-consulting)에서 계속 제공된다.
 export type MainProgramKey = 'A' | 'B'
 export type MainProgram = {
