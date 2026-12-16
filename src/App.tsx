@@ -246,13 +246,13 @@ function TrustPanel() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 font-bold text-white transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
-                aria-label="유튜브 김팀장의 경영노트 채널 (새 탭에서 열림)"
+                aria-label="유튜브 펭귄메이커 김팀장 채널 (새 탭에서 열림)"
               >
                 <svg viewBox="0 0 24 24" className="h-4.5 w-4.5 shrink-0" aria-hidden>
                   <rect x="1.5" y="5" width="21" height="14" rx="3.5" fill="#FF0000" />
                   <path d="M10 9.2v5.6l5-2.8-5-2.8z" fill="#fff" />
                 </svg>
-                김팀장의 경영노트
+                펭귄메이커 김팀장
                 <span aria-hidden className="text-slate-300">↗</span>
               </a>
             </div>

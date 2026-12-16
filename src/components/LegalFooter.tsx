@@ -102,7 +102,7 @@ export default function LegalFooter({
               </li>
               <li>
                 <a href={consultLinks.youtube} target="_blank" rel="noopener noreferrer" className={link}>
-                  유튜브 · 김팀장의 경영노트 <span aria-hidden className="ml-1 text-[0.8em] opacity-60">↗</span>
+                  유튜브 · 펭귄메이커 김팀장 <span aria-hidden className="ml-1 text-[0.8em] opacity-60">↗</span>
                 </a>
               </li>
             </ul>
