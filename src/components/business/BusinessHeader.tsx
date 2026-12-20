@@ -14,6 +14,7 @@ export default function BusinessHeader({
   isPreviewEmbedded,
   onOpenPreview,
   diagnosisHref = '/business-diagnosis',
+  onConsult,
 }: {
   navLinks: readonly BusinessNavLink[]
   historyCount: number
@@ -21,6 +22,8 @@ export default function BusinessHeader({
   onOpenPreview: () => void
   /** 진단 CTA 목적지 — 트랙 페이지는 ?interest= 를 붙여 유입을 구분한다 */
   diagnosisHref?: string
+  /** 있으면 머리글에 [상담 신청] — 폰 첫 화면에서도 바로 누를 수 있게(2주 기술사업 빌드 머리글과 같은 모양) */
+  onConsult?: () => void
 }) {
   const { cart } = useSavedItems()
 
@@ -41,7 +44,7 @@ export default function BusinessHeader({
           to="/"
           onClick={onLogoClick}
           ariaLabel="미래에이아이랩 — 누르면 맨 위로, 맨 위에서 한 번 더 누르면 처음 선택화면으로"
-          className="min-w-0 max-w-[calc(100vw-148px)] shrink-0 sm:max-w-none"
+          className={`min-w-0 shrink-0 sm:max-w-none ${onConsult ? 'max-w-[calc(100vw-232px)]' : 'max-w-[calc(100vw-148px)]'}`}
           imgClassName="h-9 max-w-[132px] sm:h-11 sm:max-w-[196px] lg:h-12 lg:max-w-[224px]"
           taglineClassName="text-[0.64rem]! tracking-[0.14em]! sm:text-[0.7rem]! sm:tracking-[0.16em]!"
         />
@@ -64,6 +67,16 @@ export default function BusinessHeader({
               <svg viewBox="0 0 24 24" className="h-[22px] w-[22px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="9" cy="20" r="1.4" /><circle cx="17.5" cy="20" r="1.4" /><path d="M2.5 3.5h2.5l2.6 12h10.7l2.2-8.5H6" /></svg>
               <span className="absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-rose-500 px-1 text-[10px] font-black text-white">{cart.length > 99 ? '99+' : cart.length}</span>
             </Link>
+          )}
+          {onConsult && (
+            <button
+              type="button"
+              data-header-consult
+              onClick={onConsult}
+              className="inline-flex min-h-9 items-center whitespace-nowrap rounded-full bg-[#D47A4A] px-3.5 text-[0.86rem] font-bold text-[#171B20] shadow-sm transition-colors hover:bg-[#E8B89A] sm:min-h-10 sm:px-4 sm:text-[0.98rem]"
+            >
+              상담 신청
+            </button>
           )}
           {/* 헤더는 폭이 빠듯해 Primary 라벨을 줄여 쓴다 — 태블릿(lg 미만)은 '서비스 찾기', PC 는 '우리 회사에 맞는 서비스 찾기' */}
           <Link to={diagnosisHref} className="hidden items-center gap-1.5 whitespace-nowrap rounded-full bg-[#171B20] px-4 py-2 text-[1.2rem] font-semibold text-[#F4F1EC] shadow-sm transition-colors hover:bg-[#0B0E12] sm:inline-flex sm:text-[1rem]"><span className="hidden lg:inline">우리 회사에 맞는</span>서비스 찾기 <span aria-hidden className="text-[#E6C396]">→</span></Link>

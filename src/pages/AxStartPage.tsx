@@ -5,6 +5,7 @@ import LegalFooter from '../components/LegalFooter'
 import KakaoFloat from '../components/KakaoFloat'
 import SampleQuickNav from '../components/ax-showcase/SampleQuickNav'
 import BusinessHeader from '../components/business/BusinessHeader'
+import ConsultModal from '../components/ConsultModal'
 import BusinessStickyCta from '../components/business/BusinessStickyCta'
 import { AxConcerns, AxHeroV2, AxOutcome, AxSamplesBand } from '../components/ax-showcase/axHomeSections'
 import { AxCostByConsult, AxFilmCost, AxFilmIntro } from '../components/ax-showcase/AxFilms'
@@ -54,6 +55,8 @@ export default function AxStartPage() {
   const bridgeRef = useRef<HTMLDivElement>(null)
   const location = useLocation()
   const [previewDevice, setPreviewDevice] = useState<PreviewDevice | null>(null)
+  // 첫 화면 [상담 신청] — 머리글 · 히어로에서 바로 연다(대표님 방향 2026-12-20)
+  const [consultOpen, setConsultOpen] = useState(false)
   // 하단 고정 바의 '실제 AX 보기' 가 같은 패널을 열 수 있도록 상태를 여기서 관리한다
   const isPreviewEmbedded = new URLSearchParams(location.search).has('preview')
 
@@ -106,10 +109,11 @@ export default function AxStartPage() {
         isPreviewEmbedded={isPreviewEmbedded}
         onOpenPreview={openPreview}
         diagnosisHref={AX_DIAG_HREF}
+        onConsult={isPreviewEmbedded ? undefined : () => setConsultOpen(true)}
       />
 
       {/* 1. Hero — 무엇을 파는 회사인지 5초 안에 */}
-      <AxHeroV2 />
+      <AxHeroV2 onConsult={isPreviewEmbedded ? undefined : () => setConsultOpen(true)} />
 
       {/* 1-1. 고민 4개 — 영상을 보기 전에 '우리 회사 얘기'라고 느끼게(히어로와 같은 먹색). 마지막 줄이 영상 1로 넘긴다 */}
       <AxConcerns />
@@ -206,9 +210,20 @@ export default function AxStartPage() {
 
       {/* 히어로에는 버튼이 없어(문장만) 폰 첫 화면에 행동할 곳이 없었다 — 상세 안내처럼 처음부터 하단 바를 띄운다.
           히어로 아래 여백(pb-24)이 바 높이만큼 확보돼 문장이 가려지지 않는다. */}
-      <BusinessStickyCta visible={!atEnd} samplesTo={SAMPLES_PATH} onSamplesClick={() => saveBusinessReturn('samples')} diagnosisHref={AX_DIAG_HREF} />
+      <BusinessStickyCta visible={!atEnd} samplesTo={SAMPLES_PATH} onSamplesClick={() => saveBusinessReturn('samples')} diagnosisHref={AX_DIAG_HREF} onConsult={isPreviewEmbedded ? undefined : () => setConsultOpen(true)} />
 
-      {/* 이 페이지에는 상담 폼을 여는 곳이 없다(마무리는 버튼 두 개만). 상담은 카톡 버튼과 진단 결과에서 연다. */}
+      {/* 상담 폼 — 첫 화면(머리글 · 히어로)에서 연다. 그 밖의 상담은 카톡 버튼과 진단 결과에서 */}
+      <ConsultModal
+        open={consultOpen}
+        onClose={() => setConsultOpen(false)}
+        source="AX 상세페이지 (ax-start)"
+        presetService="Full AX 구축"
+        heading="대표님 회사를 알려주세요."
+        intro="우리 회사 일 중 AI로 줄일 수 있는 일과 쓸 수 있는 지원사업을 상담에서 함께 짚어 봐요."
+        submitLabel="상담 신청하기"
+        showContactMethod
+        showCompanyFields
+      />
       {previewDevice && !isPreviewEmbedded && (
         <ViewportPreview
           device={previewDevice}

@@ -112,7 +112,7 @@ export default function VentureMvpPage() {
       </header>
 
       <main className="flex-1">
-        <VentureMvpHero />
+        <VentureMvpHero onConsult={() => setConsultOpen(true)} />
         {/* 고민 5개 — 영상을 보기 전에 '우리 회사 얘기'라고 느끼게(히어로와 같은 먹색). 마지막 줄이 영상으로 넘긴다 */}
         <VentureMvpConcerns />
         <VentureMvpFilm ref={filmRef} onConsult={() => setConsultOpen(true)} samplesAnchor={VENTURE_MVP_EXAMPLES_ID} />

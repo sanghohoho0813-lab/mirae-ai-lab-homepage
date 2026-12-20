@@ -27,6 +27,7 @@ import { usePageMeta } from '../lib/pageMeta'
 import Orbit from '../components/business/VisualOrbit'
 import ClientStories from '../components/business/ClientStories'
 import CompareTable from '../components/business/CompareTable'
+import { ConsultEase, HeroGain, HeroVoice } from '../components/business/HeroConsult'
 import LineIcon from '../components/business/LineIcon'
 import ConsultModal from '../components/ConsultModal'
 import { CONSULT_TOPIC_GROUPS } from '../lib/consultApi'
@@ -208,7 +209,12 @@ export default function BusinessServicesPage() {
       <main className="relative">
       {/* ① 첫 화면 — 컨설팅 + 개발, 처음부터 끝까지. 상품은 맨 아래(#products) */}
       <section data-hero className="relative mx-auto w-full max-w-4xl px-4 pb-14 pt-10 text-center sm:px-6 sm:pb-20 sm:pt-16">
-        {/* 첫 줄부터 누구를 위한 서비스인지 못 박는다 — AX 를 대기업 얘기로 넘겨짚지 않게 */}
+        {/* 첫 화면 3가지(대표님 방향 2026-12-20): ① 대표님이 실제로 하는 말 ② 첫 상담에서 얻는 것 ③ 상담 버튼 + 부담 줄이는 한 줄 */}
+        <HeroVoice className="mb-4">
+          자금은 필요한데 <span className="whitespace-nowrap">‘어렵다’는 말만</span> 들으셨나요?
+        </HeroVoice>
+        <br />
+        {/* 누구를 위한 서비스인지 못 박는다 — AX 를 대기업 얘기로 넘겨짚지 않게 */}
         <p className="hero-anim inline-flex items-center gap-3 text-[1.01rem] font-bold text-[#343B44] sm:text-[1.1rem]">
           <span aria-hidden className="h-px w-6 shrink-0 bg-[#C99257]/70 sm:w-10" />
           {/* 한 덩어리로 묶는다 — 나누면 gap-2 가 '중소기업'과 '을' 사이에 끼어든다 */}
@@ -225,10 +231,11 @@ export default function BusinessServicesPage() {
           <br />
           회사를 성장시켜 드립니다
         </h1>
-        <p className="hero-anim mx-auto mt-5 max-w-2xl break-keep text-[1.12rem] leading-relaxed text-[#3F4752] [animation-delay:120ms] sm:text-[1.3rem]">
-          정책자금 · 인증 · 세무 컨설팅에 시스템 · 서비스 개발까지 한 팀이 맡습니다. 지금 사업과 이어지는 새 서비스(웹 · 앱)를 만드는 일부터 회사가 실제로 클 때까지, 처음부터 끝까지 곁에서 함께합니다.
-        </p>
-        <ul data-hero-points className="hero-anim mt-7 flex flex-wrap justify-center gap-2.5 [animation-delay:160ms]">
+        {/* 예전 긴 설명(컨설팅 + 개발을 한 팀이 · 처음부터 끝까지)은 아래 세 알약과 비교표가 대신한다 */}
+        <HeroGain center className="mx-auto mt-5 max-w-xl [animation-delay:120ms]">
+          지금 받을 수 있는 <b className="font-bold text-[#171B20]">자금 · 인증 · 지원금</b>과 <b className="whitespace-nowrap font-bold text-[#171B20]">준비 순서</b>를 정리해 드려요.
+        </HeroGain>
+        <ul data-hero-points className="hero-anim mt-6 flex flex-wrap justify-center gap-2.5 [animation-delay:160ms]">
           {[
             ['chart', '경영 컨설팅 9년'],
             ['code', '개발까지 직접'],
@@ -242,15 +249,18 @@ export default function BusinessServicesPage() {
             </li>
           ))}
         </ul>
-        <div className="hero-anim mt-8 flex flex-col items-center justify-center gap-3 [animation-delay:200ms] sm:flex-row">
-          <button
-            type="button"
-            data-consult-open="hero"
-            onClick={() => setConsult(true)}
-            className="inline-flex min-h-[58px] w-full max-w-xs items-center justify-center gap-2 rounded-xl bg-[#171B20] px-8 text-[1.15rem] font-black text-white transition-colors hover:bg-[#343B44] sm:w-auto"
-          >
-            상담 신청하기 <span aria-hidden className="text-[#E8B89A]">→</span>
-          </button>
+        <div className="hero-anim mt-7 flex flex-col items-center justify-center gap-3 [animation-delay:200ms] sm:flex-row sm:items-start">
+          <div className="flex w-full max-w-xs flex-col items-center gap-2 sm:w-auto">
+            <button
+              type="button"
+              data-consult-open="hero"
+              onClick={() => setConsult(true)}
+              className="inline-flex min-h-[58px] w-full items-center justify-center gap-2 rounded-xl bg-[#171B20] px-8 text-[1.15rem] font-black text-white transition-colors hover:bg-[#343B44] sm:w-auto"
+            >
+              상담 신청하기 <span aria-hidden className="text-[#E8B89A]">→</span>
+            </button>
+            <ConsultEase />
+          </div>
           <a
             href="#products"
             data-hero-products

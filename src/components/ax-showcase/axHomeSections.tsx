@@ -7,6 +7,7 @@ import { samplesHref } from '../../lib/businessRoutes'
 import { saveBusinessReturn } from '../../lib/businessServicesReturn'
 import { useReveal } from '../../lib/useReveal'
 import { ConcernList, ConcernsNext, Divider, EM, Mark, NW, OUT_BODY, OUT_LINE, bigTitle, brandCls, type Concern } from './bigStory'
+import { ConsultEase, HeroGain, HeroVoice } from '../business/HeroConsult'
 import { AX_CORE_VALUES, AX_METHOD_STEPS, AX_SELECTION_DECLINE, AX_SELECTION_PRIORITY } from '../../data/axPackages'
 
 const band = 'px-5 py-16 sm:px-6 sm:py-24'
@@ -63,7 +64,7 @@ const AX_HERO_GAINS = [
   },
 ] as const
 
-export function AxHeroV2() {
+export function AxHeroV2({ onConsult }: { onConsult?: () => void } = {}) {
   return (
     <section className="relative overflow-hidden bg-[#050B11]">
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,#050B11_0%,#111820_48%,#050B11_100%)]" />
@@ -76,10 +77,14 @@ export function AxHeroV2() {
           PC 는 3.5rem 만 덜어 제목이 경계에 살짝 걸치게 둔다.
           320px 같은 작은 화면·세로가 짧은 폰(높이 760px 이하)은 위 여백부터 줄여 한 화면에 담는다. */}
       {/* 폰에서는 하단 고정 바(약 64px)가 처음부터 떠 있으므로 아래 여백을 그만큼 더 둔다 (pb-24 / 작은 화면 pb-20) */}
-      <div className={`relative flex min-h-[calc(100svh-53px)] sm:min-h-[calc(100svh-53px-3.5rem)] w-full flex-col items-start justify-center ${wrap} px-5 pb-24 pt-12 max-[359px]:pb-20 max-[359px]:pt-7 [@media(max-height:700px)]:pb-20 [@media(max-height:700px)]:pt-7 [@media(max-width:639px)_and_(max-height:760px)]:pt-7 sm:px-6 sm:pb-12 sm:pt-14 lg:max-w-7xl`}>
+      <div className={`relative flex min-h-[calc(100svh-53px)] sm:min-h-[calc(100svh-53px-3.5rem)] w-full flex-col items-start justify-center ${wrap} px-5 pb-24 pt-6 max-[359px]:pb-20 max-[359px]:pt-7 [@media(max-height:700px)]:pb-20 [@media(max-height:700px)]:pt-7 [@media(max-width:639px)_and_(max-height:760px)]:pt-7 sm:px-6 sm:pb-12 sm:pt-14 lg:max-w-7xl`}>
         {/* 윗배지(경영컨설턴트가 설계하는 30인 미만 중소기업 맞춤 AX)는 뺐다 — 서비스 선택 화면과 헤더에서 이미 본다 */}
+        {/* 첫 화면 3가지(대표님 방향 2026-12-20): 대표님이 하는 말 한 줄 · 첫 상담에서 얻는 것 · 상담 버튼 + 부담 줄이는 한 줄 */}
+        <HeroVoice tone="dark" className="mb-4 sm:mb-0">
+          AI를 써야 할 것 같은데, <span className="whitespace-nowrap">어디부터 바꿔야 할지</span> 막막하다면
+        </HeroVoice>
         {/* 정체성 한 문장 — 모바일은 PC 대비 체감이 작지 않게 크게 유지한다 */}
-        <h1 style={{ animationDelay: '0.16s' }} className="hero-anim max-w-4xl break-keep sm:max-w-5xl text-[clamp(2.255rem,8.36vw,3.52rem)] max-[359px]:text-[2.0rem] font-black leading-[1.3] tracking-normal text-[#FAFAF8] [text-rendering:geometricPrecision] [text-shadow:0_1px_0_rgba(255,255,255,0.08),0_16px_34px_rgba(0,0,0,0.34)] sm:mt-9 sm:text-[clamp(2.75rem,5.28vw,3.96rem)] lg:max-w-none lg:text-[clamp(3.3rem,5.9vw,4.75rem)]">
+        <h1 style={{ animationDelay: '0.16s' }} className="hero-anim max-w-4xl break-keep sm:max-w-5xl text-[clamp(2.255rem,8.36vw,3.52rem)] max-[359px]:text-[2.0rem] font-black leading-[1.3] tracking-normal text-[#FAFAF8] [text-rendering:geometricPrecision] [text-shadow:0_1px_0_rgba(255,255,255,0.08),0_16px_34px_rgba(0,0,0,0.34)] sm:mt-6 sm:text-[clamp(2.75rem,5.28vw,3.96rem)] lg:max-w-none lg:text-[clamp(3.3rem,5.9vw,4.75rem)]">
           {/* PC 는 두 줄. 폰은 말 덩어리대로 나뉜다 — 가운뎃점은 앞 낱말에 붙여 두고(줄 맨 앞에 '·' 가 오지 않게),
               점 뒤(<wbr />)에서만 끊는다 */}
           <span className={NW}>정책자금·</span>
@@ -96,13 +101,13 @@ export function AxHeroV2() {
         {/* 글자가 많으면 눈에 안 들어와서(대표님 피드백), 2주 기술사업 빌드 첫 화면처럼 '짧은 한 문단 + 상자 하나' 로 둔다.
             문단: 왜(심사위원·투자자는 이미 시도하고 실제로 보여 주는 혁신기업을 더 선호한다).
             상자: 무엇을 해 주나(AI와 데이터로 일하는 회사로 → 시간·비용 ↓ · 매출 ↑ · 혁신기업으로) — 글 대신 큰 화살표로 한눈에 */}
-        <p style={{ animationDelay: '0.34s' }} className="hero-anim mt-7 max-w-3xl break-keep text-[1.22rem] font-medium leading-[1.7] text-[#E7EAEE] [@media(max-width:639px)_and_(max-height:700px)]:mt-5 max-[359px]:mt-5 max-[359px]:text-[1.08rem] sm:mt-8 sm:text-[1.4rem] lg:max-w-4xl lg:text-[1.68rem]">
+        <p style={{ animationDelay: '0.34s' }} className="hero-anim mt-5 max-w-3xl break-keep text-[1.22rem] font-medium leading-[1.7] text-[#E7EAEE] [@media(max-width:639px)_and_(max-height:700px)]:mt-5 max-[359px]:mt-5 max-[359px]:text-[1.08rem] sm:mt-8 sm:text-[1.4rem] lg:max-w-4xl lg:text-[1.68rem]">
           <span className={NW}>심사위원과 투자자는</span>{' '}
           <span className={NW}><b className="font-bold text-[#E8B89A]">이미 시도하고</b></span>{' '}
           <span className={NW}><b className="font-bold text-[#E8B89A]">실제로 보여 주는</b></span>{' '}
           <span className={NW}><b className="font-bold text-[#FAFAF8]">혁신기업</b>을</span> <span className={NW}>더 선호해요.</span>
         </p>
-        <div data-ax-hero-card style={{ animationDelay: '0.46s' }} className="hero-anim mt-7 w-full max-w-xl rounded-2xl border border-white/10 bg-white/[0.04] p-4 [@media(max-width:639px)_and_(max-height:700px)]:mt-5 [@media(max-width:639px)_and_(max-height:700px)]:py-3.5 max-[359px]:mt-5 sm:mt-8 sm:p-5 lg:max-w-[43rem] lg:p-6">
+        <div data-ax-hero-card style={{ animationDelay: '0.46s' }} className="hero-anim mt-5 w-full max-w-xl rounded-2xl border border-white/10 bg-white/[0.04] p-4 [@media(max-width:639px)_and_(max-height:700px)]:mt-5 [@media(max-width:639px)_and_(max-height:700px)]:py-3.5 max-[359px]:mt-5 sm:mt-8 sm:p-5 lg:max-w-[43rem] lg:p-6">
           <p className="break-keep text-[1.1rem] font-medium leading-snug text-slate-300 sm:text-[1.19rem] lg:text-[1.43rem]">
             <span className={NW}>대표님의 회사를</span> <span className={NW}><b className="font-bold text-[#FAFAF8]">AI와 데이터로</b></span>{' '}
             <span className={NW}>일하는 회사로</span>
@@ -117,6 +122,10 @@ export function AxHeroV2() {
             ))}
           </ul>
         </div>
+        <HeroGain tone="dark" className="mt-5 max-w-xl [animation-delay:0.52s] lg:max-w-[43rem]">
+          우리 회사 일 중 <b className="font-bold text-[#FAFAF8]">AI로 줄일 수 있는 일</b>과 <b className="font-bold text-[#FAFAF8]">쓸 수 있는 지원사업</b>을 짚어 드려요.
+        </HeroGain>
+        {onConsult && <ConsultEase tone="dark" onConsult={onConsult} buttonOnPhone={false} className="mt-4 [animation-delay:0.58s]" />}
       </div>
     </section>
   )

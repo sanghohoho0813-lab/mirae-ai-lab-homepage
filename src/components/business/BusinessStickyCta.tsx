@@ -12,6 +12,7 @@ export default function BusinessStickyCta({
   samplesTo,
   onSamplesClick,
   diagnosisHref = '/business-diagnosis',
+  onConsult,
 }: {
   visible: boolean
   onOpenSampleNav?: () => void
@@ -21,11 +22,13 @@ export default function BusinessStickyCta({
   onSamplesClick?: () => void
   /** 진단 CTA 목적지 — 트랙 페이지는 ?interest= 를 붙여 유입을 구분한다 */
   diagnosisHref?: string
+  /** 있으면(AX 페이지) 주 버튼이 [상담 신청하기] — 첫 화면에서 바로 누르게(대표님 방향 2026-12-20, 2주 기술사업 빌드 바와 같다) */
+  onConsult?: () => void
 }) {
   if (!visible) return null
   return (
     <DetailMobileBar
-      primary={{
+      primary={onConsult ? { onClick: onConsult, label: <>상담 신청하기 <span aria-hidden>→</span></> } : {
         to: diagnosisHref,
         ariaLabel: '우리 회사에 맞는 서비스 찾기',
         // 칸이 좁아 두 줄로 — 위는 작게, 아래 '서비스 찾기' 를 굵게

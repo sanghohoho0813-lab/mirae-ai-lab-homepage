@@ -5,9 +5,10 @@
 // 가격 상자(정상가 500만원 → 런칭 파트너 특가 300만원 · 선착순)는 없앴다(대표님 요청 2026-12-07) — 서비스 선택 01 카드도 같이.
 //    비용(500만원)과 심사 수수료 별도 안내는 자주 묻는 질문(data/ventureMvpFaq.ts)에 남아 있다.
 import Orbit from '../business/VisualOrbit'
+import { ConsultEase, HeroGain, HeroVoice } from '../business/HeroConsult'
 
 
-export default function VentureMvpHero() {
+export default function VentureMvpHero({ onConsult }: { onConsult?: () => void }) {
   return (
     <section data-mvp-hero className="relative overflow-hidden bg-[#171B20] text-white">
       {/* 폰: 주황빛이 좁은 화면을 다 덮지 않게 작고 옅게 · PC는 그대로 */}
@@ -18,7 +19,11 @@ export default function VentureMvpHero() {
           태블릿·PC 는 3.5rem 만 덜어 다음 구간이 경계에 살짝 걸치게. 폰은 처음부터 떠 있는 하단 바(약 64px)만큼 아래 여백을 더 둔다 */}
       <div className="relative mx-auto flex min-h-[calc(100svh-53px)] max-w-6xl flex-col justify-center px-5 pb-24 pt-9 sm:min-h-[calc(100svh-53px-3.5rem)] sm:px-6 sm:pb-16 sm:pt-14 lg:grid lg:max-w-7xl lg:grid-cols-[1.05fr_0.95fr] lg:content-center lg:items-center lg:gap-12">
         <div>
-          {/* 윗줄 배지·3단계 표시·버튼 두 개·체크 목록·작은 안내문은 뺐다(대표님 방향: 심플하게) — 상담은 머리글·폰 하단 바에서 */}
+          {/* 윗줄 배지·3단계 표시·버튼 두 개·체크 목록·작은 안내문은 뺐다(대표님 방향: 심플하게).
+              첫 화면 3가지(2026-12-20): 대표님이 하는 말 한 줄 · 첫 상담에서 얻는 것 · 작은 상담 버튼 + 부담 줄이는 한 줄 */}
+          <HeroVoice tone="dark" className="mb-5">
+            아이디어는 있는데, <span className="whitespace-nowrap">만들어 줄 사람이 없다면</span>
+          </HeroVoice>
           <h1 style={{ animationDelay: '0.16s' }} className="hero-anim break-keep text-[1.95rem] font-black leading-[1.24] tracking-tight min-[380px]:text-[2.15rem] sm:text-[2.6rem] lg:text-[3.48rem] xl:text-[3.66rem]">
             {/* 줄은 뜻 단위로 끊는다. 폰·PC(오른쪽에 화면이 있어 폭이 좁다)는 다섯 줄,
                 가운데 폭(태블릿)은 첫 두 줄을 합쳐 네 줄:
@@ -41,6 +46,11 @@ export default function VentureMvpHero() {
             9년 차 경영컨설턴트가 지금 하는 사업에서 기술사업 아이디어를 찾고, 실제로 써 볼 수 있는 첫 버전(MVP)과{' '}
             <b className="font-bold text-white">벤처기업확인 신청까지 2주 안에</b> 끝냅니다.
           </p>
+          <HeroGain tone="dark" className="mt-5 max-w-xl [animation-delay:0.4s] lg:max-w-2xl">
+            지금 사업에서 나올 수 있는 <b className="font-bold text-white">기술사업 아이디어</b>를 함께 찾아 드려요.
+          </HeroGain>
+          {/* 폰은 바로 아래 하단 고정 바에 [상담 신청하기]가 있어 작은 버튼은 숨기고 한 줄만 */}
+          {onConsult && <ConsultEase tone="dark" onConsult={onConsult} buttonOnPhone={false} className="mt-5 [animation-delay:0.46s]" />}
         </div>
 
         {/* PC 오른쪽 — 서비스 선택 01 카드와 같은 그림(벤처기업확인서 + 같은 MVP 를 띄운 폰·PC)을 고화질로.
