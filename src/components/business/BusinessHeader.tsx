@@ -79,7 +79,7 @@ export default function BusinessHeader({
             </button>
           )}
           {/* 헤더는 폭이 빠듯해 Primary 라벨을 줄여 쓴다 — 태블릿(lg 미만)은 '서비스 찾기', PC 는 '우리 회사에 맞는 서비스 찾기' */}
-          <Link to={diagnosisHref} className="hidden items-center gap-1.5 whitespace-nowrap rounded-full bg-[#171B20] px-4 py-2 text-[1.2rem] font-semibold text-[#F4F1EC] shadow-sm transition-colors hover:bg-[#0B0E12] sm:inline-flex sm:text-[1rem]"><span className="hidden lg:inline">우리 회사에 맞는</span>서비스 찾기 <span aria-hidden className="text-[#E6C396]">→</span></Link>
+          <Link to={diagnosisHref} className={`hidden items-center gap-1.5 whitespace-nowrap rounded-full bg-[#171B20] px-4 py-2 text-[1.2rem] font-semibold text-[#F4F1EC] shadow-sm transition-colors hover:bg-[#0B0E12] sm:text-[1rem] ${onConsult ? 'lg:inline-flex' : 'sm:inline-flex'}`}>{/* [상담 신청]이 함께 있으면 폭이 모자라 1536px 이상에서만 앞말을 붙인다 */}<span className={onConsult ? 'hidden 2xl:inline' : 'hidden lg:inline'}>우리 회사에 맞는</span>서비스 찾기 <span aria-hidden className="text-[#E6C396]">→</span></Link>
           {/* 화면 미리보기 — 떠다니지 않고 헤더 안, 햄버거 옆에 둔다 */}
           {!isPreviewEmbedded && (
             <button
