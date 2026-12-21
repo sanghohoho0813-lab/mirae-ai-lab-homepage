@@ -228,13 +228,17 @@ export default function HistoryNav() {
     const root = document.documentElement
     if (!visible) {
       root.style.removeProperty('--mirae-kakao-bottom')
+      root.style.removeProperty('--mirae-float-above')
       return
     }
     const above = wide ? `${24 + pillH + 10}px` : barH > 0 ? `${barH + 8 + pillH + 10}px` : `calc(env(safe-area-inset-bottom, 0px) + ${16 + pillH + 10}px)`
     const base = wide ? '24px' : 'calc(env(safe-area-inset-bottom, 0px) + 84px)'
     root.style.setProperty('--mirae-kakao-bottom', `max(${base}, ${above})`)
+    // 서비스 선택의 작은 바로가기(QuickFloat)는 알약 바로 위
+    root.style.setProperty('--mirae-float-above', above)
     return () => {
       root.style.removeProperty('--mirae-kakao-bottom')
+      root.style.removeProperty('--mirae-float-above')
     }
   }, [visible, wide, barH, pillH])
 

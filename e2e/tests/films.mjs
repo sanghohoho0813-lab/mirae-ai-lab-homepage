@@ -447,7 +447,7 @@ for (const W of [390, 1280]) {
   // 오른쪽 아래 작은 바로가기 — 상담 · 1분 진단 · 카톡(폰은 PC의 절반 크기)
   await p.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; window.scrollTo({ top: 900, behavior: 'instant' }) }); await p.waitForTimeout(500)
   const qf = await p.evaluate(() => { const n = document.querySelector('[data-quick-float]'); const dots = [...n.querySelectorAll('[data-quick-dot]')].map((d) => Math.round(d.getBoundingClientRect().width)); const r = n.getBoundingClientRect(); return { items: [...n.querySelectorAll('[data-quick]')].map((e) => e.dataset.quick), dots, op: getComputedStyle(n).opacity, right: Math.round(innerWidth - r.right), diag: n.querySelector('[data-quick="diagnosis"]').getAttribute('href') } })
-  ok(`오른쪽 아래 바로가기: 상담 · 1분 진단 · 카톡 · 동그라미 ${W < 640 ? '24px(PC의 절반)' : '52px'}`, JSON.stringify(qf.items) === '["consult","diagnosis","kakao"]' && qf.dots.every((d) => d === (W < 640 ? 24 : 52)) && qf.op === '1' && qf.right <= 24 && qf.diag === '/business-diagnosis', JSON.stringify(qf))
+  ok(`오른쪽 아래 바로가기: 상담 · 1분 진단 · 카톡 · 동그라미 ${W < 640 ? '40px(누르기 좋은 크기)' : '52px'}`, JSON.stringify(qf.items) === '["consult","diagnosis","kakao"]' && qf.dots.every((d) => d === (W < 640 ? 40 : 52)) && qf.op === '1' && qf.right <= 24 && qf.diag === '/business-diagnosis', JSON.stringify(qf))
   await p.click('[data-quick="consult"]'); await p.waitForTimeout(400)
   ok('바로가기 [상담] → 상담 신청 창', (await p.locator('[role="dialog"]').count()) >= 1)
   await p.click('[role="dialog"] [aria-label="닫기"]'); await p.waitForTimeout(400)

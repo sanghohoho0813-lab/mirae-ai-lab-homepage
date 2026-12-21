@@ -52,7 +52,8 @@ export default function ServiceBands() {
               Full AX 구축 자세히 보기
             </More>
           </div>
-          <figure className="relative mx-auto aspect-square w-[min(15rem,62vw)] lg:w-[19rem]">
+          {/* 그림은 절반 크기로(대표님 요청 2026-12-21) — 글이 주인공 */}
+          <figure className="relative mx-auto aspect-square w-[min(7.5rem,31vw)] lg:w-[9.5rem]">
             <Orbit tone="dark" shape="round" />
             <img
               src="/assets/business-services/cards/ax-visual.webp"
@@ -94,7 +95,7 @@ export default function ServiceBands() {
               2주 기술사업 빌드 자세히 보기
             </More>
           </div>
-          <figure className="relative mx-auto aspect-[10/7] w-[min(19rem,78vw)] lg:w-[26rem]">
+          <figure className="relative mx-auto aspect-[10/7] w-[min(9.5rem,39vw)] lg:w-[13rem]">
             <Orbit tone="light" shape="wide" />
             <img
               src="/assets/business-services/cards/venture-visual.webp"

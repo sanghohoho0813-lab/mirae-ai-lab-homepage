@@ -5,12 +5,12 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { consultLinks } from '../../config/businessInfo'
 
-// 폰: 동그라미 24px(PC의 절반 · 대표님 요청 2026-12-21) — 글자는 빼고 그림만, 누르는 자리는 바깥 32px.
+// 폰: 동그라미 40px(24px은 누르기 어려워 다시 키움 · 대표님 요청 2026-12-21) — 글자는 빼고 그림만, 누르는 자리는 바깥 44px.
 // PC: 52px 동그라미 안에 그림 + 작은 글자
-const ITEM = 'group grid h-8 w-8 place-items-center sm:h-auto sm:w-auto'
+const ITEM = 'group grid h-11 w-11 place-items-center sm:h-auto sm:w-auto'
 const DOT =
-  'flex h-6 w-6 flex-col items-center justify-center rounded-full shadow-md shadow-black/20 ring-1 transition-transform group-hover:-translate-y-0.5 sm:h-[3.25rem] sm:w-[3.25rem] sm:gap-0.5 sm:shadow-lg'
-const ICON = 'h-3 w-3 sm:h-[1.15rem] sm:w-[1.15rem]'
+  'flex h-10 w-10 flex-col items-center justify-center rounded-full shadow-md shadow-black/20 ring-1 transition-transform group-hover:-translate-y-0.5 sm:h-[3.25rem] sm:w-[3.25rem] sm:gap-0.5 sm:shadow-lg'
+const ICON = 'h-[1.15rem] w-[1.15rem]'
 const LABEL = 'hidden text-[0.62rem] font-bold leading-none sm:block'
 
 export default function QuickFloat({ onConsult, diagnosisHref = '/business-diagnosis' }: { onConsult: () => void; diagnosisHref?: string }) {
@@ -30,12 +30,13 @@ export default function QuickFloat({ onConsult, diagnosisHref = '/business-diagn
     }
   }, [])
 
+  // 뒤로·앞으로 알약(HistoryNav)이 떠 있으면 그 바로 위로(--mirae-float-above) — 겹치지 않게
   return (
     <nav
       data-quick-float
       aria-label="빠른 상담"
       aria-hidden={!shown}
-      className={`fixed right-2 bottom-[calc(env(safe-area-inset-bottom,0px)+0.75rem)] z-40 flex flex-col items-center gap-0.5 transition-all duration-200 sm:right-5 sm:bottom-6 ${
+      className={`fixed right-2 bottom-[var(--mirae-float-above,calc(env(safe-area-inset-bottom,0px)+0.75rem))] z-40 flex flex-col items-center gap-1 transition-all duration-200 sm:right-5 sm:bottom-[var(--mirae-float-above,1.5rem)] ${
         shown ? 'pointer-events-auto translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0'
       }`}
     >
