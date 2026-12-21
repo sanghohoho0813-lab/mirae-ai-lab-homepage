@@ -14,6 +14,7 @@
 //
 // 페이지 순서(대표님 방향 2026-12-06 — 폰 첫 화면에 상품 두 개가 너무 크게 보여서 상품은 맨 아래로):
 //   ① 첫 화면: 컨설팅에서 멈추지 않고, 본업을 넓힐 새 사업을 만들어 회사를 성장시켜 드립니다(2026-12-07: '무슨 사업?' 오해 없게 기존 사업의 확장으로)(컨설팅 + 개발, 처음부터 끝까지) + [상담 신청하기] [서비스 보기]
+//   ①-2 두 상품 핵심 메시지 한 화면씩(ServiceBands: Full AX 구축 → 2주 기술사업 빌드) — 대표님 방향 2026-12-21
 //   ② 비교표: 보통의 컨설팅 회사 · 보통의 개발사 · 미래AI랩(CompareTable)
 //   ③ 고객사 이야기(ClientStories) → ④ 서비스 고르기(01 · 02 카드, #products) → ⑤ 상담 신청(ConsultModal)
 import { useState, type ReactNode } from 'react'
@@ -21,14 +22,14 @@ import { Link } from 'react-router-dom'
 import BrandLogo from '../components/BrandLogo'
 import HeaderAccount from '../components/account/HeaderAccount'
 import LegalFooter from '../components/LegalFooter'
-import KakaoFloat from '../components/KakaoFloat'
+import QuickFloat from '../components/business/QuickFloat'
+import ServiceBands from '../components/business/ServiceBands'
 import { AX_START_PATH, BUSINESS_CHOOSER_PATH, VENTURE_MVP_PATH } from '../lib/businessRoutes'
 import { usePageMeta } from '../lib/pageMeta'
 import Orbit from '../components/business/VisualOrbit'
 import ClientStories from '../components/business/ClientStories'
 import CompareTable from '../components/business/CompareTable'
 import { ConsultEase, HeroGain, HeroVoice } from '../components/business/HeroConsult'
-import LineIcon from '../components/business/LineIcon'
 import ConsultModal from '../components/ConsultModal'
 import { CONSULT_TOPIC_GROUPS } from '../lib/consultApi'
 import { useHashScroll } from '../lib/businessPageScroll'
@@ -231,45 +232,24 @@ export default function BusinessServicesPage() {
           <br />
           회사를 성장시켜 드립니다
         </h1>
-        {/* 예전 긴 설명(컨설팅 + 개발을 한 팀이 · 처음부터 끝까지)은 아래 세 알약과 비교표가 대신한다 */}
-        <HeroGain center className="mx-auto mt-5 max-w-xl [animation-delay:120ms]">
+        {/* 첫 화면은 핵심만(대표님 방향 2026-12-21) — 세 알약은 비교표 위로, '이름 · 연락처만' 한 줄은 맨 아래 상담 구간으로 내렸다 */}
+        <HeroGain center className="mx-auto mt-6 max-w-xl [animation-delay:120ms]">
           지금 받을 수 있는 <b className="font-bold text-[#171B20]">자금 · 인증 · 지원금</b>과 <b className="whitespace-nowrap font-bold text-[#171B20]">준비 순서</b>를 정리해 드려요.
         </HeroGain>
-        <ul data-hero-points className="hero-anim mt-6 flex flex-wrap justify-center gap-2.5 [animation-delay:160ms]">
-          {[
-            ['chart', '경영 컨설팅 9년'],
-            ['code', '개발까지 직접'],
-            ['route', '처음부터 끝까지'],
-          ].map(([i, t]) => (
-            <li key={t} className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[1rem] font-semibold text-[#343B44] ring-1 ring-inset ring-[#E4DCCF] sm:text-[1.08rem]">
-              <span aria-hidden className="text-[#8A6534]">
-                <LineIcon name={i} className="h-[1.1rem] w-[1.1rem]" strokeWidth={1.8} />
-              </span>
-              {t}
-            </li>
-          ))}
-        </ul>
-        <div className="hero-anim mt-7 flex flex-col items-center justify-center gap-3 [animation-delay:200ms] sm:flex-row sm:items-start">
-          <div className="flex w-full max-w-xs flex-col items-center gap-2 sm:w-auto">
-            <button
-              type="button"
-              data-consult-open="hero"
-              onClick={() => setConsult(true)}
-              className="inline-flex min-h-[58px] w-full items-center justify-center gap-2 rounded-xl bg-[#171B20] px-8 text-[1.15rem] font-black text-white transition-colors hover:bg-[#343B44] sm:w-auto"
-            >
-              상담 신청하기 <span aria-hidden className="text-[#E8B89A]">→</span>
-            </button>
-            <ConsultEase />
-          </div>
-          <a
-            href="#products"
-            data-hero-products
-            className="inline-flex min-h-[58px] w-full max-w-xs items-center justify-center gap-2 rounded-xl border-2 border-[#171B20] bg-white px-7 text-[1.1rem] font-black text-[#171B20] transition hover:bg-[#171B20] hover:text-white sm:w-auto"
+        <div className="hero-anim mt-8 flex justify-center [animation-delay:200ms]">
+          <button
+            type="button"
+            data-consult-open="hero"
+            onClick={() => setConsult(true)}
+            className="inline-flex min-h-[58px] w-full max-w-xs items-center justify-center gap-2 rounded-xl bg-[#171B20] px-8 text-[1.15rem] font-black text-white transition-colors hover:bg-[#343B44] sm:w-auto"
           >
-            서비스 보기 <span aria-hidden>↓</span>
-          </a>
+            상담 신청하기 <span aria-hidden className="text-[#E8B89A]">→</span>
+          </button>
         </div>
       </section>
+
+      {/* ①-2 두 상품의 핵심 메시지를 한 화면씩 연달아 — Full AX 구축 → 2주 기술사업 빌드 */}
+      <ServiceBands />
 
       {/* ② 비교표 */}
       <CompareTable />
@@ -438,13 +418,15 @@ export default function BusinessServicesPage() {
               1분 진단 먼저 해 보기
             </Link>
           </div>
+          <ConsultEase tone="dark" className="mt-4" />
         </div>
       </section>
 
       </main>
 
       <LegalFooter tone="dark" />
-      <KakaoFloat />
+      {/* 오른쪽 아래 작은 바로가기 — 상담 · 1분 진단 · 카톡 */}
+      <QuickFloat onConsult={() => setConsult(true)} />
       <ConsultModal open={consult} onClose={() => setConsult(false)} source="대표님 서비스 선택" heading="상담 신청" topicGroups={CONSULT_TOPIC_GROUPS} />
     </div>
   )

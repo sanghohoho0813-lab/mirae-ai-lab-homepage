@@ -4,6 +4,8 @@
 // ⚠️ '유일 · 업계 최초 · 이런 곳은 없다' 같은 단정은 쓰지 않는다 — '보통의'와 맨 아래 한 줄(회사마다 다를 수 있음)로 일반적인 경우의 비교임을 밝힌다.
 // 폰(390px)에서도 네 칸이 한 줄에 들어가게 머리글은 짧게, 표시는 ○ · △ · ✕ 그림 + 짧은 말.
 
+import LineIcon from './LineIcon'
+
 type Mark = 'o' | 'tri' | 'x'
 const COLS = [
   { name: '보통의\n컨설팅 회사', key: 'consult' },
@@ -54,6 +56,21 @@ export default function CompareTable() {
         <p className="mx-auto mt-3 max-w-2xl break-keep text-center text-[1.08rem] leading-relaxed text-[#4B5563] sm:text-[1.2rem]">
           컨설팅과 개발을 한 팀이 함께하니, 계획이 서류로 끝나지 않고 실제 결과가 됩니다.
         </p>
+        {/* 첫 화면에 있던 세 알약 — 첫 화면은 핵심만 두고 여기로 내렸다(2026-12-21) */}
+        <ul data-hero-points className="mt-5 flex flex-wrap justify-center gap-2.5">
+          {[
+            ['chart', '경영 컨설팅 9년'],
+            ['code', '개발까지 직접'],
+            ['route', '처음부터 끝까지'],
+          ].map(([i, t]) => (
+            <li key={t} className="inline-flex items-center gap-1.5 rounded-full bg-[#FBF8F3] px-4 py-2 text-[1rem] font-semibold text-[#343B44] ring-1 ring-inset ring-[#E4DCCF] sm:text-[1.08rem]">
+              <span aria-hidden className="text-[#8A6534]">
+                <LineIcon name={i} className="h-[1.1rem] w-[1.1rem]" strokeWidth={1.8} />
+              </span>
+              {t}
+            </li>
+          ))}
+        </ul>
 
         <div className={`mt-8 overflow-x-auto rounded-2xl border ${LINE} shadow-[0_6px_24px_rgba(23,27,32,0.06)] sm:mt-10`}>
           <table data-compare-table className="w-full min-w-[21rem] table-fixed border-collapse text-left">
