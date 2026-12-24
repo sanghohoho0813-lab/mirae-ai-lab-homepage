@@ -1,0 +1,79 @@
+// 유튜브 '펭귄메이커 김팀장' 영상 — 서비스 선택 고객사 이야기 바로 아래(대표님 방향 2026-12-24: 썸네일을 올리자).
+// 썸네일은 유튜브 원본(1280×720)을 720×405로 줄여 public/assets/youtube/ 에 둔다(다른 사이트 그림을 끌어오지 않게).
+// 누르면 유튜브 새 탭. 폰은 옆으로 넘기는 한 줄(세로를 덜 차지), 넓은 화면은 세 칸.
+// ⚠️ 썸네일 글자도 사이트 표현 규칙을 따른다 — '벤처인증' · 단정적인 세금 문구가 든 썸네일은 넣지 않는다.
+import { consultLinks } from '../../config/businessInfo'
+
+const VIDEOS = [
+  { id: 'HloVuIsp8ic', title: '2027년 정책자금부터 이거 모르시면 절대 안 됩니다 · 신보 뉴본펭귄 선정 사례', time: '15:54' },
+  { id: 'tX3CMMWMrao', title: "요즘 정책자금 잘 받는 제조업체들은 '이것'이 달랐습니다 · 제조업 10곳 분석과 팁 3가지", time: '15:04' },
+  { id: 'wVKuVS5aMvo', title: "아무도 주목하지 않던 '일상의 불편함'이 비즈니스 기회가 되는 법", time: '13:37' },
+] as const
+
+export default function YoutubeVideos() {
+  return (
+    <section id="videos" data-youtube aria-labelledby="videos-title" className="border-t border-[#E7E1D8] bg-white py-14 sm:py-20">
+      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="flex items-center gap-2 text-[0.82rem] font-bold uppercase tracking-[0.22em] text-[#8A6534] sm:text-[0.86rem]">
+              <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#E0362C]" fill="currentColor" aria-hidden>
+                <path d="M21.6 7.2a2.6 2.6 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4a2.6 2.6 0 0 0-1.8 1.8C2 8.8 2 12 2 12s0 3.2.4 4.8a2.6 2.6 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3z" />
+              </svg>
+              YouTube · 펭귄메이커 김팀장
+            </p>
+            <h2 id="videos-title" className="mt-3 break-keep text-[1.7rem] font-black leading-[1.3] tracking-tight text-[#171B20] sm:text-[2.4rem]">
+              영상으로 더 자세히
+            </h2>
+          </div>
+          <a
+            href={consultLinks.youtube}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-youtube-channel
+            className="inline-flex min-h-11 items-center gap-1.5 text-[1rem] font-bold text-[#171B20] underline decoration-[#D8A871] decoration-2 underline-offset-[6px] hover:text-[#8B5A2B]"
+          >
+            채널 전체 보기 <span aria-hidden>↗</span>
+          </a>
+        </div>
+
+        <ul className="-mx-4 mt-7 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:mt-9 sm:grid sm:snap-none sm:grid-cols-3 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden">
+          {VIDEOS.map((v) => (
+            <li key={v.id} className="w-[80%] shrink-0 snap-start sm:w-auto">
+              <a
+                href={`https://www.youtube.com/watch?v=${v.id}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-youtube-video={v.id}
+                aria-label={`${v.title} (유튜브, 새 탭에서 열림)`}
+                className="group block"
+              >
+                <span className="relative block aspect-video overflow-hidden rounded-2xl bg-[#171B20] shadow-[0_10px_26px_-12px_rgba(23,27,32,0.45)] ring-1 ring-black/5">
+                  <img
+                    src={`/assets/youtube/${v.id}.jpg`}
+                    alt=""
+                    width={720}
+                    height={405}
+                    loading="lazy"
+                    decoding="async"
+                    className="block h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                  />
+                </span>
+                <span className="mt-3 block break-keep text-[1.02rem] font-bold leading-snug text-[#171B20] [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] overflow-hidden group-hover:text-[#8B5A2B] sm:text-[1.08rem]">
+                  {v.title}
+                </span>
+                {/* 썸네일 위에 재생 단추 · 시간을 얹으면 썸네일 글자를 가려서 아래 한 줄로 */}
+                <span className="mt-1.5 flex items-center gap-1.5 text-[0.9rem] font-semibold text-[#5B636D]">
+                  <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#E0362C]" fill="currentColor" aria-hidden>
+                    <path d="M21.6 7.2a2.6 2.6 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4a2.6 2.6 0 0 0-1.8 1.8C2 8.8 2 12 2 12s0 3.2.4 4.8a2.6 2.6 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3z" />
+                  </svg>
+                  유튜브에서 보기 · <span className="tabular-nums">{v.time}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}

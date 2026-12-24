@@ -24,6 +24,7 @@ import HeaderAccount from '../components/account/HeaderAccount'
 import LegalFooter from '../components/LegalFooter'
 import QuickFloat from '../components/business/QuickFloat'
 import ServiceBands from '../components/business/ServiceBands'
+import YoutubeVideos from '../components/business/YoutubeVideos'
 import { AX_START_PATH, BUSINESS_CHOOSER_PATH, VENTURE_MVP_PATH } from '../lib/businessRoutes'
 import { usePageMeta } from '../lib/pageMeta'
 import Orbit from '../components/business/VisualOrbit'
@@ -256,6 +257,9 @@ export default function BusinessServicesPage() {
 
       {/* ③ 고객사 이야기 */}
       <ClientStories />
+
+      {/* ③-2 유튜브 영상 — 펭귄메이커 김팀장(썸네일 → 유튜브 새 탭) */}
+      <YoutubeVideos />
 
       {/* ④ 서비스 고르기 — 01 · 02 카드 */}
       <section id="products" data-products aria-labelledby="products-title" className="relative scroll-mt-16 border-t border-[#E7E1D8] bg-[#F7F4EF]">
