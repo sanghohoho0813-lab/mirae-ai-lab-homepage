@@ -249,7 +249,10 @@ export default function BusinessServicesPage() {
         </div>
       </section>
 
-      {/* ①-2 두 상품의 핵심 메시지를 한 화면씩 연달아 — Full AX 구축 → 2주 기술사업 빌드 */}
+      {/* ①-2 유튜브 영상 — 첫 화면과 Full AX 사이에 작게(대표님 방향 2026-12-24) */}
+      <YoutubeVideos />
+
+      {/* ①-3 두 상품의 핵심 메시지를 한 화면씩 연달아 — Full AX 구축 → 2주 기술사업 빌드 */}
       <ServiceBands />
 
       {/* ② 비교표 */}
@@ -258,8 +261,6 @@ export default function BusinessServicesPage() {
       {/* ③ 고객사 이야기 */}
       <ClientStories />
 
-      {/* ③-2 유튜브 영상 — 펭귄메이커 김팀장(썸네일 → 유튜브 새 탭) */}
-      <YoutubeVideos />
 
       {/* ④ 서비스 고르기 — 01 · 02 카드 */}
       <section id="products" data-products aria-labelledby="products-title" className="relative scroll-mt-16 border-t border-[#E7E1D8] bg-[#F7F4EF]">
