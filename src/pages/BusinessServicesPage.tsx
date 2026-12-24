@@ -231,7 +231,8 @@ export default function BusinessServicesPage() {
           <br />
           <span className="text-[#8B5A2B]">본업을 넓힐 새 사업을 만들어</span>
           {/* 어떤 새 사업인지 — AX · 플랫폼(대표님 방향 2026-12-24). PC는 둘째 줄 끝에, 폰은 둘째 줄 아래 작게 */}
-          <span data-hero-form className="block text-[0.52em] font-extrabold tracking-normal text-[#8B5A2B]/90 lg:ml-2 lg:inline lg:align-[0.3em] lg:text-[0.42em]">
+          {' '}
+          <span data-hero-form className="block text-[0.52em] font-extrabold tracking-normal text-[#7A4E24] lg:ml-1 lg:inline lg:align-[0.3em] lg:text-[0.42em]">
             (AX · 플랫폼 형태)
           </span>
           {/* 폰은 위 작은 줄(block)이 이미 줄을 바꾸므로 PC에서만 줄바꿈 */}
