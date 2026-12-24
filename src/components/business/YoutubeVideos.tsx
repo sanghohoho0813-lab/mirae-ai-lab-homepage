@@ -1,6 +1,6 @@
 // 유튜브 '펭귄메이커 김팀장' 영상 — 서비스 선택 첫 화면 바로 아래, Full AX 화면 위에 작게(대표님 방향 2026-12-24).
 // 썸네일은 유튜브 원본(1280×720)을 720×405로 줄여 public/assets/youtube/ 에 둔다(다른 사이트 그림을 끌어오지 않게).
-// 누르면 유튜브 새 탭. 폰은 옆으로 넘기는 한 줄(세로를 덜 차지), 넓은 화면은 세 칸.
+// '영상으로 더 자세히' 제목은 뺐다(대표님 요청 2026-12-24) — 작은 꼬리표와 썸네일만. 누르면 유튜브 새 탭. 폰은 옆으로 넘기는 한 줄(세로를 덜 차지), 넓은 화면은 세 칸.
 // ⚠️ 썸네일 글자도 사이트 표현 규칙을 따른다 — '벤처인증' · 단정적인 세금 문구가 든 썸네일은 넣지 않는다.
 import { consultLinks } from '../../config/businessInfo'
 
@@ -12,19 +12,16 @@ const VIDEOS = [
 
 export default function YoutubeVideos() {
   return (
-    <section id="videos" data-youtube aria-labelledby="videos-title" className="border-t border-[#E7E1D8] bg-white py-8 sm:py-11">
+    <section id="videos" data-youtube aria-labelledby="videos-label" className="border-t border-[#E7E1D8] bg-white py-8 sm:py-11">
       <div className="mx-auto w-full max-w-4xl px-4 sm:px-6">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="flex items-center gap-2 text-[0.76rem] font-bold uppercase tracking-[0.2em] text-[#8A6534] sm:text-[0.8rem]">
+            <p id="videos-label" className="flex items-center gap-2 text-[0.76rem] font-bold uppercase tracking-[0.2em] text-[#8A6534] sm:text-[0.8rem]">
               <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#E0362C]" fill="currentColor" aria-hidden>
                 <path d="M21.6 7.2a2.6 2.6 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4a2.6 2.6 0 0 0-1.8 1.8C2 8.8 2 12 2 12s0 3.2.4 4.8a2.6 2.6 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3z" />
               </svg>
               YouTube · 펭귄메이커 김팀장
             </p>
-            <h2 id="videos-title" className="mt-1.5 break-keep text-[1.25rem] font-black leading-[1.3] tracking-tight text-[#171B20] sm:text-[1.5rem]">
-              영상으로 더 자세히
-            </h2>
           </div>
           <a
             href={consultLinks.youtube}

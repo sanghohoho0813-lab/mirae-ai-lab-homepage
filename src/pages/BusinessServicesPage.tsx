@@ -230,7 +230,12 @@ export default function BusinessServicesPage() {
           컨설팅에서 멈추지 않고,
           <br />
           <span className="text-[#8B5A2B]">본업을 넓힐 새 사업을 만들어</span>
-          <br />
+          {/* 어떤 새 사업인지 — AX · 플랫폼(대표님 방향 2026-12-24). PC는 둘째 줄 끝에, 폰은 둘째 줄 아래 작게 */}
+          <span data-hero-form className="block text-[0.52em] font-extrabold tracking-normal text-[#8B5A2B]/90 lg:ml-2 lg:inline lg:align-[0.3em] lg:text-[0.42em]">
+            (AX · 플랫폼 형태)
+          </span>
+          {/* 폰은 위 작은 줄(block)이 이미 줄을 바꾸므로 PC에서만 줄바꿈 */}
+          <br className="hidden lg:inline" />
           회사를 성장시켜 드립니다
         </h1>
         {/* 첫 화면은 핵심만(대표님 방향 2026-12-21) — 세 알약은 비교표 위로, '이름 · 연락처만' 한 줄은 맨 아래 상담 구간으로 내렸다 */}
