@@ -24,20 +24,14 @@ export function HeroVoice({ children, tone = 'light', className = '' }: { childr
   )
 }
 
-/** ② 첫 상담에서 얻는 것 */
+/** ② 상담하면 무엇을 얻는지 한 줄 — '첫 상담에서' 꼬리표는 뺐다(대표님 요청 2026-12-24) */
 export function HeroGain({ children, tone = 'light', className = '', center = false }: { children: ReactNode; tone?: Tone; className?: string; center?: boolean }) {
-  // center: 가운데 정렬 첫 화면(서비스 선택) — '첫 상담에서' 꼬리표를 위에, 문장을 아래 가운데에
   return (
     <p
       data-hero-gain
-      className={`hero-anim flex gap-2.5 break-keep ${center ? 'flex-col items-center gap-1.5 text-center' : 'items-start text-left'} text-[1.06rem] leading-relaxed sm:text-[1.2rem] ${tone === 'dark' ? 'text-slate-200' : 'text-[#343B44]'} ${className}`}
+      className={`hero-anim break-keep ${center ? 'text-center' : 'text-left'} text-[1.06rem] leading-relaxed sm:text-[1.2rem] ${tone === 'dark' ? 'text-slate-200' : 'text-[#343B44]'} ${className}`}
     >
-      <span
-        className={`${center ? '' : 'mt-[0.2em]'} shrink-0 whitespace-nowrap rounded-md px-2 py-0.5 text-[0.82em] font-black ${tone === 'dark' ? 'bg-[#D47A4A] text-[#171B20]' : 'bg-[#171B20] text-[#E6C396]'}`}
-      >
-        첫 상담에서
-      </span>
-      <span>{children}</span>
+      {children}
     </p>
   )
 }

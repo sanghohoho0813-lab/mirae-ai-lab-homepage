@@ -429,11 +429,11 @@ for (const W of [390, 1280]) {
   ok('유튜브 구간: \'영상으로 더 자세히\' 제목 없음', !(await text(p, '[data-youtube]')).includes('영상으로 더 자세히'))
   const order = await p.evaluate(() => ['[data-hero]', '[data-youtube]', '[data-band="ax"]', '[data-band="venture"]', '[data-compare]', '[data-client-stories]', '[data-products]', '[data-final-cta]'].map((s) => document.querySelector(s)?.getBoundingClientRect().top ?? -1))
   ok('순서: 첫 화면 → 유튜브 영상(작게) → Full AX → 2주 빌드 → 비교표 → 고객사 이야기 → 상품 → 상담 신청(대표님 방향 2026-12-24)', order.every((y, i) => y >= 0 && (i === 0 || y > order[i - 1])), JSON.stringify(order))
-  // 첫 화면 3가지 — 대표님이 하는 말 · 첫 상담에서 얻는 것 · 상담 버튼이 스크롤 없이 보임. 자잘한 글자(알약 · 이름·연락처만)는 아래로
-  const fold = await p.evaluate(() => { const H = innerHeight; const hero = document.querySelector('[data-hero]'); const vis = (s) => { const e = hero.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= H && r.height > 0 }; return { voice: vis('[data-hero-voice]'), h1: vis('h1'), gain: vis('[data-hero-gain]'), btn: vis('[data-consult-open="hero"]'), small: !!hero.querySelector('[data-hero-points],[data-consult-ease],[data-hero-products]'), voiceText: hero.querySelector('[data-hero-voice]')?.innerText.replace(/\s+/g, ' ').trim() } })
-  ok('첫 화면: 대표님 말 한 줄 · 제목 · 첫 상담에서 · [상담 신청하기]가 스크롤 없이 보임 · 자잘한 글자는 아래로', fold.voice && fold.h1 && fold.gain && fold.btn && !fold.small && fold.voiceText.includes('어렵다'), JSON.stringify(fold))
-  const bands = await p.evaluate(() => ['ax', 'venture'].map((k) => { const b = document.querySelector(`[data-band="${k}"]`); return { voice: !!b.querySelector('[data-hero-voice]'), gain: (b.querySelector('[data-hero-gain]') || {}).innerText?.includes('첫 상담에서'), more: b.querySelector('[data-band-more]')?.getAttribute('href') } }))
-  ok('Full AX · 2주 빌드 화면: 대표님 말 · 첫 상담에서 · 자세히 보기(각 상세 페이지)', bands[0].voice && bands[0].gain && bands[0].more === '/business-services/ax-start' && bands[1].voice && bands[1].gain && bands[1].more === '/business-services/venture-mvp', JSON.stringify(bands))
+  // 첫 화면 — 대표님이 하는 말 · 제목만(2026-12-24: '첫 상담에서' 문장 · 상담 버튼 뺌). 자잘한 글자(알약 · 이름·연락처만)는 아래로
+  const fold = await p.evaluate(() => { const H = innerHeight; const hero = document.querySelector('[data-hero]'); const vis = (s) => { const e = hero.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= H && r.height > 0 }; return { voice: vis('[data-hero-voice]'), h1: vis('h1'), gain: !!hero.querySelector('[data-hero-gain]'), btn: !!hero.querySelector('button, [data-consult-open]'), small: !!hero.querySelector('[data-hero-points],[data-consult-ease],[data-hero-products]'), voiceText: hero.querySelector('[data-hero-voice]')?.innerText.replace(/\s+/g, ' ').trim() } })
+  ok('첫 화면: 대표님 말 한 줄 · 제목이 스크롤 없이 보임 · \'첫 상담에서\' 문장 · 상담 버튼 · 자잘한 글자는 없음', fold.voice && fold.h1 && !fold.gain && !fold.btn && !fold.small && fold.voiceText.includes('어렵다'), JSON.stringify(fold))
+  const bands = await p.evaluate(() => ['ax', 'venture'].map((k) => { const b = document.querySelector(`[data-band="${k}"]`); return { voice: !!b.querySelector('[data-hero-voice]'), gain: !!b.querySelector('[data-hero-gain]'), more: b.querySelector('[data-band-more]')?.getAttribute('href') } }))
+  ok('Full AX · 2주 빌드 화면: 대표님 말 · 무엇을 얻는지 한 줄 · 자세히 보기(각 상세 페이지)', bands[0].voice && bands[0].gain && bands[0].more === '/business-services/ax-start' && bands[1].voice && bands[1].gain && bands[1].more === '/business-services/venture-mvp', JSON.stringify(bands))
   ok('세 알약은 비교표 위 · 이름 · 연락처만 한 줄은 맨 아래 상담 구간', (await p.locator('[data-compare] [data-hero-points] li').count()) === 3 && (await text(p, '[data-final-cta] [data-consult-ease]')).includes('이름 · 연락처만'))
   ok('첫 화면에는 상품 카드가 안 보임(맨 아래로 옮김)', (await p.evaluate(() => document.querySelector('[data-track="venture-mvp"]').getBoundingClientRect().top)) > (W < 768 ? 844 : 900))
   const rows = await p.evaluate(() => [...document.querySelectorAll('[data-compare-table] tbody tr')].map((tr) => [...tr.querySelectorAll('[data-mark]')].map((td) => td.dataset.mark)))
@@ -442,9 +442,7 @@ for (const W of [390, 1280]) {
   ok('비교표: 일반적인 경우라는 한 줄 · 유일·최초·없다 같은 단정 없음 · \'벤처기업확인까지\' 뺌', cmp.includes('일반적인 경우를 비교한 것') && !/유일|최초|전무|없습니다|없다/.test(cmp) && !cmp.includes('벤처기업확인까지'))
   const lab = await p.evaluate(() => { const t = document.querySelector('[data-compare-table]'); return t.querySelector('tbody th').getBoundingClientRect().width / t.getBoundingClientRect().width })
   ok(`비교표: 표 테두리 · 왼쪽 항목 칸 ${W < 640 ? '42%' : '38%'} 이하`, lab <= (W < 640 ? 0.42 : 0.38) && (await p.evaluate(() => getComputedStyle(document.querySelector('[data-compare-table]').parentElement).borderTopWidth)) !== '0px', lab.toFixed(3))
-  await p.click('[data-consult-open="hero"]'); await p.waitForTimeout(400)
-  ok('첫 화면 [상담 신청하기] → 상담 신청 창', (await p.locator('[role="dialog"]').count()) >= 1 && (await text(p, '[role="dialog"]')).includes('상담 신청'))
-  await p.click('[role="dialog"] [aria-label="닫기"]'); await p.waitForTimeout(400)
+  ok('\'첫 상담에서\' 꼬리표는 페이지 어디에도 없음(대표님 요청 2026-12-24)', !(await text(p)).includes('첫 상담에서'))
   // 유튜브 영상 — 고객사 이야기 다음 · 썸네일 3개(사이트에 둔 그림) · 유튜브 새 탭 · 채널 링크
   const yt = await p.evaluate(() => { const s = document.querySelector('[data-youtube]'); return { vids: [...s.querySelectorAll('[data-youtube-video]')].map((a) => [a.getAttribute('href'), a.getAttribute('target'), a.querySelector('img')?.getAttribute('src')]), ch: s.querySelector('[data-youtube-channel]')?.getAttribute('href') || '', text: s.innerText } })
   ok('유튜브 영상 3개: 썸네일은 사이트 그림 · 누르면 유튜브 새 탭 · 채널 전체 보기 · 벤처인증 표현 없음', yt.vids.length === 3 && yt.vids.every(([h, t, src]) => /^https:\/\/www\.youtube\.com\/watch\?v=/.test(h) && t === '_blank' && /^\/assets\/youtube\/.+\.jpg$/.test(src)) && yt.ch.includes('youtube.com/channel/') && !yt.text.includes('벤처인증'), JSON.stringify(yt.vids))
@@ -464,12 +462,12 @@ for (const W of [390, 1280]) {
   await ctx.close()
 }
 for (const W of [390, 1280]) {
-  h(`상세 페이지 첫 화면 3가지(Full AX · 2주 빌드) — 대표님 말 · 첫 상담에서 · 상담 신청 · ${W}px`)
+  h(`상세 페이지 첫 화면 3가지(Full AX · 2주 빌드) — 대표님 말 · 무엇을 얻는지 · 상담 신청 · ${W}px`)
   const { ctx, p, errs } = await newPage(b, W, W < 768 ? 844 : 900)
   for (const [u, voice] of [['/business-services/ax-start', '어디부터 바꿔야 할지'], ['/business-services/venture-mvp', '만들어 줄 사람이 없다면']]) {
     await go(p, u)
     const f = await p.evaluate(() => { const H = innerHeight; const bar = document.querySelector('[data-bottom-bar]'); const lim = bar && getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect().top : H; const vis = (s) => { const e = document.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= lim }; return { voice: vis('[data-hero-voice]'), gain: vis('[data-hero-gain]'), ease: vis('[data-consult-ease]'), voiceText: document.querySelector('[data-hero-voice]')?.innerText || '', barBtn: bar ? bar.querySelector('button')?.innerText.trim() : '' } })
-    ok(`${u}: 대표님 말 · 첫 상담에서 · '이름 · 연락처만'이 첫 화면에 보임${W < 640 ? ' · 하단 바 [상담 신청하기]' : ''}`, f.voice && f.gain && f.ease && f.voiceText.includes(voice) && (W >= 640 || f.barBtn.startsWith('상담 신청하기')), JSON.stringify(f))
+    ok(`${u}: 대표님 말 · 무엇을 얻는지 한 줄 · '이름 · 연락처만'이 첫 화면에 보임 · '첫 상담에서' 꼬리표 없음${W < 640 ? ' · 하단 바 [상담 신청하기]' : ''}`, f.voice && f.gain && f.ease && f.voiceText.includes(voice) && (W >= 640 || f.barBtn.startsWith('상담 신청하기')) && !(await text(p)).includes('첫 상담에서'), JSON.stringify(f))
     await p.click(W < 640 ? '[data-bottom-bar] button' : '[data-consult-open="hero"]'); await p.waitForTimeout(400)
     ok(`${u}: [상담 신청하기] → 상담 신청 창`, (await p.locator('[role="dialog"]').count()) >= 1)
     await p.click('[role="dialog"] [aria-label="닫기"]'); await p.waitForTimeout(300)

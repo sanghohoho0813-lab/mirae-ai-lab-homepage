@@ -30,7 +30,7 @@ import { usePageMeta } from '../lib/pageMeta'
 import Orbit from '../components/business/VisualOrbit'
 import ClientStories from '../components/business/ClientStories'
 import CompareTable from '../components/business/CompareTable'
-import { ConsultEase, HeroGain, HeroVoice } from '../components/business/HeroConsult'
+import { ConsultEase, HeroVoice } from '../components/business/HeroConsult'
 import ConsultModal from '../components/ConsultModal'
 import { CONSULT_TOPIC_GROUPS } from '../lib/consultApi'
 import { useHashScroll } from '../lib/businessPageScroll'
@@ -211,7 +211,7 @@ export default function BusinessServicesPage() {
       <main className="relative">
       {/* ① 첫 화면 — 컨설팅 + 개발, 처음부터 끝까지. 상품은 맨 아래(#products) */}
       <section data-hero className="relative mx-auto w-full max-w-4xl px-4 pb-14 pt-10 text-center sm:px-6 sm:pb-20 sm:pt-16">
-        {/* 첫 화면 3가지(대표님 방향 2026-12-20): ① 대표님이 실제로 하는 말 ② 첫 상담에서 얻는 것 ③ 상담 버튼 + 부담 줄이는 한 줄 */}
+        {/* 첫 화면은 대표님 말 한 줄 · 누구를 위한 · 제목만(대표님 방향 2026-12-24 — '첫 상담에서' 문장 · 상담 버튼 뺌. 상담은 오른쪽 아래 바로가기 · 맨 아래 상담 구간) */}
         <HeroVoice className="mb-4">
           자금은 필요한데 <span className="whitespace-nowrap">‘어렵다’는 말만</span> 들으셨나요?
         </HeroVoice>
@@ -239,20 +239,6 @@ export default function BusinessServicesPage() {
           <br className="hidden lg:inline" />
           회사를 성장시켜 드립니다
         </h1>
-        {/* 첫 화면은 핵심만(대표님 방향 2026-12-21) — 세 알약은 비교표 위로, '이름 · 연락처만' 한 줄은 맨 아래 상담 구간으로 내렸다 */}
-        <HeroGain center className="mx-auto mt-6 max-w-xl [animation-delay:120ms]">
-          지금 받을 수 있는 <b className="font-bold text-[#171B20]">자금 · 인증 · 지원금</b>과 <b className="whitespace-nowrap font-bold text-[#171B20]">준비 순서</b>를 정리해 드려요.
-        </HeroGain>
-        <div className="hero-anim mt-8 flex justify-center [animation-delay:200ms]">
-          <button
-            type="button"
-            data-consult-open="hero"
-            onClick={() => setConsult(true)}
-            className="inline-flex min-h-[58px] w-full max-w-xs items-center justify-center gap-2 rounded-xl bg-[#171B20] px-8 text-[1.15rem] font-black text-white transition-colors hover:bg-[#343B44] sm:w-auto"
-          >
-            상담 신청하기 <span aria-hidden className="text-[#E8B89A]">→</span>
-          </button>
-        </div>
       </section>
 
       {/* ①-2 유튜브 영상 — 첫 화면과 Full AX 사이에 작게(대표님 방향 2026-12-24) */}
