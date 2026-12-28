@@ -14,6 +14,8 @@ import LeadGate from '../components/diagnosis/LeadGate'
 import SubmitDoneOverlay from '../components/diagnosis/SubmitDoneOverlay'
 import { AX_FIT_INFO, getInlineFeedback, stageQuestions } from '../data/businessDiagnosisQuestions'
 import { computeAxFit } from '../lib/businessDiagnosisEngine'
+import { usePageMeta } from '../lib/pageMeta'
+import { DIAGNOSIS_META } from '../data/routeMeta'
 import { GROWTH_INTEREST_KEY, submitLead, syncSession, trackEvent } from '../lib/businessDiagnosisApi'
 import { CONSULT_INTEREST_AREAS } from '../lib/consultApi'
 import { captureUtmOnce, clearSession, loadSession, newSession, saveResultToHistory, saveSession } from '../lib/businessDiagnosisStorage'
@@ -94,8 +96,8 @@ export default function BusinessDiagnosisPage() {
     homeTimer.current = setTimeout(() => setHomeConfirm(false), 3000)
   }
 
+  usePageMeta(DIAGNOSIS_META.title, DIAGNOSIS_META.desc, DIAGNOSIS_META.path)
   useEffect(() => {
-    document.title = '1분 AX Fit | 미래AI랩'
     window.scrollTo(0, 0)
     captureUtmOnce()
     return () => {

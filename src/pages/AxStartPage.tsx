@@ -20,7 +20,9 @@ import { useHashScroll, useReturnScroll } from '../lib/businessPageScroll'
 import { saveBusinessReturn } from '../lib/businessServicesReturn'
 import { loadHistory } from '../lib/businessDiagnosisStorage'
 import { rememberInterest, withInterest } from '../lib/interestTrack'
-import { canonicalUrl } from '../lib/site'
+import { usePageMeta } from '../lib/pageMeta'
+import { AX_START_META } from '../data/routeMeta'
+import { useConsult } from '../lib/useConsult'
 
 // AX 진입 페이지 (/business-services/ax-start) — 예전 /business-services 홈을 그대로 옮겨 보존한 화면.
 // /business-services 는 이제 AX 도입 / 기술사업·MVP 를 고르는 2-Track 선택 페이지이고,
@@ -40,9 +42,6 @@ import { canonicalUrl } from '../lib/site'
 // AX 상세 안내(/business-services/ax)로 넘긴다. 03 이 "그런데 AX가 정확히 뭘까요?"로 끝나므로
 // 그 질문을 그대로 받아 상세 안내로 넘어가게 한다.
 
-const PAGE_TITLE = '미래AI랩 | 경영컨설턴트가 설계하는 30인 미만 중소기업 맞춤형 AX'
-const PAGE_DESC =
-  '정책자금·정부지원사업·투자에서 경쟁력 있는 회사로 만들어 드려요. 경영컨설턴트가 사업과 업무를 먼저 분석하고, 대표님의 회사를 AI와 데이터로 일하는 회사로 바꿔, 낭비되는 시간과 비용은 줄이고 매출은 더 끌어올릴 수 있는 혁신기업으로 만들어 드려요. 30인 미만 중소기업 맞춤형 AX 설계·구축.'
 
 // 이 트랙에서 진단으로 갈 때는 ?interest=ax 를 붙여 유입을 구분한다
 const AX_DIAG_HREF = withInterest('/business-diagnosis', 'ax')
@@ -56,32 +55,12 @@ export default function AxStartPage() {
   const location = useLocation()
   const [previewDevice, setPreviewDevice] = useState<PreviewDevice | null>(null)
   // 첫 화면 [상담 신청] — 머리글 · 히어로에서 바로 연다(대표님 방향 2026-12-20)
-  const [consultOpen, setConsultOpen] = useState(false)
+  const consult = useConsult()
   // 하단 고정 바의 '실제 AX 보기' 가 같은 패널을 열 수 있도록 상태를 여기서 관리한다
   const isPreviewEmbedded = new URLSearchParams(location.search).has('preview')
 
   // 브라우저 타이틀 / SEO — 자금조달이 아니라 "중소기업 맞춤형 AX" 가 메인으로 읽히게 한다
-  useEffect(() => {
-    document.title = PAGE_TITLE
-    const setMeta = (selector: string, attr: 'name' | 'property', key: string, content: string) => {
-      let el = document.head.querySelector<HTMLMetaElement>(selector)
-      if (!el) {
-        el = document.createElement('meta')
-        el.setAttribute(attr, key)
-        document.head.appendChild(el)
-      }
-      const prev = el.content
-      el.content = content
-      return () => { el!.content = prev }
-    }
-    const restores = [
-      setMeta('meta[name="description"]', 'name', 'description', PAGE_DESC),
-      setMeta('meta[property="og:title"]', 'property', 'og:title', PAGE_TITLE),
-      setMeta('meta[property="og:description"]', 'property', 'og:description', PAGE_DESC),
-      setMeta('meta[property="og:url"]', 'property', 'og:url', canonicalUrl(AX_START_PATH)),
-    ]
-    return () => restores.forEach((r) => r())
-  }, [])
+  usePageMeta(AX_START_META.title, AX_START_META.desc, AX_START_PATH)
 
   useReturnScroll()
   useHashScroll()
@@ -109,11 +88,11 @@ export default function AxStartPage() {
         isPreviewEmbedded={isPreviewEmbedded}
         onOpenPreview={openPreview}
         diagnosisHref={AX_DIAG_HREF}
-        onConsult={isPreviewEmbedded ? undefined : () => setConsultOpen(true)}
+        onConsult={isPreviewEmbedded ? undefined : () => consult.openFrom('머리글 상담 신청')}
       />
 
       {/* 1. Hero — 무엇을 파는 회사인지 5초 안에 */}
-      <AxHeroV2 onConsult={isPreviewEmbedded ? undefined : () => setConsultOpen(true)} />
+      <AxHeroV2 onConsult={isPreviewEmbedded ? undefined : () => consult.openFrom('첫 화면 상담 신청하기')} />
 
       {/* 1-1. 고민 4개 — 영상을 보기 전에 '우리 회사 얘기'라고 느끼게(히어로와 같은 먹색). 마지막 줄이 영상 1로 넘긴다 */}
       <AxConcerns />
@@ -210,12 +189,13 @@ export default function AxStartPage() {
 
       {/* 히어로에는 버튼이 없어(문장만) 폰 첫 화면에 행동할 곳이 없었다 — 상세 안내처럼 처음부터 하단 바를 띄운다.
           히어로 아래 여백(pb-24)이 바 높이만큼 확보돼 문장이 가려지지 않는다. */}
-      <BusinessStickyCta visible={!atEnd} samplesTo={SAMPLES_PATH} onSamplesClick={() => saveBusinessReturn('samples')} diagnosisHref={AX_DIAG_HREF} onConsult={isPreviewEmbedded ? undefined : () => setConsultOpen(true)} />
+      <BusinessStickyCta visible={!atEnd} samplesTo={SAMPLES_PATH} onSamplesClick={() => saveBusinessReturn('samples')} diagnosisHref={AX_DIAG_HREF} onConsult={isPreviewEmbedded ? undefined : () => consult.openFrom('아래 고정 바')} />
 
       {/* 상담 폼 — 첫 화면(머리글 · 히어로)에서 연다. 그 밖의 상담은 카톡 버튼과 진단 결과에서 */}
       <ConsultModal
-        open={consultOpen}
-        onClose={() => setConsultOpen(false)}
+        open={consult.open}
+        onClose={consult.close}
+        place={consult.place}
         source="AX 상세페이지 (ax-start)"
         presetService="Full AX 구축"
         heading="대표님 회사를 알려주세요."

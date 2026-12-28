@@ -21,9 +21,8 @@ import {
 } from '../data/portfolioSamples'
 import { AX_START_PATH, BUSINESS_CHOOSER_PATH, SAMPLES_PATH, VENTURE_MVP_PATH, type SampleTab } from '../lib/businessRoutes'
 import { usePageMeta } from '../lib/pageMeta'
+import { SAMPLES_META } from '../data/samplesMeta'
 
-const PAGE_TITLE = `직접 만든 샘플 화면 ${SAMPLE_TOTAL}개 | 미래AI랩`
-const PAGE_DESC = `미래AI랩이 직접 기획하고 만든 샘플 화면 ${SAMPLE_TOTAL}개를 한곳에 모았어요. 업종별 AX 화면 ${AX_PLATFORM_SAMPLES.length}개와 아이디어 MVP ${PORTFOLIO_SAMPLES.length}개를 직접 눌러 보세요.`
 
 const NEW_TAB = { target: '_blank', rel: 'noopener noreferrer' } as const
 const BTN = 'inline-flex min-h-10 w-full items-center justify-center gap-1 whitespace-nowrap rounded-lg px-2 text-[0.88rem] font-black transition-colors sm:text-[0.92rem]'
@@ -125,7 +124,7 @@ const GROUPS: { key: Exclude<SampleTab, 'all'>; label: string; short: string; ti
 const isTab = (v: string | null): v is Exclude<SampleTab, 'all'> => GROUPS.some((g) => g.key === v)
 
 export default function SamplesPage() {
-  usePageMeta(PAGE_TITLE, PAGE_DESC, SAMPLES_PATH)
+  usePageMeta(SAMPLES_META.title, SAMPLES_META.desc, SAMPLES_PATH)
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   // 탭 줄은 헤더 바로 아래에 붙는다 — 헤더 높이(폰·PC·로고 줄바꿈마다 다름)를 재서 그만큼 띄운다

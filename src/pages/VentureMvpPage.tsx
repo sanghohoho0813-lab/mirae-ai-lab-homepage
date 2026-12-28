@@ -30,11 +30,11 @@ import { BUSINESS_CHOOSER_PATH, SAMPLES_PATH, VENTURE_MVP_PATH } from '../lib/bu
 import { SAMPLE_TOTAL } from '../data/portfolioSamples'
 import { rememberInterest } from '../lib/interestTrack'
 import { usePageMeta } from '../lib/pageMeta'
+import { useConsult } from '../lib/useConsult'
+import { VENTURE_META } from '../data/routeMeta'
 import { useHashScroll, useReturnScroll } from '../lib/businessPageScroll'
 import { saveBusinessReturn } from '../lib/businessServicesReturn'
 
-const PAGE_TITLE = '기술사업 · MVP · 벤처기업확인 | 미래AI랩'
-const PAGE_DESC = `아이디어는 작동하는 웹앱 서비스로 만들어드리고, 회사는 벤처기업으로 만들어드려요. 경영컨설턴트가 기술사업 아이디어부터 MVP, 벤처기업확인 신청까지 2주 안에 함께합니다. 비용 500만원.`
 
 /** 상담 리드의 신청 경로 — consult_leads.source 와 알림 메일 제목에 그대로 들어간다 */
 const CONSULT_SOURCE = '기술사업·MVP 상세페이지 (venture-mvp)'
@@ -53,9 +53,9 @@ const STORY_IMAGES = VENTURE_MVP_IMAGES.filter((img) => img.n !== '01')
 const SHOW_STORY_IMAGES = false
 
 export default function VentureMvpPage() {
-  usePageMeta(PAGE_TITLE, PAGE_DESC, VENTURE_MVP_PATH)
+  usePageMeta(VENTURE_META.title, VENTURE_META.desc, VENTURE_MVP_PATH)
   const [atEnd, setAtEnd] = useState(false)
-  const [consultOpen, setConsultOpen] = useState(false)
+  const consult = useConsult()
   const ctaRef = useRef<HTMLDivElement>(null)
   const filmRef = useRef<VentureMvpFilmHandle>(null)
 
@@ -101,7 +101,7 @@ export default function VentureMvpPage() {
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             <button
               type="button"
-              onClick={() => setConsultOpen(true)}
+              onClick={() => consult.openFrom('머리글 상담 신청')}
               className="inline-flex min-h-9 items-center whitespace-nowrap rounded-full bg-[#171B20] px-3.5 text-[0.86rem] font-semibold text-[#F4F1EC] shadow-sm transition-colors hover:bg-[#0B0E12] sm:min-h-10 sm:px-4 sm:text-[0.98rem]"
             >
               상담 신청
@@ -112,10 +112,10 @@ export default function VentureMvpPage() {
       </header>
 
       <main className="flex-1">
-        <VentureMvpHero onConsult={() => setConsultOpen(true)} />
+        <VentureMvpHero onConsult={() => consult.openFrom('첫 화면 상담 신청하기')} />
         {/* 고민 5개 — 영상을 보기 전에 '우리 회사 얘기'라고 느끼게(히어로와 같은 먹색). 마지막 줄이 영상으로 넘긴다 */}
         <VentureMvpConcerns />
-        <VentureMvpFilm ref={filmRef} onConsult={() => setConsultOpen(true)} samplesAnchor={VENTURE_MVP_EXAMPLES_ID} />
+        <VentureMvpFilm ref={filmRef} onConsult={() => consult.openFrom('소개 영상 옆 버튼')} samplesAnchor={VENTURE_MVP_EXAMPLES_ID} />
         <VentureMvpExamples />
 
         {/* 상세 이미지 02~15 — 하나의 긴 스토리처럼 붙여서 보여준다(01 은 위 글자 히어로가 대신한다). 지금은 숨김 */}
@@ -141,7 +141,7 @@ export default function VentureMvpPage() {
                     <button
                       key={h.label}
                       type="button"
-                      onClick={() => setConsultOpen(true)}
+                      onClick={() => consult.openFrom('안내 그림 속 버튼')}
                       aria-label={h.label}
                       data-mvp-hotspot={h.action}
                       className={HOTSPOT_CLS}
@@ -183,7 +183,7 @@ export default function VentureMvpPage() {
               {/* Primary 하나만 압도적으로 — Secondary 는 아래 텍스트 링크로 위계를 낮춘다 */}
               <button
                 type="button"
-                onClick={() => setConsultOpen(true)}
+                onClick={() => consult.openFrom('맨 아래 검토받기')}
                 className="shine-cta mx-auto mt-7 flex w-full max-w-md items-center justify-center gap-2 rounded-2xl bg-[#D47A4A] px-8 py-[1.15rem] text-[1.2rem] font-black text-[#171B20] shadow-xl shadow-[#D47A4A]/25 transition-transform hover:-translate-y-0.5 hover:bg-[#E8B89A] sm:text-[1.3rem]"
               >
                 우리 회사 기준으로 검토받기 <span aria-hidden>→</span>
@@ -216,7 +216,7 @@ export default function VentureMvpPage() {
         <DetailMobileBar
           dataAttrs={{ 'data-mvp-sticky': '' }}
           primary={{
-            onClick: () => setConsultOpen(true),
+            onClick: () => consult.openFrom('아래 고정 바'),
             label: (
               <>
                 상담 신청하기 <span aria-hidden>→</span>
@@ -238,8 +238,9 @@ export default function VentureMvpPage() {
 
       {/* 사이트 공통 상담카드를 그대로 재사용 — 신청 서비스만 이미 선택된 상태로 넘긴다 */}
       <ConsultModal
-        open={consultOpen}
-        onClose={() => setConsultOpen(false)}
+        open={consult.open}
+        onClose={consult.close}
+        place={consult.place}
         source={CONSULT_SOURCE}
         presetService={PRESET_SERVICE}
         heading="대표님 회사를 알려주세요."

@@ -14,9 +14,9 @@ export default function YoutubeVideos() {
   return (
     <section id="videos" data-youtube aria-labelledby="videos-label" className="border-t border-[#E7E1D8] bg-white py-8 sm:py-11">
       <div className="mx-auto w-full max-w-4xl px-4 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 min-[360px]:flex-nowrap">
           <div>
-            <p id="videos-label" className="flex items-center gap-2 text-[0.76rem] font-bold uppercase tracking-[0.2em] text-[#8A6534] sm:text-[0.8rem]">
+            <p id="videos-label" className="flex items-center gap-2 whitespace-nowrap text-[0.76rem] font-bold uppercase tracking-[0.1em] text-[#8A6534] sm:text-[0.8rem] sm:tracking-[0.2em]">
               <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#E0362C]" fill="currentColor" aria-hidden>
                 <path d="M21.6 7.2a2.6 2.6 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4a2.6 2.6 0 0 0-1.8 1.8C2 8.8 2 12 2 12s0 3.2.4 4.8a2.6 2.6 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3z" />
               </svg>
@@ -28,7 +28,7 @@ export default function YoutubeVideos() {
             target="_blank"
             rel="noopener noreferrer"
             data-youtube-channel
-            className="inline-flex min-h-11 items-center gap-1.5 text-[0.92rem] font-bold text-[#171B20] underline decoration-[#D8A871] decoration-2 underline-offset-[6px] hover:text-[#8B5A2B]"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap text-[0.92rem] font-bold text-[#171B20] underline decoration-[#D8A871] decoration-2 underline-offset-[6px] hover:text-[#8B5A2B]"
           >
             채널 전체 보기 <span aria-hidden>↗</span>
           </a>
@@ -56,7 +56,7 @@ export default function YoutubeVideos() {
                     className="block h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                   />
                 </span>
-                <span className="mt-2 block break-keep text-[0.9rem] font-bold leading-snug text-[#171B20] [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] overflow-hidden group-hover:text-[#8B5A2B] sm:text-[0.95rem]">
+                <span className="mt-2 line-clamp-2 min-h-[2.75em] break-keep text-[0.9rem] font-bold leading-snug text-[#171B20] group-hover:text-[#8B5A2B] sm:text-[0.95rem]">
                   {v.title}
                 </span>
                 {/* 썸네일 위에 재생 단추 · 시간을 얹으면 썸네일 글자를 가려서 아래 한 줄로 */}

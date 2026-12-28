@@ -22,6 +22,7 @@ import BottomBarTint from './components/BottomBarTint'
 import AppErrorBoundary from './components/AppErrorBoundary'
 import RouteFallback from './components/RouteFallback'
 import { lazyPage, reloadOnce } from './lib/chunkRecovery'
+import { captureUtmOnce } from './lib/landing'
 import { AX_START_PATH, SHOW_AX_GUIDE, axStartHashFor } from './lib/businessRoutes'
 
 // ── 화면별 코드 분할 ─────────────────────────────────────────────────────
@@ -81,6 +82,8 @@ function AxGuideHidden() {
 
 // 뒤로·앞으로 버튼이 쓸 위치 기록 — 라우터가 첫 칸을 쓰기 전에 설치한다
 installHistoryNav()
+// 처음 들어온 곳(유튜브 · 네이버 · 카톡 …)을 첫 방문 때 한 번만 남긴다 — 상담 메일의 '들어온 곳'
+captureUtmOnce()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

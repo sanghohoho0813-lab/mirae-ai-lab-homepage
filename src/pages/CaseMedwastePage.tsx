@@ -27,6 +27,7 @@ import {
 } from '../data/caseMedwaste'
 import { AX_START_PATH } from '../lib/businessRoutes'
 import { usePageMeta } from '../lib/pageMeta'
+import { CASE_MEDWASTE_META } from '../data/routeMeta'
 import { useNotoSansKr } from '../lib/notoFont'
 
 // 브랜드 색(index.css @theme 와 같은 값)
@@ -561,11 +562,7 @@ function useFolds() {
 }
 
 export default function CaseMedwastePage() {
-  usePageMeta(
-    '부채비율 6,925% 회사가 신용보증기금 뉴본펭귄(최대 10억)에 선정되기까지 | 미래 AI 랩 고객 사례',
-    '의료폐기물 수거·운반 기업과 함께한 229일. 정책자금 두 번 거절 뒤 연구전담부서·특허 출원·벤처기업확인·직접 만든 운영 시스템으로 근거를 쌓아 신보 뉴본펭귄에 최종 선정됐습니다.',
-    CASE_MEDWASTE_PATH,
-  )
+  usePageMeta(CASE_MEDWASTE_META.title, CASE_MEDWASTE_META.desc, CASE_MEDWASTE_PATH)
   const back = `${AX_START_PATH}#real-project-1`
   const { open, toggle } = useFolds()
   const [zoom, setZoomState] = useState<Zoom>(null)

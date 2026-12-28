@@ -1,25 +1,26 @@
 // 오른쪽 아래 작은 바로가기 — 상담 신청 · 1분 진단 · 카톡(대표님 방향 2026-12-21: 아주 조그맣게 · 폰은 PC의 절반).
 // 서비스 선택 페이지는 폰 하단 고정 바가 없어 이것이 어디서든 누를 수 있는 상담 자리다.
-// 폰 첫 화면에서는 히어로의 [상담 신청하기]를 가리지 않게 조금 내린 뒤 나타나고, 맨 아래 상담 구간에서는 숨는다(KakaoFloat 와 같은 규칙).
+// 첫 화면의 [상담 신청하기] 버튼을 뺀 뒤(2026-12-24)로는 처음부터 보인다 — 폰 첫 화면에서 상담으로 가는 길이 이것뿐이라서.
+// 맨 아래 상담 구간에서는 큰 버튼과 겹치지 않게 숨는다.
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { consultLinks } from '../../config/businessInfo'
 
 // 폰: 동그라미 40px(24px은 누르기 어려워 다시 키움 · 대표님 요청 2026-12-21) — 글자는 빼고 그림만, 누르는 자리는 바깥 44px.
-// PC: 52px 동그라미 안에 그림 + 작은 글자
-const ITEM = 'group grid h-11 w-11 place-items-center sm:h-auto sm:w-auto'
+// PC: 52px 동그라미 안에 그림 + 작은 글자 · 태블릿은 폰과 같은 크기(영상 · 글을 덜 가리게)
+const ITEM = 'group grid h-11 w-11 place-items-center lg:h-auto lg:w-auto'
 const DOT =
-  'flex h-10 w-10 flex-col items-center justify-center rounded-full shadow-md shadow-black/20 ring-1 transition-transform group-hover:-translate-y-0.5 sm:h-[3.25rem] sm:w-[3.25rem] sm:gap-0.5 sm:shadow-lg'
+  'flex h-10 w-10 flex-col items-center justify-center rounded-full shadow-md shadow-black/20 ring-1 transition-transform group-hover:-translate-y-0.5 lg:h-[3.25rem] lg:w-[3.25rem] lg:gap-0.5 lg:shadow-lg'
 const ICON = 'h-[1.15rem] w-[1.15rem]'
-const LABEL = 'hidden text-[0.62rem] font-bold leading-none sm:block'
+const LABEL = 'hidden text-[0.62rem] font-bold leading-none lg:block'
 
 export default function QuickFloat({ onConsult, diagnosisHref = '/business-diagnosis' }: { onConsult: () => void; diagnosisHref?: string }) {
-  const [shown, setShown] = useState(false)
+  const [shown, setShown] = useState(true)
   useEffect(() => {
     const sync = () => {
       if (window.innerWidth >= 640) return setShown(true)
       const nearEnd = window.scrollY + window.innerHeight > document.body.scrollHeight - 900
-      setShown(window.scrollY > 260 && !nearEnd)
+      setShown(!nearEnd)
     }
     sync()
     window.addEventListener('scroll', sync, { passive: true })

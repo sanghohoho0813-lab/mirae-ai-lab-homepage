@@ -17,7 +17,7 @@
 //   ①-2 두 상품 핵심 메시지 한 화면씩(ServiceBands: Full AX 구축 → 2주 기술사업 빌드) — 대표님 방향 2026-12-21
 //   ② 비교표: 보통의 컨설팅 회사 · 보통의 개발사 · 미래AI랩(CompareTable)
 //   ③ 고객사 이야기(ClientStories) → ④ 서비스 고르기(01 · 02 카드, #products) → ⑤ 상담 신청(ConsultModal)
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import BrandLogo from '../components/BrandLogo'
 import HeaderAccount from '../components/account/HeaderAccount'
@@ -27,6 +27,8 @@ import ServiceBands from '../components/business/ServiceBands'
 import YoutubeVideos from '../components/business/YoutubeVideos'
 import { AX_START_PATH, BUSINESS_CHOOSER_PATH, VENTURE_MVP_PATH } from '../lib/businessRoutes'
 import { usePageMeta } from '../lib/pageMeta'
+import { SERVICES_META } from '../data/routeMeta'
+import { useConsult } from '../lib/useConsult'
 import Orbit from '../components/business/VisualOrbit'
 import ClientStories from '../components/business/ClientStories'
 import CompareTable from '../components/business/CompareTable'
@@ -36,9 +38,6 @@ import { CONSULT_TOPIC_GROUPS } from '../lib/consultApi'
 import { useHashScroll } from '../lib/businessPageScroll'
 import { NOTO_FONT, useNotoSansKr } from '../lib/notoFont'
 
-const PAGE_TITLE = '대표님 서비스 선택 | 미래AI랩 — 30인 미만 중소기업 AX · 기술사업·MVP'
-const PAGE_DESC =
-  '30인 미만 중소기업을 위한 AX와 기술사업을 만들어요. 아이디어는 작동하는 웹앱 서비스로, 회사는 벤처기업으로 — 2주 MVP·벤처기업확인 패키지부터, 정책자금·지원사업·투자에서 경쟁력 있는 회사로 만드는 AX 도입까지.'
 
 // "AX = 대기업" 이라는 인상을 먼저 걷어내는 자리.
 // 새로 지어낸 말은 두지 않는다 — 셋 다 이미 사이트에 있는 사실을 끌어올린 것이다.
@@ -189,12 +188,12 @@ function AxVisual() {
 }
 
 export default function BusinessServicesPage() {
-  usePageMeta(PAGE_TITLE, PAGE_DESC, BUSINESS_CHOOSER_PATH)
+  usePageMeta(SERVICES_META.title, SERVICES_META.desc, BUSINESS_CHOOSER_PATH)
   // 고객사별 자세히 보기에서 '← 고객사 이야기로' 누르면 #stories 로 돌아온다
   useHashScroll()
   // 글꼴: 노토산스(뉴본펭귄 사례 페이지와 같게 — 대표님 방향 2026-12-06)
   useNotoSansKr()
-  const [consult, setConsult] = useState(false)
+  const consult = useConsult()
 
   return (
     <div data-noto className={`relative flex min-h-dvh flex-col overflow-hidden bg-[#F7F4EF] text-[#171B20] antialiased [word-break:keep-all] ${NOTO_FONT}`}>
@@ -217,13 +216,14 @@ export default function BusinessServicesPage() {
         </HeroVoice>
         <br />
         {/* 누구를 위한 서비스인지 못 박는다 — AX 를 대기업 얘기로 넘겨짚지 않게 */}
-        <p className="hero-anim inline-flex items-center gap-3 text-[1.01rem] font-bold text-[#343B44] sm:text-[1.1rem]">
-          <span aria-hidden className="h-px w-6 shrink-0 bg-[#C99257]/70 sm:w-10" />
+        <p className="hero-anim inline-flex max-w-full items-center gap-3 text-[1.01rem] font-bold text-[#343B44] sm:text-[1.1rem]">
+          <span aria-hidden className="h-px w-6 min-w-2 bg-[#C99257]/70 sm:w-10" />
           {/* 한 덩어리로 묶는다 — 나누면 gap-2 가 '중소기업'과 '을' 사이에 끼어든다 */}
-          <span className="break-keep">
+          {/* 360px 이상은 늘 한 줄 — 글꼴이 바뀌는 순간 두 줄이 됐다 돌아오며 화면이 밀리지 않게(좁으면 양옆 선이 줄어든다) */}
+          <span className="shrink-0 break-keep max-[359px]:shrink min-[360px]:whitespace-nowrap">
             <span className="text-[#8B5A2B]">30인 미만 중소기업</span>을 위한 <span className="whitespace-nowrap">AX · 기술사업</span>
           </span>
-          <span aria-hidden className="h-px w-6 shrink-0 bg-[#C99257]/70 sm:w-10" />
+          <span aria-hidden className="h-px w-6 min-w-2 bg-[#C99257]/70 sm:w-10" />
         </p>
         {/* 폰: 컨설팅에서 멈추지 않고, / 본업을 넓힐 새 사업을 만들어 / 회사를 성장시켜 드립니다 — 세 줄이 각각 한 줄에 들어가게 화면 폭에 맞춰 줄인다 */}
         <h1 className="hero-anim mt-4 break-keep text-[clamp(1.35rem,6.9vw,2.2rem)] font-black leading-[1.25] tracking-[-0.03em] text-[#0B0E12] [animation-delay:60ms] sm:mt-5 sm:text-[3.2rem]">
@@ -402,7 +402,7 @@ export default function BusinessServicesPage() {
             <button
               type="button"
               data-consult-open="final"
-              onClick={() => setConsult(true)}
+              onClick={() => consult.openFrom('맨 아래 상담 신청하기')}
               className="shine-cta inline-flex min-h-[58px] w-full max-w-xs items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#E6C396] to-[#C99257] px-8 text-[1.15rem] font-black text-[#15110C] transition-[filter] hover:brightness-110 sm:w-auto"
             >
               상담 신청하기 <span aria-hidden>→</span>
@@ -423,8 +423,8 @@ export default function BusinessServicesPage() {
 
       <LegalFooter tone="dark" />
       {/* 오른쪽 아래 작은 바로가기 — 상담 · 1분 진단 · 카톡 */}
-      <QuickFloat onConsult={() => setConsult(true)} />
-      <ConsultModal open={consult} onClose={() => setConsult(false)} source="대표님 서비스 선택" heading="상담 신청" topicGroups={CONSULT_TOPIC_GROUPS} />
+      <QuickFloat onConsult={() => consult.openFrom('오른쪽 아래 상담 버튼')} />
+      <ConsultModal open={consult.open} onClose={consult.close} place={consult.place} source="대표님 서비스 선택" heading="상담 신청" topicGroups={CONSULT_TOPIC_GROUPS} />
     </div>
   )
 }

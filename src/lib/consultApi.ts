@@ -2,6 +2,7 @@
 // 담긴 상품·선택 옵션·진단 체크 항목 등을 context 로 함께 실어 관리자 지메일로 보냅니다.
 import { businessPackages } from '../data/businessPackages'
 import { postJson } from './apiFetch'
+import { landingLabel } from './landing'
 
 export type ConsultContextRow = { label: string; value: string }
 
@@ -164,8 +165,11 @@ export type ConsultResult = { ok: boolean; message: string }
 const SUCCESS_FALLBACK = '상담 신청이 접수되었습니다. 확인 후 빠르게 연락드리겠습니다.'
 
 export async function submitConsult(payload: ConsultPayload): Promise<ConsultResult> {
+  // 어느 채널에서 온 상담인지(유튜브 · 네이버 · 카톡 …) — 모든 상담 창이 이 함수를 거치므로 여기서 한 번만 붙인다
+  const landing = landingLabel()
   const body = {
     ...payload,
+    context: [...(payload.context ?? []), ...(landing ? [{ label: '들어온 곳', value: landing }] : [])],
     page: typeof window !== 'undefined' ? window.location.href : undefined,
   }
   // 시간 제한·오류 안내는 postJson 이 맡는다 (실패 시 사람이 읽을 한국어만 담은 ApiError)

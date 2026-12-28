@@ -81,6 +81,8 @@ export type ConsultModalProps = {
   onClose: () => void
   /** 신청 경로(이메일 제목/본문에 표시) 예: '정책자금 컨설팅', '장바구니' */
   source: string
+  /** 이 창을 연 버튼(예: '오른쪽 아래 버튼') — 화면에는 안 보이고 메일에만 '누른 버튼'으로 간다 */
+  place?: string
   /** 담긴 상품/선택 옵션/체크 항목 등 — 폼 상단에 요약 표시 + 이메일 동봉 */
   contextRows?: ConsultContextRow[]
   heading?: string
@@ -110,6 +112,7 @@ export default function ConsultModal({
   open,
   onClose,
   source,
+  place,
   contextRows = NO_CONTEXT_ROWS,
   heading = '상담 신청',
   intro = '연락처를 남겨 주시면 빠르게 연락드려요. 고르신 상품과 선택 내용도 같이 전달돼요.',
@@ -441,6 +444,7 @@ export default function ConsultModal({
       // 어느 트랙(Full AX / 기술사업·MVP)에서 온 상담인지 — 선택 페이지에서 고른 값이 여기까지 따라온다.
       // 신청 서비스를 고정한 유입에서는 source·신청 서비스가 이미 같은 말을 하므로 생략한다.
       ...((t) => (t && !presetService ? [{ label: '유입 트랙', value: INTEREST_LABEL[t] }] : []))(loadInterest()),
+      ...(place ? [{ label: '누른 버튼', value: place }] : []),
     ]
     // 신청 서비스를 고정한 유입 — 기존 jsonb(structured) 안에만 담는다(스키마 변경 없음)
     const presetStructured = presetService

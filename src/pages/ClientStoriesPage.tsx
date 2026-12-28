@@ -11,14 +11,13 @@ import { CLIENT_STORIES, EXPERT_NOTE, MORE_CASES, MORE_CASES_NOTE, PARTNER_STORI
 import StoryCard from '../components/business/StoryCard'
 import { BUSINESS_CHOOSER_PATH, CLIENT_STORIES_PATH } from '../lib/businessRoutes'
 import { usePageMeta } from '../lib/pageMeta'
+import { STORIES_META } from '../data/routeMeta'
 import { NOTO_FONT, useNotoSansKr } from '../lib/notoFont'
 
-const PAGE_TITLE = '고객사별로 자세히 | 미래AI랩 — 정책자금·인증·세무·노무·특허'
-const PAGE_DESC = '미래AI랩이 중소기업 대표님께 실제로 해 드린 일을 회사별로 모았습니다. 정책자금, 메인비즈·ISO·벤처기업확인, 연구전담부서, 세무 검토와 환급, 정관·주총, 노무, 특허 출원까지.'
 const BACK = `${BUSINESS_CHOOSER_PATH}#stories`
 
 export default function ClientStoriesPage() {
-  usePageMeta(PAGE_TITLE, PAGE_DESC, CLIENT_STORIES_PATH)
+  usePageMeta(STORIES_META.title, STORIES_META.desc, CLIENT_STORIES_PATH)
   // 글꼴: 노토산스(서비스 선택 · 뉴본펭귄 사례와 같게)
   useNotoSansKr()
   return (

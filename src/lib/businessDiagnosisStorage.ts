@@ -1,6 +1,7 @@
 // 1분 AX Fit — localStorage 저장.
 // 진행 세션(miraeBusinessDiagnosis) + 완료 결과 기록(miraeBusinessDiagnosisHistory) 분리.
 // v5(AX Fit)는 이전 종합진단(v3·v4)과 질문이 전혀 달라 호환되지 않으므로, 버전이 다르면 안전 초기화한다.
+import { captureUtmOnce, loadUtm, type StoredUtm } from './landing'
 import type { AxFitReport, DiagnosisSession, SavedResult } from '../types/businessDiagnosis'
 import { DIAGNOSIS_VERSION } from '../data/businessDiagnosisQuestions'
 
@@ -136,59 +137,5 @@ export function newSession(): DiagnosisSession {
   }
 }
 
-// ── 유입경로(UTM) — 최초 진입 1회만 저장, 이후 유지 ──
-const UTM_KEY = 'miraeBusinessDiagnosisUtm'
-
-export type StoredUtm = {
-  utmSource?: string
-  utmMedium?: string
-  utmCampaign?: string
-  utmContent?: string
-  utmTerm?: string
-  referrer?: string
-  landingPath?: string
-}
-
-export function captureUtmOnce(): StoredUtm {
-  const existing = loadUtm()
-  if (existing) return existing
-  let utm: StoredUtm = {}
-  try {
-    const q = new URLSearchParams(window.location.search)
-    const referrer = document.referrer || undefined
-    utm = {
-      utmSource: q.get('utm_source') ?? undefined,
-      utmMedium: q.get('utm_medium') ?? undefined,
-      utmCampaign: q.get('utm_campaign') ?? undefined,
-      utmContent: q.get('utm_content') ?? undefined,
-      utmTerm: q.get('utm_term') ?? undefined,
-      referrer,
-      landingPath: window.location.pathname + window.location.search,
-    }
-    // UTM 없으면 referrer 기반 분류
-    if (!utm.utmSource) {
-      if (!referrer) utm.utmSource = 'direct'
-      else {
-        try {
-          const host = new URL(referrer).hostname
-          utm.utmSource = host.includes(window.location.hostname) ? 'internal' : host || 'unknown'
-        } catch {
-          utm.utmSource = 'unknown'
-        }
-      }
-    }
-    localStorage.setItem(UTM_KEY, JSON.stringify(utm))
-  } catch {
-    /* noop */
-  }
-  return utm
-}
-
-export function loadUtm(): StoredUtm | null {
-  try {
-    const raw = localStorage.getItem(UTM_KEY)
-    return raw ? (JSON.parse(raw) as StoredUtm) : null
-  } catch {
-    return null
-  }
-}
+// ── 유입경로(UTM) — 최초 진입 1회만 저장, 이후 유지(저장 코드는 landing.ts) ──
+export { captureUtmOnce, loadUtm, type StoredUtm }

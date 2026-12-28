@@ -1,7 +1,11 @@
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { execSync } from 'node:child_process'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { ROUTE_METAS } from './src/data/routeMeta'
+import { SAMPLES_META } from './src/data/samplesMeta'
 
 // 빌드 메타데이터(배포 커밋 확인용) — HTML dataset 에 주입
 function git(cmd: string, fallback: string): string {
@@ -15,9 +19,42 @@ const BUILD_COMMIT = process.env.VERCEL_GIT_COMMIT_SHA || git('git rev-parse --s
 const BUILD_BRANCH = process.env.VERCEL_GIT_COMMIT_REF || git('git rev-parse --abbrev-ref HEAD', 'unknown')
 const BUILD_TIME = new Date().toISOString()
 
+// 주소마다 제목 · 설명이 다른 HTML — 카톡 · 문자 미리보기와 검색 로봇은 자바스크립트를 실행하지 않는다.
+// dist/index.html 을 복사해 <title> · description · og 만 바꾼 dist/<주소>/index.html 을 만든다.
+// Vercel 은 실제 파일이 있으면 rewrites 보다 먼저 내주고, 목록에 없는 주소는 지금처럼 index.html 로 간다.
+function routeHtml(): Plugin {
+  let out = 'dist'
+  const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+  const swap = (html: string, re: RegExp, to: string) => {
+    if (!re.test(html)) throw new Error(`routeHtml: index.html 에서 ${re} 를 찾지 못했습니다`)
+    return html.replace(re, () => to)
+  }
+  return {
+    name: 'route-html',
+    apply: 'build',
+    configResolved(c) {
+      out = resolve(c.root, c.build.outDir)
+    },
+    closeBundle() {
+      const base = readFileSync(join(out, 'index.html'), 'utf8')
+      for (const { path, title, desc } of [...ROUTE_METAS, SAMPLES_META]) {
+        const [t, d, url] = [esc(title), esc(desc), `https://miraeailab.com${path}`]
+        let h = swap(base, /<title>[^<]*<\/title>/, `<title>${t}</title>`)
+        h = swap(h, /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/, `<meta name="description" content="${d}" />`)
+        h = swap(h, /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/, `<meta property="og:title" content="${t}" />\n    <meta property="og:url" content="${url}" />`)
+        h = swap(h, /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/, `<meta property="og:description" content="${d}" />`)
+        h = swap(h, /<\/head>/, `  <link rel="canonical" href="${url}" />\n  </head>`)
+        const file = join(out, path, 'index.html')
+        mkdirSync(dirname(file), { recursive: true })
+        writeFileSync(file, h)
+      }
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), routeHtml()],
   define: {
     __BUILD_COMMIT__: JSON.stringify(BUILD_COMMIT),
     __BUILD_BRANCH__: JSON.stringify(BUILD_BRANCH),
