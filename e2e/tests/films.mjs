@@ -1,12 +1,12 @@
 // 영상 구간 — 컨설턴트 페이지는 '준비 중'(재생 안 함) · AX 페이지 끝 실제 프로젝트 영상 · 출시 알림 신청 폼
-import { launch, newPage, go, S, ok, h, done, text, overflow, BASE } from '../lib/qa.mjs'
+import { launch, newPage, go, S, ok, h, done, text, overflow, BASE, WIDTHS } from '../lib/qa.mjs'
 const AX = '/business-services/ax-start'
 const CASE = '/business-services/cases/medical-waste'
 const DLG = '[role="dialog"][aria-label="전체 메뉴"]'
 const size = async (p, u) => { const r = await p.request.fetch(BASE + u, { method: 'HEAD' }); return r.ok() ? Number(r.headers()['content-length'] || 0) : -r.status() }
 const b = await launch()
 
-for (const W of [390, 1280]) {
+for (const W of WIDTHS) {
   h(`컨설턴트 페이지 — 영상 '준비 중' · 출시 알림 신청 · ${W}px`)
   {
     let sent = null, sentUrl = ''
@@ -267,7 +267,7 @@ for (const W of [390, 1280]) {
     await ctx.close()
   }
 }
-for (const W of [390, 1280]) {
+for (const W of WIDTHS) {
   h(`실제 프로젝트 1편 사례 기록 — 요약은 늘 보이고 나머지는 눌러서 펼침 · 내려받기·저장소 주소·실명 없음 · ${W}px`)
   {
     const { ctx, p, errs } = await newPage(b, W, W < 768 ? 844 : 900)
@@ -388,7 +388,7 @@ for (const W of [390, 1280]) {
     await ctx.close()
   }
 }
-for (const [W, want] of [[390, 115.2], [1280, 128]]) {
+for (const [W, want] of [[390, 115.2], [1280, 128]].filter(([w]) => WIDTHS.includes(w))) {
   h(`서비스 선택 02 Full AX 구축 카드 그림: 예전보다 20% 작게(대표님 요청 2026-12-07) · ${W}px`)
   const { ctx, p, errs } = await newPage(b, W, W < 768 ? 844 : 900)
   await go(p, '/business-services')
@@ -397,7 +397,7 @@ for (const [W, want] of [[390, 115.2], [1280, 128]]) {
   ok('오류 없음', errs.length === 0, errs.join('|'))
   await ctx.close()
 }
-{
+if (WIDTHS.includes(1280)) {
   h('AX 가격은 숨김 — 상담 때 안내(대표님 요청 2026-11-30) · 2주 빌드 가격 상자도 없앰(2026-12-07)')
   const { ctx, p, errs } = await newPage(b, 1280, 900)
   const AXP = /500만원부터|1,500만원|3,000만원부터|컨설팅비 100만원|1,000,000원부터|299만원|(STEP \d[^\n]*\(\d[\d,]*만원\))/
@@ -420,7 +420,7 @@ for (const [W, want] of [[390, 115.2], [1280, 128]]) {
   ok('오류 없음', errs.length === 0, errs.join('|'))
   await ctx.close()
 }
-for (const W of [390, 1280]) {
+for (const W of WIDTHS) {
   h(`서비스 선택 페이지 순서 — 첫 화면(핵심만) → Full AX 핵심 메시지 → 2주 빌드 핵심 메시지 → 비교표 → 고객사 이야기 → 상품 01·02 → 상담 신청 · ${W}px`)
   const { ctx, p, errs } = await newPage(b, W, W < 768 ? 844 : 900)
   await go(p, '/business-services')
@@ -475,7 +475,7 @@ for (const W of [390, 1280]) {
   await p.screenshot({ path: `${S}/chooser-top-${W}.png` })
   await ctx.close()
 }
-for (const W of [390, 1280]) {
+for (const W of WIDTHS) {
   h(`상세 페이지 첫 화면 3가지(Full AX · 2주 빌드) — 대표님 말 · 무엇을 얻는지 · 상담 신청 · ${W}px`)
   const { ctx, p, errs } = await newPage(b, W, W < 768 ? 844 : 900)
   for (const [u, voice] of [['/business-services/ax-start', '어디부터 바꿔야 할지'], ['/business-services/venture-mvp', '만들어 줄 사람이 없다면']]) {
@@ -493,7 +493,7 @@ for (const W of [390, 1280]) {
   ok('오류 없음', errs.length === 0, errs.join('|'))
   await ctx.close()
 }
-for (const W of [390, 1280]) {
+for (const W of WIDTHS) {
   h(`서비스 선택 아래 고객사 이야기 — 카카오톡 · 인터뷰 · 이런 일 · 결과 가로 한 줄(천천히 왼쪽으로 흐름 · 좌우로 넘김 · 멈춤) · 첫 사례 바로 보기 · 실제 서류 · ${W}px`)
   const { ctx, p, errs } = await newPage(b, W, W < 768 ? 844 : 900)
   await go(p, '/business-services')
@@ -604,7 +604,7 @@ for (const W of [390, 1280]) {
   await p.locator('[data-client-stories]').screenshot({ path: `${S}/stories-${W}.png` })
   await ctx.close()
 }
-{
+if (WIDTHS.includes(1280)) {
   h('PC 넓은 화면(1920px): 흐르는 줄 세 개는 가운데 1400px 안에 · 겹치지 않음 · 결과 제목도 가운데 · 그림자 잘림 없음')
   const { ctx, p, errs } = await newPage(b, 1920, 1080)
   await go(p, '/business-services')
@@ -626,7 +626,7 @@ for (const W of [390, 1280]) {
   await p.locator('[data-client-stories]').screenshot({ path: `${S}/stories-1920.png` })
   await ctx.close()
 }
-for (const W of [390, 1280]) {
+for (const W of WIDTHS) {
   h(`고객사별로 자세히 보기 — 회사 카드 9개(뉴본펭귄 맨 앞 · 특장차 둘째) · 바로 가기 · 걸린 시간 없음 · 돌아가기 · ${W}px`)
   const { ctx, p, errs } = await newPage(b, W, W < 768 ? 844 : 900)
   await go(p, '/business-services')
