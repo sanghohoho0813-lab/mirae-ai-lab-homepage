@@ -15,7 +15,7 @@ npx playwright install chromium   # 이미 크롬(Chromium)이 있으면 CHROMIU
 
 ```bash
 cd e2e
-npm test                    # 전부(나란히) — 약 8분
+npm test                    # 전부(나란히) — 약 6분
 npm run test:quick          # 빠른 점검(pages · films · api) — 약 4분
 npm test -- menu            # 하나만 고르기
 BASE=https://miraeailab.com npm test -- pages   # 운영 사이트를 그대로 점검

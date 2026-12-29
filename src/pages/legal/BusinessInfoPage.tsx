@@ -30,7 +30,7 @@ export default function BusinessInfoPage() {
       }
     >
       <div className="mt-6">
-        <LegalTable head={['항목', '내용']} rows={rows} />
+        <LegalTable label="사업자정보 표" head={['항목', '내용']} rows={rows} />
       </div>
 
       <div className="mt-8 rounded-2xl border border-slate-200 bg-slate-50 p-5 text-[0.95rem] leading-relaxed text-slate-600">

@@ -38,7 +38,7 @@ function escapeHtml(v: string): string {
 const INTEREST_GROUPS: Array<{ no: number; title: string; hint?: string; color: string; items: string[] }> = [
   { no: 1, title: '연 2%대 · 최대 10억 — 성장자금이 필요하다면', color: '#2563eb', items: ['정책자금'] },
   { no: 2, title: '정부지원사업 · 정부지원금을 놓치고 있다면', color: '#0284c7', items: ['정부지원사업', 'R&D 과제', '고용지원금'] },
-  { no: 3, title: '외부에서 볼 때 좋은 회사로 보이고 싶다면', color: '#059669', items: ['벤처기업 인증', '기업부설연구소', '이노비즈 인증', '메인비즈 인증', 'ISO 인증'] },
+  { no: 3, title: '외부에서 볼 때 좋은 회사로 보이고 싶다면', color: '#059669', items: ['벤처기업확인', '기업부설연구소', '이노비즈 인증', '메인비즈 인증', 'ISO 인증'] },
   { no: 4, title: '사람을 뽑고, 오래 다니게 하고 싶다면', color: '#d97706', items: ['사내(공동)근로복지기금'] },
   { no: 5, title: '일하는 방식을 바꾸고 싶다면', color: '#ea580c', items: ['AX 풀 패키지', '소형 업무자동화', '사업화 아이디어 MVP', '반응형 홈페이지'] },
   { no: 6, title: '세금을 줄이고 회사 자산을 정리하고 싶다면', hint: '세무사 등 각 분야 전문가와 함께 검토', color: '#7c3aed', items: ['가지급금 정리', '이익잉여금 처분', '가업승계 증여특례', '배우자 증여 이익소각'] },

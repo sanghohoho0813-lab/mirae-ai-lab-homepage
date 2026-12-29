@@ -14,6 +14,8 @@ export const OUT = join(ROOT, '.out')
 mkdirSync(OUT, { recursive: true })
 export const S = OUT
 export const BASE = process.env.BASE || 'http://127.0.0.1:4580'
+/** 볼 화면 폭 — run.mjs 가 오래 걸리는 테스트를 폰(W=390) · PC(W=1280)로 나눠 나란히 돌린다 */
+export const WIDTHS = process.env.W ? [Number(process.env.W)] : [390, 1280]
 export let pass = 0, fail = 0
 export const ok = (n, c, x = '') => { c ? pass++ : fail++; console.log(`  ${c ? '✓' : '✗'} ${n}${x ? ' — ' + x : ''}`) }
 export const h = (t) => console.log(`\n■ ${t}`)

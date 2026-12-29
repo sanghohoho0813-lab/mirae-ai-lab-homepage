@@ -47,7 +47,7 @@ export default function YoutubeVideos() {
               >
                 <span className="relative block aspect-video overflow-hidden rounded-xl bg-[#171B20] shadow-[0_8px_18px_-10px_rgba(23,27,32,0.45)] ring-1 ring-black/5">
                   <img
-                    src={`/assets/youtube/${v.id}.jpg`}
+                    src={`/assets/youtube/${v.id}.webp`}
                     alt=""
                     width={720}
                     height={405}

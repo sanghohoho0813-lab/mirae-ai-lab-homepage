@@ -49,7 +49,7 @@ export default function BusinessHeader({
           taglineClassName="text-[0.64rem]! tracking-[0.14em]! sm:text-[0.7rem]! sm:tracking-[0.16em]!"
         />
         {/* 헤더 폭이 빠듯해 xl 이상에서 핵심 3개만 보인다. 나머지는 햄버거 메뉴에 있다. */}
-        <nav className="hidden shrink-0 items-center gap-6 whitespace-nowrap text-[0.98rem] font-medium text-[#4A535D] xl:flex">
+        <nav aria-label="주요 메뉴" className="hidden shrink-0 items-center gap-6 whitespace-nowrap text-[0.98rem] font-medium text-[#4A535D] xl:flex">
           {navLinks.map((l) => (
             <Link key={l.href} to={l.href} className="relative py-1 transition-colors after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-[#C99257] after:transition-transform hover:text-[#0B0E12] hover:after:scale-x-100">
               {l.label}

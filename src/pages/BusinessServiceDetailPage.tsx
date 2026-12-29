@@ -228,7 +228,7 @@ export default function BusinessServiceDetailPage() {
       )}
       <p className={`text-center text-4xl font-black tracking-tight sm:text-5xl ${priceColor}`}>{displayPrice}</p>
       {pkg.priceNote && <p className="mt-1.5 text-center text-sm font-medium text-slate-500">{pkg.priceNote}</p>}
-      {!consult && <p className="mt-1.5 text-center text-sm font-semibold text-blue-600">💳 카드 무이자 할부 가능</p>}
+      {!consult && paymentsEnabled && <p className="mt-1.5 text-center text-sm font-semibold text-blue-600">💳 카드 무이자 할부 가능</p>}
       <div className="mt-5">
         <BuyButtons />
       </div>

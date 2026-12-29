@@ -86,6 +86,8 @@ export default function ServiceBands() {
             <Orbit tone="dark" shape="round" />
             <img
               src="/assets/business-services/cards/ax-visual.webp"
+              srcSet="/assets/business-services/cards/ax-visual-sm.webp 360w, /assets/business-services/cards/ax-visual.webp 560w"
+              sizes="(min-width: 1024px) 152px, 120px"
               alt="AX 깃발을 단 회사 건물과 성장 화살표 — 정책자금·정부지원사업·투자연계"
               width={560}
               height={533}
@@ -126,6 +128,8 @@ export default function ServiceBands() {
             <Orbit tone="light" shape="wide" />
             <img
               src="/assets/business-services/cards/venture-visual.webp"
+              srcSet="/assets/business-services/cards/venture-visual-sm.webp 450w, /assets/business-services/cards/venture-visual.webp 600w"
+              sizes="(min-width: 1024px) 208px, 152px"
               alt="벤처기업확인서 예시와, 같은 MVP 를 띄운 스마트폰·PC 화면(미래AI랩 자체 데모)"
               width={600}
               height={389}

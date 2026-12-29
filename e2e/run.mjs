@@ -1,5 +1,5 @@
 // 회귀 테스트 실행기 — 배포될 결과물을 빌드해 띄우고(이미 4580 에 뭔가 떠 있으면 그대로 사용) 테스트를 나란히 돌린 뒤 합계를 보여 준다.
-//   npm test                  → 전부 — 약 8분
+//   npm test                  → 전부 — 약 6분
 //   npm test -- pages films   → 고른 것만
 //   BASE=https://miraeailab.com npm test -- pages   → 운영 사이트를 그대로 점검(서버를 띄우지 않음)
 import { spawn } from 'node:child_process'
@@ -14,6 +14,7 @@ const REPO = dirname(HERE)
 const OUT = join(HERE, '.out')
 const ALL = ['menu', 'films', 'pages', 'hydrate', 'a11y', 'consult', 'auth', 'seo', 'api'] // 오래 걸리는 것부터 — 나란히 돌릴 때 빨리 끝난다
 const TS = ['api', 'seo'] // 브라우저 없이 도는 것(tsx)
+const SPLIT = ['menu', 'pages'] // 오래 걸려 폰 · PC 를 나눠 나란히 돌리는 것
 const SELF = [...TS, 'hydrate', 'auth'] // 스스로 빌드하거나 서버가 필요 없는 것
 const pick = process.argv.slice(2).filter((a) => !a.startsWith('-'))
 const tests = pick.length ? ALL.filter((t) => pick.includes(t)) : ALL
@@ -39,20 +40,22 @@ if (tests.some((t) => !SELF.includes(t)) && !(await up())) {
 }
 
 const results = []
-const queue = [...tests]
+const queue = tests.flatMap((t) => (SPLIT.includes(t) ? [[t, 390], [t, 1280]] : [[t]]))
 const started = Date.now()
 await Promise.all(Array.from({ length: Math.max(1, Math.min(4, cpus().length)) }, async () => {
-  for (let t; (t = queue.shift()); ) {
+  for (let job; (job = queue.shift()); ) {
+    const [t, W] = job
+    const name = W ? `${t}-${W}` : t
     const file = join(HERE, `tests/${t}.${TS.includes(t) ? 'mts' : 'mjs'}`)
-    const { code, buf } = await run(TS.includes(t) ? 'npx' : 'node', TS.includes(t) ? ['tsx', file] : [file], { env: { ...process.env, BASE } })
-    writeFileSync(join(OUT, `${t}.log`), buf)
+    const { code, buf } = await run(TS.includes(t) ? 'npx' : 'node', TS.includes(t) ? ['tsx', file] : [file], { env: { ...process.env, BASE, ...(W && { W: String(W) }) } })
+    writeFileSync(join(OUT, `${name}.log`), buf)
     const m = buf.match(/통과 (\d+) · 실패 (\d+)/g)?.pop()?.match(/(\d+)/g) || ['0', '1']
-    const r = { t, pass: +m[0], fail: +m[1] || (code ? 1 : 0) }
+    const r = { pass: +m[0], fail: +m[1] || (code ? 1 : 0) }
     results.push(r)
     // 실패한 줄은 어느 구간인지와 함께, 자세한 것은 .out/<이름>.log 에
     let head = ''
     const bad = buf.split('\n').flatMap((l) => { if (l.startsWith('■')) head = l; return /^\s*✗/.test(l) ? [`    ${head} ${l.trim().slice(0, 500)}`] : [] })
-    console.log(`${r.fail ? '✗' : '✓'} ${t.padEnd(7)} 통과 ${r.pass} · 실패 ${r.fail} · ${Math.round((Date.now() - started) / 1000)}초${bad.length ? '\n' + bad.join('\n') : r.fail ? '\n' + buf.slice(-1500) : ''}`)
+    console.log(`${r.fail ? '✗' : '✓'} ${name.padEnd(10)} 통과 ${r.pass} · 실패 ${r.fail} · ${Math.round((Date.now() - started) / 1000)}초${bad.length ? '\n' + bad.join('\n') : r.fail ? '\n' + buf.slice(-1500) : ''}`)
   }
 }))
 server?.close()

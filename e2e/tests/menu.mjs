@@ -1,5 +1,5 @@
 // 햄버거 메뉴 전체 점검 — 항목 순서 · 실제 이동 · 구간 위치(헤더에 안 가림) · 뒤로가기 · 닫기 · 상담 창 · 로그인 연결
-import { launch, newPage, go, S, ok, h, done } from '../lib/qa.mjs'
+import { launch, newPage, go, S, ok, h, done, WIDTHS } from '../lib/qa.mjs'
 const VMP = '/business-services/venture-mvp', AX = '/business-services/ax-start', SMP = '/business-services/samples', CH = '/business-services'
 const BIZ = [
   ['01', '서비스 선택', [['2주 기술사업 빌드', VMP], ['Full AX 구축', AX], ['두 서비스 비교하기', CH], ['직접 만든 샘플 22개', SMP]]],
@@ -87,7 +87,7 @@ async function clickThrough(b, W, start, groupNo, label, to) {
 }
 
 const b = await launch()
-for (const W of [390, 1280]) {
+for (const W of WIDTHS) {
   // ── 대표님 메뉴 ──
   h(`대표님 메뉴 구성 · ${W}px`)
   {

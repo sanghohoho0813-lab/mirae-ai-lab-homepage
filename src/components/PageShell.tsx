@@ -33,7 +33,7 @@ export default function PageShell({
       <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:px-6 sm:py-4">
           <BrandMark />
-          <nav className="flex shrink-0 items-center gap-2 text-sm font-medium sm:gap-3">
+          <nav aria-label="주요 메뉴" className="flex shrink-0 items-center gap-2 text-sm font-medium sm:gap-3">
             <Link to="/" className="hidden text-slate-600 transition-colors hover:text-slate-900 sm:inline">
               홈
             </Link>

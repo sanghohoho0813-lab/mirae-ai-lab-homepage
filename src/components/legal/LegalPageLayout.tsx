@@ -169,9 +169,9 @@ export function LegalList({ items, ordered = false }: { items: React.ReactNode[]
 }
 
 /** 본문 공용 — 표 (개인정보 처리위탁·수집항목 등) */
-export function LegalTable({ head, rows }: { head: string[]; rows: React.ReactNode[][] }) {
+export function LegalTable({ head, rows, label = '표' }: { head: string[]; rows: React.ReactNode[][]; /** 화면 읽기 프로그램이 읽는 표 이름 — 한 페이지에 표가 둘 이상이면 서로 다르게 */ label?: string }) {
   return (
-    <div tabIndex={0} role="region" aria-label="표 (옆으로 넘겨 보기)" className="mt-3 overflow-x-auto">
+    <div tabIndex={0} role="region" aria-label={`${label} (옆으로 넘겨 보기)`} className="mt-3 overflow-x-auto">
       <table className="w-full min-w-[420px] border-collapse text-[0.92rem]">
         <thead>
           <tr className="bg-slate-100 text-left">

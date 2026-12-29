@@ -7,7 +7,8 @@ import { useEffect, useRef, useState } from 'react'
 import type { AxV2Industry } from '../../data/axIndustryShowcaseV2'
 import AxPhotoSwipe, { type AxPswpSlide } from '../ax/AxPhotoSwipe'
 
-export default function AxFiveStageViewer({ industry }: { industry: AxV2Industry }) {
+/** heading: 바로 위 제목이 h2 면 'h3', h3 이면 'h4'(기본) — 제목 단계를 건너뛰지 않게 */
+export default function AxFiveStageViewer({ industry, heading: Title = 'h4' }: { industry: AxV2Industry; heading?: 'h3' | 'h4' }) {
   const [idx, setIdx] = useState(0)
   const [pswpOpen, setPswpOpen] = useState(false)
   const touchX = useRef<number | null>(null)
@@ -126,7 +127,7 @@ export default function AxFiveStageViewer({ industry }: { industry: AxV2Industry
         <p className="text-[1.1rem] sm:text-[1.3rem] font-black tracking-tight text-teal-300">
           {cur.no}단계 · {cur.label}
         </p>
-        <h4 className="mt-1.5 break-keep text-[1.39rem] font-black leading-snug text-white sm:text-[1.755rem]">{cur.title}</h4>
+        <Title className="mt-1.5 break-keep text-[1.39rem] font-black leading-snug text-white sm:text-[1.755rem]">{cur.title}</Title>
         <p className="mt-2 max-w-3xl break-keep text-[1.2rem] leading-relaxed text-slate-300 sm:text-[1.495rem]">{cur.desc}</p>
         {cur.chips.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-1.5">

@@ -104,7 +104,7 @@ export default function AxIndustryDetailPage() {
             단계를 누르면 그림과 설명이 바뀌고, 그림을 누르면 크게 볼 수 있어요.
           </p>
           <div className="mt-4">
-            <AxFiveStageViewer industry={industry} />
+            <AxFiveStageViewer industry={industry} heading="h3" />
           </div>
         </div>
       </section>
@@ -124,7 +124,7 @@ export default function AxIndustryDetailPage() {
           </h2>
           <div className="mt-4 grid gap-3 lg:grid-cols-2">
             {industry.ideas.map((idea) => (
-              <AxBusinessIdeaCard key={idea.no} idea={idea} industryName={industry.displayName} industrySlug={industry.slug} variant="full" />
+              <AxBusinessIdeaCard key={idea.no} heading="h3" idea={idea} industryName={industry.displayName} industrySlug={industry.slug} variant="full" />
             ))}
           </div>
         </div>

@@ -1,5 +1,5 @@
 // 전 페이지 점검 — 오류(스크립트·콘솔) · 못 받은 파일 · 깨진 이미지 · 가로 넘침 · 맨 아래 바탕색(시스템 바 띠)이 화면 맨 아래 색과 같은지
-import { launch, newPage, go, ok, h, done, BASE } from '../lib/qa.mjs'
+import { launch, newPage, go, ok, h, done, BASE, WIDTHS } from '../lib/qa.mjs'
 const ROUTES = (process.env.ROUTES || `/ /consultants /login /signup /forgot-password /business-services /business-services/ax-start /business-services/venture-mvp /business-services/samples /business-services/samples?tab=ax /business-services/cases/medical-waste /business-services/stories /business-services/all /business-diagnosis /terms /privacy /refund-policy /business-info
 /business-services/employment-subsidy /business-services/venture-innovation /business-services/ai-ax-system /business-services/ax-full-package /business-services/rnd-center /business-services/growth-roadmap-package
 /ax-industries/manufacturing /ax-industries/beauty /ax-industries/healthcare /ax-industries/hair-salon /business-services/ax /business-services/funding-consulting /mypage /my-tools /no-such-page`).split(/\s+/).filter(Boolean)
@@ -22,7 +22,7 @@ const probe = () => {
   const lum = (got[0] * 0.299 + got[1] * 0.587 + got[2] * 0.114) / 255
   return { same, want: want.slice(0, 3).join(','), got: got.slice(0, 3).join(','), lum }
 }
-for (const W of [390, 1280]) {
+for (const W of WIDTHS) {
   h(`${W}px`)
   for (const r of ROUTES) {
     // 개발 서버는 처음 보는 화면의 부품을 준비하며 페이지를 한 번 새로고침할 때가 있다 — 그때는 한 번 더 확인한다
@@ -78,7 +78,7 @@ for (const [r, W, l] of tops) if (['/', '/consultants'].includes(r) && W === 390
 // 업종 페이지의 사진 크게 보기 — 확대 도구는 처음 누를 때 받는다
 if (!process.env.ROUTES) {
   h('업종 사진 크게 보기')
-  for (const W of [390, 1280]) {
+  for (const W of WIDTHS) {
     const { ctx, p, errs } = await newPage(b, W, W < 768 ? 844 : 900)
     await go(p, '/ax-industries/beauty')
     const open = () => p.getByRole('button', { name: /화면 크게 보기/ }).click()

@@ -300,7 +300,7 @@ function App() {
       <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <BrandLogo to="/" imgClassName="h-9 max-w-[168px] sm:h-11 sm:max-w-[204px]" />
-          <nav className="hidden items-center gap-7 text-base font-medium text-slate-600 lg:flex">
+          <nav aria-label="주요 메뉴" className="hidden items-center gap-7 text-base font-medium text-slate-600 lg:flex">
             {navItems.map((item) => (
               <a key={item.href} href={item.href} className="transition-colors hover:text-slate-900">
                 {item.label}
@@ -704,7 +704,7 @@ function App() {
             <p className="max-w-md text-base leading-relaxed text-[#5E6670]">
               MIRAE AI LAB OS — 여러 고객사의 일을 한 화면에서 챙기는 컨설턴트 운영 OS예요.
             </p>
-            <nav className="-my-2.5 flex flex-wrap gap-x-6 text-base font-medium text-slate-600">
+            <nav aria-label="이 페이지 바로 가기" className="-my-2.5 flex flex-wrap gap-x-6 text-base font-medium text-slate-600">
               <Link to="/business-services" className="inline-flex min-h-11 items-center transition-colors hover:text-slate-900">대표님용 경영지원</Link>
               {navItems.map((item) => (
                 <a key={item.href} href={item.href} className="-mx-1.5 inline-flex min-h-11 items-center px-1.5 transition-colors hover:text-slate-900">

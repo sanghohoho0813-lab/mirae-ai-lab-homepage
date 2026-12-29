@@ -12,19 +12,22 @@ export default function AxBusinessIdeaCard({
   variant = 'compact',
   /** 상세페이지 안에서는 '더 알아보기'가 같은 페이지를 다시 가리키므로 숨긴다 */
   showDetailLink = true,
+  heading: Title = 'h4',
 }: {
   idea: AxV2Idea
   industryName: string
   industrySlug: string
   variant?: 'compact' | 'full'
   showDetailLink?: boolean
+  /** 바로 위 제목이 h2 면 'h3', h3 이면 'h4'(기본) — 제목 단계를 건너뛰지 않게 */
+  heading?: 'h3' | 'h4'
 }) {
   const [open, setOpen] = useState(variant === 'full')
 
   return (
     <article className="flex flex-col rounded-2xl border border-white/12 bg-white/[0.04] p-4 sm:p-5">
       <p className="text-[1.1rem] sm:text-[1.3rem] font-black tracking-tight text-amber-300">AX 확장 예시 {idea.no}</p>
-      <h4 className="mt-1.5 break-keep text-[1.39rem] font-black leading-snug text-white sm:text-[1.872rem]">{idea.name}</h4>
+      <Title className="mt-1.5 break-keep text-[1.39rem] font-black leading-snug text-white sm:text-[1.872rem]">{idea.name}</Title>
       <p className="mt-2 break-keep text-[1.17rem] leading-relaxed text-slate-300 sm:text-[1.469rem]">{idea.problem}</p>
 
       {/* 새로운 매출구조 — 접힘 상태에서도 보인다 */}
