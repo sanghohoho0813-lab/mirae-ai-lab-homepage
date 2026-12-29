@@ -286,7 +286,7 @@ export default function FundingConsultingDetailPage() {
           {/* 로고는 좁은 화면에서 줄어들 수 있게(min-w-0 + max-w + truncate), 우측 버튼은 줄어들지 않게(shrink-0) */}
           <BrandLogo
             to="/business-services"
-            className="min-w-0 max-w-[calc(100vw-190px)] sm:max-w-none"
+            className="min-w-0 max-w-[calc(100vw-190px)] shrink! sm:max-w-none"
             imgClassName="h-9 max-w-[150px] sm:h-11 sm:max-w-[196px] lg:h-12 lg:max-w-[224px]"
             taglineClassName="text-[0.64rem]! tracking-[0.14em]! sm:text-[0.7rem]! sm:tracking-[0.16em]!"
           />

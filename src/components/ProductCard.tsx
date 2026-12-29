@@ -1,7 +1,7 @@
 // 서비스몰형 상품 카드 — 카드 전체가 상세페이지 링크. 찜·장바구니는 상품명 위(우측),
 // 결제/상담은 상세페이지 상단 CTA 에서 진행. 썸네일은 문구가 가려지지 않게 오버레이 없이 깨끗하게.
 // 모바일 2열(2x2) 그리드 우선 — 좁은 폭에서도 글자가 잘리지 않게 기본 크기를 작게, sm 이상에서 확대.
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import BusinessServiceVisual from './BusinessServiceVisual'
 import { categoryToneClass, packageBanner, type BusinessPackage } from '../data/businessPackages'
@@ -130,13 +130,21 @@ export default function ProductCard({ pkg, wide = false }: { pkg: BusinessPackag
         )}
 
         {/* 상품명 + 한줄 소개 */}
-        <h3 className={`line-clamp-2 text-[1.02rem] font-extrabold leading-snug tracking-tight text-slate-900 sm:line-clamp-1 sm:text-[1.35rem] ${flagship ? 'mt-1' : 'mt-2 sm:mt-3'}`}>{pkg.name}</h3>
+        <h3 className={`line-clamp-2 [overflow-wrap:anywhere] text-[1.02rem] font-extrabold leading-snug tracking-tight text-slate-900 sm:line-clamp-1 sm:text-[1.35rem] ${flagship ? 'mt-1' : 'mt-2 sm:mt-3'}`}>{pkg.name}</h3>
         <p className="mt-1 line-clamp-2 text-[0.82rem] leading-relaxed text-slate-500 sm:mt-1.5 sm:text-[0.98rem]">{pkg.short}</p>
 
         {/* 가격 존 — 가격 강조 (결제/상담 구분 배지는 노출하지 않음) */}
         <div className="mt-2.5 sm:mt-3.5">
           <div className="flex items-baseline gap-1.5">
-            <span className={`font-black tracking-tight ${pkg.priceType === 'consult' ? 'text-[1.2rem] text-slate-700 sm:text-[1.6rem]' : flagship ? 'text-[1.35rem] text-amber-700 sm:text-[1.85rem]' : 'text-[1.35rem] text-slate-900 sm:text-[1.85rem]'}`}>{priceText}</span>
+            <span className={`font-black tracking-tight ${pkg.priceType === 'consult' ? 'text-[1.2rem] text-slate-700 sm:text-[1.6rem]' : flagship ? 'text-[1.35rem] text-amber-700 sm:text-[1.85rem]' : 'text-[1.35rem] text-slate-900 sm:text-[1.85rem]'}`}>
+              {/* 폰 글자를 크게 쓰면 칸보다 길어진다 — 잘리지 않고 '원' 부터 다음 줄로 */}
+              {priceText.split(/(?=원)/).map((t, i) => (
+                <Fragment key={i}>
+                  {i > 0 && <wbr />}
+                  {t}
+                </Fragment>
+              ))}
+            </span>
           </div>
           {pkg.priceHighlight && <p className="mt-1 text-[0.8rem] font-bold leading-snug text-rose-600 sm:mt-1.5 sm:text-[0.9rem]">{formatKoreanMoney(pkg.priceHighlight)}</p>}
         </div>
@@ -153,7 +161,7 @@ export default function ProductCard({ pkg, wide = false }: { pkg: BusinessPackag
                   <path d="M2.5 6.4l2.4 2.4L9 3.2" />
                 </svg>
               </span>
-              <span>{h}</span>
+              <span className="min-w-0 [overflow-wrap:anywhere]">{h}</span>
             </li>
           ))}
         </ul>

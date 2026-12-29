@@ -56,7 +56,7 @@ export default function AxFiveStageViewer({ industry, heading: Title = 'h4' }: {
               }`}
             >
               <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[1.1rem] sm:text-[1.3rem] font-black ${on ? 'bg-slate-900/15 text-slate-900' : 'bg-white/10 text-slate-300'}`}>{s.no}</span>
-              <span className="truncate">{s.label}</span>
+              <span className="min-w-0 break-keep">{s.label}</span>
             </button>
           )
         })}

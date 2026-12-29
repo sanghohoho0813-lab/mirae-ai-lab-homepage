@@ -219,14 +219,14 @@ export default function BusinessServicesPage() {
         </HeroVoice>
         <br />
         {/* 누구를 위한 서비스인지 못 박는다 — AX 를 대기업 얘기로 넘겨짚지 않게 */}
-        <p className="hero-anim inline-flex max-w-full items-center gap-3 text-[1.01rem] font-bold text-[#343B44] sm:text-[1.1rem]">
-          <span aria-hidden className="h-px w-6 min-w-2 bg-[#C99257]/70 sm:w-10" />
+        <p className="hero-anim inline-flex max-w-full items-center gap-3 max-[399px]:gap-1.5 text-[1.01rem] font-bold text-[#343B44] sm:text-[1.1rem]">
+          <span aria-hidden className="h-px w-6 min-w-1 shrink-[999] bg-[#C99257]/70 sm:w-10" />
           {/* 한 덩어리로 묶는다 — 나누면 gap-2 가 '중소기업'과 '을' 사이에 끼어든다 */}
-          {/* 360px 이상은 늘 한 줄 — 글꼴이 바뀌는 순간 두 줄이 됐다 돌아오며 화면이 밀리지 않게(좁으면 양옆 선이 줄어든다) */}
-          <span className="shrink-0 break-keep max-[359px]:shrink min-[360px]:whitespace-nowrap">
+          {/* 양옆 선이 먼저 줄어 한 줄을 지키고(글꼴이 바뀔 때 화면이 밀리지 않게), 폰 글자를 크게 쓰는 분에게만 두 줄이 된다 */}
+          <span className="max-w-[calc(100%-20px)] shrink-0 break-keep">
             <span className="text-[#8B5A2B]">30인 미만 중소기업</span>을 위한 <span className="whitespace-nowrap">AX · 기술사업</span>
           </span>
-          <span aria-hidden className="h-px w-6 min-w-2 bg-[#C99257]/70 sm:w-10" />
+          <span aria-hidden className="h-px w-6 min-w-1 shrink-[999] bg-[#C99257]/70 sm:w-10" />
         </p>
         {/* 폰: 컨설팅에서 멈추지 않고, / 본업을 넓힐 새 사업을 만들어 / 회사를 성장시켜 드립니다 — 세 줄이 각각 한 줄에 들어가게 화면 폭에 맞춰 줄인다 */}
         <h1 className="hero-anim mt-4 break-keep text-[clamp(1.35rem,6.9vw,2.2rem)] font-black leading-[1.25] tracking-[-0.03em] text-[#0B0E12] [animation-delay:60ms] sm:mt-5 sm:text-[3.2rem]">

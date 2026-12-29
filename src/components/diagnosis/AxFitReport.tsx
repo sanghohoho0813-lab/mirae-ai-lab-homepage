@@ -92,7 +92,7 @@ function FocusCard({ items, note }: { items: Report['focus']; note?: string }) {
     <section className="mt-8 print:break-inside-avoid">
       <p className={`${eyebrow} text-[#94602F]`}>대표님 상황에 맞춰</p>
       <h2 className={h2Cls}>상담에서 같이 준비할 것</h2>
-      <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+      <ul className="mt-4 grid gap-2 sm:grid-cols-2 sm:[&>*:last-child:nth-child(odd)]:col-span-2">
         {items.map((f) => (
           <li key={f.title} className="rounded-2xl border border-[#EBDCCB] bg-[#FBF7F2] px-4 py-3.5">
             <p className="text-[0.98rem] font-black text-slate-900">{f.title}</p>

@@ -9,7 +9,7 @@ function BrandMark() {
   return (
     <BrandLogo
       to="/"
-      className="min-w-0 max-w-[calc(100vw-200px)] sm:max-w-none"
+      className="min-w-0 max-w-[calc(100vw-200px)] shrink! sm:max-w-none"
       imgClassName="h-9 max-w-[150px] sm:h-11 sm:max-w-[204px]"
       taglineClassName="text-[0.64rem]! tracking-[0.14em]! sm:text-[0.7rem]! sm:tracking-[0.16em]!"
     />

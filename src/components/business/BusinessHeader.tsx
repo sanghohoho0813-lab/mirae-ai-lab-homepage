@@ -44,9 +44,9 @@ export default function BusinessHeader({
           to="/"
           onClick={onLogoClick}
           ariaLabel="미래에이아이랩 — 누르면 맨 위로, 맨 위에서 한 번 더 누르면 처음 선택화면으로"
-          className={`min-w-0 shrink-0 sm:max-w-none ${onConsult ? 'max-w-[calc(100vw-232px)]' : 'max-w-[calc(100vw-148px)]'}`}
+          className={`min-w-0 shrink! sm:max-w-none ${onConsult ? 'max-w-[calc(100vw-232px)]' : 'max-w-[calc(100vw-148px)]'}`}
           imgClassName="h-9 max-w-[132px] sm:h-11 sm:max-w-[196px] lg:h-12 lg:max-w-[224px]"
-          taglineClassName="text-[0.64rem]! tracking-[0.14em]! sm:text-[0.7rem]! sm:tracking-[0.16em]!"
+          taglineClassName="text-[0.64rem]! tracking-[0.14em]! max-[374px]:tracking-[0.04em]! sm:text-[0.7rem]! sm:tracking-[0.16em]!"
         />
         {/* 헤더 폭이 빠듯해 xl 이상에서 핵심 3개만 보인다. 나머지는 햄버거 메뉴에 있다. */}
         <nav aria-label="주요 메뉴" className="hidden shrink-0 items-center gap-6 whitespace-nowrap text-[0.98rem] font-medium text-[#4A535D] xl:flex">

@@ -94,6 +94,34 @@ if (!process.env.ROUTES && WIDTHS.some((w) => w >= 1024)) {
     await ctx.close()
   }
 }
+// 폰 글자를 130% 로 키워 쓰는 분 — 옆으로 밀리지 않고, 아래 버튼 줄 · 가격이 칸 밖으로 나가지 않는다
+if (!process.env.ROUTES && WIDTHS.includes(390)) {
+  h('큰 글씨(130%)')
+  for (const r of ['/business-services', '/business-services/ax-start', '/business-services/venture-innovation', '/business-services/all', '/signup']) {
+    const { ctx, p } = await newPage(b, 360, 780)
+    await go(p, r)
+    await p.addStyleTag({ content: 'html{-webkit-text-size-adjust:130%!important;text-size-adjust:130%!important}' })
+    await p.waitForTimeout(300)
+    const bad = await p.evaluate(() => {
+      const out = [], W = document.documentElement.clientWidth
+      if (document.documentElement.scrollWidth > W) out.push('옆으로 ' + (document.documentElement.scrollWidth - W) + 'px')
+      // 카드 배경 장식은 일부러 칸 밖까지 퍼진다 — 글자가 든 것만 잰다
+      for (const e of document.querySelectorAll('[data-bottom-bar] a, [data-bottom-bar] button, main a[href^="/business-services/"]')) {
+        const right = e.getBoundingClientRect().right
+        const walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT)
+        for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+          const r = document.createRange()
+          r.selectNodeContents(n)
+          const q = r.getBoundingClientRect()
+          if (n.data.trim() && q.width && q.right > right + 1) out.push(n.data.trim().slice(0, 30))
+        }
+      }
+      return out
+    })
+    ok(`${r}: 글자를 키워도 넘치지 않음`, bad.length === 0, bad.join(' / '))
+    await ctx.close()
+  }
+}
 // 업종 페이지의 사진 크게 보기 — 확대 도구는 처음 누를 때 받는다
 if (!process.env.ROUTES) {
   h('업종 사진 크게 보기')

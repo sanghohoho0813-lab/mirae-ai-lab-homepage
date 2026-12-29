@@ -45,7 +45,7 @@ export default function BusinessCatalogPage() {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2.5 sm:px-5">
           <BrandLogo
             to="/business-services"
-            className="min-w-0 max-w-[calc(100vw-190px)] sm:max-w-none"
+            className="min-w-0 max-w-[calc(100vw-190px)] shrink! sm:max-w-none"
             imgClassName="h-9 max-w-[150px] sm:h-11 sm:max-w-[196px]"
             taglineClassName="text-[0.64rem]! tracking-[0.14em]! sm:text-[0.7rem]! sm:tracking-[0.16em]!"
           />

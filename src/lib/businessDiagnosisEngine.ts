@@ -190,7 +190,7 @@ export function computeAxFit(answers: DiagnosisAnswers): AxFitReport {
   // 비용·정산 안내 — 영상 2편과 같은 말로
   const deferred = budget === 'afterFunding' || reasonsPicked.includes('fund') || reasonsPicked.includes('grant')
   const paymentNote =
-    '금액은 시작 기준이에요. 범위는 상담에서 정하고, 자금 승인 여부와 관계없이 진행 정도에 따라 정산해요.' +
+    '비용과 범위는 상담에서 함께 정하고, 자금 승인 여부와 관계없이 진행 정도에 따라 정산해요.' +
     (deferred ? ' 자금 흐름이 부담되면 착수금으로 시작하고, 개발비는 자금이 들어온 뒤 후불로 정산할 수도 있어요.' : '')
 
   // 권장 방향 + 다음 행동 (시작 상품 기준)

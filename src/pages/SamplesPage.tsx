@@ -25,7 +25,7 @@ import { SAMPLES_META } from '../data/samplesMeta'
 
 
 const NEW_TAB = { target: '_blank', rel: 'noopener noreferrer' } as const
-const BTN = 'inline-flex min-h-10 w-full items-center justify-center gap-1 whitespace-nowrap rounded-lg px-2 text-[0.88rem] font-black transition-colors sm:text-[0.92rem]'
+const BTN = 'inline-flex min-h-10 w-full items-center justify-center gap-1 break-keep rounded-lg px-2 text-center text-[0.88rem] leading-tight font-black transition-colors sm:text-[0.92rem]'
 const BTN_MAIN = `${BTN} bg-[#171B20] text-white hover:bg-[#343B44]`
 const BTN_SUB = `${BTN} border border-[#D9DDE2] bg-white text-[#171B20] hover:border-[#D47A4A]/60 hover:text-[#A84F26]`
 

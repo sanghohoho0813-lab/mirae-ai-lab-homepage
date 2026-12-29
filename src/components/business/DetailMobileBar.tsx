@@ -10,7 +10,7 @@ import { HistoryNavInline } from '../HistoryNav'
 type Action = { label: ReactNode; ariaLabel?: string } & ({ to: string } | { onClick: () => void; to?: never })
 
 const BTN =
-  'flex min-h-12 min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-xl px-1.5 text-[0.82rem] font-bold shadow-sm transition-colors min-[380px]:px-2 min-[380px]:text-[0.9rem] min-[420px]:text-[0.96rem]'
+  'flex min-h-12 min-w-0 items-center justify-center gap-1 break-keep text-center leading-tight rounded-xl px-1.5 text-[0.82rem] font-bold shadow-sm transition-colors min-[380px]:px-2 min-[380px]:text-[0.9rem] min-[420px]:text-[0.96rem]'
 const PRIMARY = `${BTN} flex-[1.3_1_0%] bg-[#D47A4A] text-[#171B20] hover:bg-[#E8B89A]`
 const SECONDARY = `${BTN} flex-[1_1_0%] bg-[#171B20] text-white hover:bg-[#343B44]`
 
