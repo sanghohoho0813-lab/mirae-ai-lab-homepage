@@ -14,7 +14,7 @@ export default function AxBusinessExpansion({ industryName, inBox = false }: { i
       <ol className="mt-4 flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:items-stretch">
         {AX_V2_EXPANSION_FLOW.map((step, i) => (
           <li key={step} className="flex items-center gap-2 sm:flex-1 sm:min-w-[9.5rem]">
-            <div className="flex w-full items-center gap-2 rounded-xl border border-white/12 bg-slate-950/40 px-3 py-2.5">
+            <div className="flex w-full items-center gap-2 rounded-xl border border-white/12 bg-slate-950/40 px-3 py-2.5 sm:h-full sm:flex-col sm:items-start sm:py-3">
               <span aria-hidden className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[1.1rem] sm:text-[1.3rem] font-black ${i === AX_V2_EXPANSION_FLOW.length - 1 ? 'bg-amber-400 text-slate-900' : 'bg-white/10 text-teal-200'}`}>
                 {i + 1}
               </span>

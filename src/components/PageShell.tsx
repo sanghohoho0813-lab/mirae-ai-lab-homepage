@@ -29,7 +29,7 @@ export default function PageShell({
   children: ReactNode
 }) {
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 antialiased [word-break:keep-all]">
+    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased [word-break:keep-all]">
       <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:px-6 sm:py-4">
           <BrandMark />
@@ -42,7 +42,7 @@ export default function PageShell({
         </div>
       </header>
 
-      <main className={`mx-auto max-w-6xl px-5 sm:px-6 ${compact ? 'py-8 sm:py-10' : 'py-12 sm:py-16'}`}>
+      <main className={`mx-auto w-full max-w-6xl flex-1 px-5 sm:px-6 ${compact ? 'py-8 sm:py-10' : 'py-12 sm:py-16'}`}>
         <div className={compact ? 'mx-auto w-full max-w-[520px] text-center' : 'max-w-3xl'}>
           <h1 className={`font-bold tracking-tight text-slate-900 [word-break:keep-all] ${compact ? 'text-[1.6rem] leading-snug sm:text-3xl' : 'text-3xl sm:text-4xl'}`}>
             {title}

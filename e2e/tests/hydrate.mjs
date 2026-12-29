@@ -177,7 +177,12 @@ try {
   h('한 번 내려 본 뒤에도 자리 이동이 그대로 된다')
   const y = (p) => p.evaluate(() => Math.round(scrollY))
   const topOf = (p, id) => p.evaluate((i) => Math.round(document.getElementById(i)?.getBoundingClientRect().top ?? 9999), id)
-  const down = async (p, n) => { await p.mouse.move(180, 400); for (let i = 0; i < n; i++) { await p.mouse.wheel(0, 500); await p.waitForTimeout(50) } await p.waitForTimeout(250); return y(p) }
+  const down = async (p, n) => { await p.mouse.move(180, 400); for (let i = 0; i < n; i++) { await p.mouse.wheel(0, 500); await p.waitForTimeout(50) }
+    // 붐비면 바퀴 굴림이 늦게 따라온다 — 0.5초 동안 그대로일 때의 자리를 잰다
+    let at = -1, still = 0
+    for (let i = 0; i < 60 && still < 5; i++) { await p.waitForTimeout(100); const now = await y(p); still = now === at ? still + 1 : 0; at = now }
+    return at
+  }
   // 화면에 보이게 하지 않고 누른다(보이게 하려고 옮기면 자리가 바뀐다)
   const tap = async (p, sel) => { await p.locator(sel).first().evaluate((e) => e.click()); await p.waitForTimeout(900) }
   // 화면이 바뀔 때까지 기다렸다가(붐비면 1초를 넘는다) 자리를 재고, 조금 뒤 다시 재서 도로 밀리지 않는지도 본다

@@ -75,6 +75,25 @@ for (const W of WIDTHS) {
 }
 // 어두운 첫 화면은 띠도 어둡게(녹화에서 문제였던 곳)
 for (const [r, W, l] of tops) if (['/', '/consultants'].includes(r) && W === 390) ok(`${r} ${W}px: 첫 화면 맨 아래 띠가 어두움`, l < 0.2, l.toFixed(2))
+// 상품 페이지 — PC 에서는 넓게 펴져 첫 화면에 제목 · 가격 · 신청 버튼이 함께 보이고, 카드 줄에 빈칸이 남지 않는다
+if (!process.env.ROUTES && WIDTHS.some((w) => w >= 1024)) {
+  h('상품 페이지 PC 배치')
+  for (const slug of ['venture-innovation', 'innobiz-certification', 'provisional-payment']) {
+    const { ctx, p } = await newPage(b, 1280, 860)
+    await go(p, `/business-services/${slug}`)
+    const box = (l) => l.first().boundingBox()
+    const title = await box(p.locator('main h1')), cta = await box(p.locator('main').getByRole('button', { name: '가능성 진단 신청하기' }))
+    ok(`${slug}: 첫 화면에 제목과 신청 버튼이 나란히`, !!title && !!cta && cta.y + cta.height < 860 && cta.x > title.x + 400, JSON.stringify([title, cta]))
+    const lone = await p.evaluate(() => [...document.querySelectorAll('main section .grid')].filter((g) => {
+      const kids = [...g.children].map((c) => c.getBoundingClientRect()).filter((r) => r.width > 0)
+      if (kids.length < 3) return false
+      const box = g.getBoundingClientRect(), last = kids.filter((r) => Math.abs(r.top - kids[kids.length - 1].top) < 4)
+      return Math.abs(last[0].left - box.left - (box.right - last[last.length - 1].right)) > 12
+    }).map((g) => g.innerText.slice(0, 40)))
+    ok(`${slug}: 카드 마지막 줄이 한쪽으로 쏠리지 않음`, lone.length === 0, lone.join(' / '))
+    await ctx.close()
+  }
+}
 // 업종 페이지의 사진 크게 보기 — 확대 도구는 처음 누를 때 받는다
 if (!process.env.ROUTES) {
   h('업종 사진 크게 보기')

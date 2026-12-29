@@ -25,6 +25,13 @@ import { clearDiagnosisReturn, getDiagnosisReturn } from '../lib/diagnosisReturn
 
 const band = 'px-5 py-16 sm:py-24'
 const inner = 'mx-auto max-w-[720px]'
+// PC(1024px 이상)에서는 폰 화면을 가운데 좁게 두지 않고 넓게 편다 — 폰 · 태블릿 배치는 그대로
+const wide = 'mx-auto max-w-[720px] lg:max-w-[1080px]'
+/** 태블릿(두 칸)에서 홀수로 남는 마지막 카드는 두 칸을 다 쓴다 */
+const fillLast = 'sm:max-lg:[&>*:last-child:nth-child(odd)]:col-span-2'
+/** PC 카드 배치 — 여섯은 셋씩, 다섯은 셋 + 가운데 둘(빈칸이 생기지 않게), 넷은 둘씩 */
+const pcCards = (n: number) =>
+  `${fillLast} ${n % 3 === 0 ? 'lg:grid-cols-3' : n === 5 ? 'lg:flex lg:flex-wrap lg:justify-center lg:[&>*]:w-[calc((100%-2rem)/3)]' : ''}`
 
 // 섹션별 컬러 칩(아이브로우) 톤 — 리듬용 포인트 컬러
 const CHIP = {
@@ -130,7 +137,9 @@ export default function BusinessServiceDetailPage() {
   const variants = pkg.variants
   const selected = variants?.[Math.min(variantIdx, variants.length - 1)]
   const displayPrice = selected ? `${(selected.amount / 10000).toLocaleString('ko-KR')}만원` : pkg.price
-  const others = businessPackages.filter((p) => p.id !== pkg.id).slice(0, 3)
+  // 같은 종류의 상품부터 보여 준다(정책자금 상품은 Full AX 구축으로 보내는 주소라 뺀다)
+  const rest = businessPackages.filter((p) => p.id !== pkg.id && p.slug !== 'funding-consulting')
+  const others = [...rest.filter((p) => p.category === pkg.category), ...rest.filter((p) => p.category !== pkg.category)].slice(0, 3)
 
   // 강조 색 (대표 상품은 골드)
   const accentText = flagship ? 'text-amber-700' : 'text-blue-600'
@@ -290,37 +299,41 @@ export default function BusinessServiceDetailPage() {
 
       {/* ── 히어로 (구매 + 후킹 합본) ─────────────────────────────── */}
       <section className="relative overflow-hidden border-b border-slate-200 bg-gradient-to-b from-slate-50 to-white">
-        <div className="mx-auto max-w-[760px] px-5 py-12 text-center sm:py-16">
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${categoryToneClass[pkg.category] ?? 'bg-slate-100 text-slate-600'}`}>{pkg.categoryLabel ?? pkg.category}</span>
-            {flagship ? (
-              <span className="rounded-full bg-amber-400 px-2.5 py-1 text-xs font-black text-slate-900">★ 대표 상품</span>
-            ) : (
-              <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">{pkg.badge}</span>
-            )}
-            <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">가능성 진단 무료</span>
+        <div className="mx-auto max-w-[760px] px-5 py-12 text-center sm:py-16 lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_400px] lg:grid-rows-[2.4fr_1fr] lg:gap-x-12 lg:px-6 lg:text-left">
+          <div className="lg:self-end">
+            <div className="flex flex-wrap items-center justify-center gap-2 lg:justify-start">
+              <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${categoryToneClass[pkg.category] ?? 'bg-slate-100 text-slate-600'}`}>{pkg.categoryLabel ?? pkg.category}</span>
+              {flagship ? (
+                <span className="rounded-full bg-amber-400 px-2.5 py-1 text-xs font-black text-slate-900">★ 대표 상품</span>
+              ) : (
+                <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">{pkg.badge}</span>
+              )}
+              <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">가능성 진단 무료</span>
+            </div>
+
+            <p className={`mt-6 text-sm font-black tracking-wide lg:text-base ${accentText}`}>{pkg.name}</p>
+            <h1 className="mt-2 text-[2.2rem] font-black leading-[1.13] tracking-tight text-slate-900 sm:text-[3.3rem] lg:text-balance lg:text-[2.7rem] xl:text-[3.2rem]">
+              {content.hookLine}<br /><span className={accentText}>{content.hookAccent}</span>
+            </h1>
+            <p className="mx-auto mt-5 max-w-md text-[1.05rem] font-medium leading-relaxed text-slate-500 sm:text-lg lg:mx-0 lg:max-w-lg">{content.hookSub}</p>
           </div>
 
-          <p className={`mt-6 text-sm font-black tracking-wide ${accentText}`}>{pkg.name}</p>
-          <h1 className="mt-2 text-[2.2rem] font-black leading-[1.13] tracking-tight text-slate-900 sm:text-[3.3rem]">
-            {content.hookLine}<br /><span className={accentText}>{content.hookAccent}</span>
-          </h1>
-          <p className="mx-auto mt-5 max-w-md text-[1.05rem] font-medium leading-relaxed text-slate-500 sm:text-lg">{content.hookSub}</p>
-
-          {pkg.imageSrc && (
-            <div className={`mx-auto mt-9 max-w-sm overflow-hidden rounded-3xl border bg-white shadow-xl ${flagship ? 'border-amber-300' : 'border-slate-200'}`}>
-              <div className="relative aspect-[3/2]">
-                <img src={pkg.imageSrc} alt={pkg.name} className="absolute inset-0 h-full w-full object-cover" />
+          <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+            {pkg.imageSrc && (
+              <div className={`mx-auto mt-9 max-w-sm overflow-hidden rounded-3xl border bg-white shadow-xl lg:mt-0 lg:max-w-none ${flagship ? 'border-amber-300' : 'border-slate-200'}`}>
+                <div className="relative aspect-[3/2]">
+                  <img src={pkg.imageSrc} alt={pkg.name} className="absolute inset-0 h-full w-full object-cover" />
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
-          <div className="mx-auto mt-8 w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_18px_50px_-20px_rgba(15,23,42,0.35)]">
-            <PriceCTACard />
+            <div className="mx-auto mt-8 w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_18px_50px_-20px_rgba(15,23,42,0.35)] lg:mt-5">
+              <PriceCTACard />
+            </div>
           </div>
 
           {!NO_TRUST_IDS.has(pkg.id) && (
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-sm font-bold text-slate-500">
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-sm font-bold text-slate-500 lg:justify-start lg:self-start lg:text-base">
               <span className="inline-flex items-center gap-1.5"><span aria-hidden>🏆</span> 누적 자금조달 100억+</span>
               <span className="text-slate-300" aria-hidden>·</span>
               <span>실무 경력 9년</span>
@@ -349,11 +362,11 @@ export default function BusinessServiceDetailPage() {
 
       {/* ── 밤잠 고민 공감 (속마음 → 악화 시나리오) ─────────────────── */}
       <section className={`bg-white ${band}`}>
-        <div className={inner}>
+        <div className={wide}>
           <SectionTitle chip="🌙 밤잠 설치는 고민" tone={CHIP.rose}>
             이런 고민,<br /><span className={accentText}>한 번쯤 해보셨죠?</span>
           </SectionTitle>
-          <div className="mt-10 grid gap-3 sm:grid-cols-2">
+          <div className={`mt-10 grid gap-3 sm:grid-cols-2 ${pcCards(content.pains.length)}`}>
             {content.pains.map((p) => (
               <div key={p} className="flex items-start gap-3 rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-100">
                 <span className="mt-0.5 shrink-0 text-lg" aria-hidden>💬</span>
@@ -404,14 +417,14 @@ export default function BusinessServiceDetailPage() {
 
       {/* ── 섹션1: 혜택 — 정리하고 나면, 회사는 이렇게 유리해집니다 ── */}
       <section className={`bg-slate-50 ${band}`}>
-        <div className={inner}>
+        <div className={wide}>
           <SectionTitle chip="💡 정리하고 나면" tone={CHIP.emerald}>
             회사가 이렇게<br /><span className={accentText}>유리해져요</span>
           </SectionTitle>
           <p className="mx-auto mt-4 max-w-md text-center text-[1rem] font-medium leading-relaxed text-slate-500">
             제도 설명보다 회사에서 실제로 달라지는 것부터 볼게요.
           </p>
-          <div className="mt-9 grid gap-4 sm:grid-cols-2">
+          <div className={`mt-9 grid gap-4 sm:grid-cols-2 ${pcCards(content.benefits.length)}`}>
             {content.benefits.map((b, i) => (
               <div key={b.t} className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
                 <div className="flex items-center gap-2.5">
@@ -432,14 +445,14 @@ export default function BusinessServiceDetailPage() {
       {/* ── 섹션2: 왜 전문가가 필요한가 (네이비) — 신청이 아니라 통과·활용 구조 ── */}
       {!trimmed && (
         <section className={`bg-slate-900 ${band}`}>
-          <div className={inner}>
+          <div className={wide}>
             <SectionTitle chip="🧭 전문가가 필요한 이유" tone={CHIP.dark} dark>
               신청보다 어려운 건,<br /><span className="text-amber-300">통과하고 제대로 쓰는 거예요</span>
             </SectionTitle>
             <p className="mx-auto mt-4 max-w-lg text-center text-[1rem] font-medium leading-relaxed text-slate-400">
               서류 양보다, 무엇을 어떤 순서로 보여 줄지 정하는 게 어려워요.
             </p>
-            <div className="mt-9 grid gap-4 sm:grid-cols-2">
+            <div className={`mt-9 grid gap-4 sm:grid-cols-2 ${pcCards(content.whyPoints.length)}`}>
               {content.whyPoints.map((w, i) => (
                 <div key={w.t} className="rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur">
                   <span className="text-3xl font-black text-amber-300 sm:text-4xl">{`0${i + 1}`}</span>
@@ -457,20 +470,22 @@ export default function BusinessServiceDetailPage() {
 
       {/* ── 섹션3: 진행 전 → 진행 후 비교 ───────────────────────── */}
       <section className={`bg-white ${band}`}>
-        <div className={inner}>
+        <div className={wide}>
           <SectionTitle chip="💫 진행 전과 진행 후" tone={CHIP.violet}>
             회사는 이렇게<br /><span className={accentText}>달라집니다</span>
           </SectionTitle>
           <p className="mx-auto mt-4 max-w-md text-center text-[1rem] font-medium leading-relaxed text-slate-500">
             대표님 머릿속에만 있던 걸 누가 봐도 알 수 있게 남겨요.
           </p>
-          <div className="mt-9 grid gap-4 sm:grid-cols-2">
+          <div className={`mt-9 grid gap-4 sm:grid-cols-2 ${fillLast} lg:mx-auto lg:max-w-[920px] lg:grid-cols-1 lg:gap-3`}>
             {content.afters.map((a) => (
-              <div key={a.after} className="rounded-3xl border border-slate-200 bg-slate-50 p-6">
-                <p className="text-xs font-black uppercase tracking-wide text-slate-500">진행 전</p>
-                <p className="mt-1 text-[0.95rem] font-semibold leading-snug text-slate-500">{a.before}</p>
-                <p className="my-2.5 text-center text-slate-300" aria-hidden>↓</p>
-                <div className={`rounded-xl px-4 py-3 ${flagship ? 'bg-amber-50' : 'bg-blue-50'}`}>
+              <div key={a.after} className="rounded-3xl border border-slate-200 bg-slate-50 p-6 lg:flex lg:items-center lg:gap-5 lg:py-4 lg:pl-7 lg:pr-4">
+                <div className="lg:flex-1">
+                  <p className="text-xs font-black uppercase tracking-wide text-slate-500">진행 전</p>
+                  <p className="mt-1 text-[0.95rem] font-semibold leading-snug text-slate-500 lg:text-[1.05rem]">{a.before}</p>
+                </div>
+                <p className="my-2.5 text-center text-slate-300 lg:my-0 lg:-rotate-90 lg:text-xl" aria-hidden>↓</p>
+                <div className={`rounded-xl px-4 py-3 lg:flex-1 lg:px-5 ${flagship ? 'bg-amber-50' : 'bg-blue-50'}`}>
                   <p className={`text-xs font-black uppercase tracking-wide ${accentText}`}>진행 후</p>
                   <p className="mt-1 text-[1.08rem] font-extrabold leading-snug text-slate-900">{a.after}</p>
                 </div>
@@ -506,14 +521,14 @@ export default function BusinessServiceDetailPage() {
           {/* ── 추천 대상 + 결과물 ─────────────────────────────────── */}
           {/* ── 섹션4: 추천 대상 체크리스트 + 섹션5: 남는 자산 ────────── */}
           <section className={`bg-slate-50 ${band}`}>
-            <div className={inner}>
+            <div className={wide}>
               <SectionTitle chip="🙋 지금 우리 회사 이야기라면" tone={CHIP.sky}>
                 2개 이상 해당되면<br /><span className={accentText}>지금 점검할 때예요</span>
               </SectionTitle>
               <p className="mx-auto mt-4 max-w-md text-center text-[1rem] font-medium leading-relaxed text-slate-500">
                 급해지면 고를 수 있는 게 줄어요.
               </p>
-              <div className="mx-auto mt-9 max-w-xl space-y-2.5">
+              <div className="mx-auto mt-9 max-w-xl space-y-2.5 lg:grid lg:max-w-[920px] lg:grid-cols-2 lg:gap-3 lg:space-y-0 lg:[&>*:last-child:nth-child(odd)]:col-span-2">
                 {content.checklist.map((r) => (
                   <div key={r} className="flex items-start gap-3 rounded-2xl bg-white p-4.5 shadow-sm ring-1 ring-slate-100">
                     <span className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-md text-xs font-black text-white ${checkBg}`} aria-hidden>✓</span>
@@ -531,7 +546,7 @@ export default function BusinessServiceDetailPage() {
                   다음 자금 신청이나 영업 미팅 때 그대로 꺼내 쓰면 돼요.
                 </p>
               </div>
-              <div className={`mt-8 grid gap-4 ${content.outcomes.length >= 3 ? 'lg:grid-cols-3 sm:grid-cols-2' : 'sm:grid-cols-2'}`}>
+              <div className={`mt-8 grid gap-4 ${content.outcomes.length >= 3 ? `lg:grid-cols-3 sm:grid-cols-2 ${fillLast}` : 'sm:grid-cols-2'}`}>
                 {content.outcomes.map((g) => (
                   <div key={g.label} className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
                     <p className="flex items-center gap-2 text-[0.95rem] font-black text-slate-900">
@@ -553,7 +568,7 @@ export default function BusinessServiceDetailPage() {
 
           {/* ── 섹션6: 대행 비교 (신뢰) ─────────────────────────────── */}
           <section className={`bg-white ${band}`}>
-            <div className={inner}>
+            <div className="mx-auto max-w-[720px] lg:max-w-[920px]">
               <SectionTitle chip="🛡️ 왜 미래 AI 랩?" tone={CHIP.blue}>
                 서류만 처리하는<br /><span className={accentText}>대행과는 다릅니다</span>
               </SectionTitle>
@@ -643,14 +658,14 @@ export default function BusinessServiceDetailPage() {
 
           {/* ── 최종 CTA (네이비) ──────────────────────────────────── */}
           <section className={`bg-slate-900 ${band}`}>
-            <div className="mx-auto max-w-[520px] px-1">
-              <div className="text-center">
+            <div className="mx-auto max-w-[520px] px-1 lg:grid lg:max-w-[980px] lg:grid-cols-[minmax(0,1fr)_460px] lg:items-center lg:gap-14">
+              <div className="text-center lg:text-left">
                 <Chip tone={CHIP.dark}>🚀 지금 시작하기</Chip>
-                <h2 className="mt-4 text-[1.95rem] font-black leading-[1.18] tracking-tight text-white sm:text-[2.6rem]">
+                <h2 className="mt-4 text-[1.95rem] font-black leading-[1.18] tracking-tight text-white sm:text-[2.6rem] lg:text-[3rem]">
                   고민만 하기엔,<br /><span className="text-amber-300">시간이 아깝잖아요</span>
                 </h2>
               </div>
-              <div className="mt-8 rounded-3xl bg-white p-7 shadow-2xl">
+              <div className="mt-8 rounded-3xl bg-white p-7 shadow-2xl lg:mt-0">
                 <p className={`text-center text-sm font-black ${accentText}`}>{pkg.name}</p>
                 <div className="mt-3">
                   <PriceCTACard />
@@ -674,11 +689,11 @@ export default function BusinessServiceDetailPage() {
 
       {/* 유의사항 + 다른 상품 */}
       <section className="bg-white px-5 pb-16 pt-4">
-        <div className={`${inner} rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:p-6`}>
+        <div className={`${wide} rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:p-6`}>
           <p className="text-sm font-bold text-slate-700">안내 및 유의사항</p>
           <p className="mt-2 text-[0.98rem] leading-relaxed text-slate-500">{pkg.notice ?? DISCLAIMER}</p>
         </div>
-        <div className={`${inner} mt-8`}>
+        <div className={`${wide} mt-8`}>
           <p className="text-center text-sm font-bold text-slate-700">다른 상품도 살펴보세요</p>
           <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
             {others.map((o) => (
