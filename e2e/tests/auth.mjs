@@ -21,7 +21,7 @@ const USER = { id: '00000000-0000-4000-8000-000000000001', aud: 'authenticated',
 const session = (left = 3600) => { const exp = Math.floor(Date.now() / 1000) + left; return { access_token: `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: USER.id, exp, role: 'authenticated' })}.sig`, token_type: 'bearer', expires_in: 3600, expires_at: exp, refresh_token: 'qa-refresh', user: USER } }
 const PROFILE = { id: USER.id, name: '테스트', email: USER.email, role: 'member', member_type: 'business', onboarding_status: 'completed' }
 // 관리자 화면에 보일 가짜 진단 신청(목록 · 상세 답을 한 번에)
-const LEAD = { id: 'l1', company_name: '예시정밀', representative_name: '홍길동', phone: '01012345678', email: 'a@example.com', lead_grade: 'A', lead_score: 88, lead_status: 'new', flags: ['hot'], consultation_consent: true, privacy_consent_version: 'v1', created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' }
+const LEAD = { id: 'l1', company_name: '예시정밀', representative_name: '홍길동', phone: '01012345678', email: 'a@example.com', lead_grade: 'A', lead_score: 88, lead_status: 'new', source_channel: '=1+1', flags: ['hot'], consultation_consent: true, privacy_consent_version: 'v1', created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' }
 const LEADS = { ok: true, leads: [LEAD], sessions: [], stats: { total: 1, today: 0, gradeA: 1, consented: 1, highPriority: 1 }, lead: LEAD, session: null, events: [] }
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }
 
@@ -112,6 +112,9 @@ const cases = {
     const small = await s.p.locator('main').locator('input, select').evaluateAll((l) => l.filter((e) => e.offsetWidth && parseFloat(getComputedStyle(e).fontSize) < 16).length)
     t('칸을 눌러도 아이폰이 화면을 확대하지 않는다(글씨 16px 이상)', small === 0, `작은 칸 ${small}개`)
     t('목록에서는 전화번호를 가린다', !(await s.p.locator('main').innerText()).includes('1234-5678'))
+    const [file] = await Promise.all([s.p.waitForEvent('download', { timeout: 5000 }), s.p.getByRole('button', { name: /CSV/ }).click()])
+    const csv = readFileSync(await file.path(), 'utf8')
+    t('엑셀로 내려받으면 손님이 적은 글이 수식으로 실행되지 않는다', csv.includes('"예시정밀"') && csv.includes(`"'=1+1"`) && !csv.includes('"=1+1"'), csv.slice(-200))
     await card.click()
     t('누르면 전화 걸기 링크가 있는 상세가 열린다', await s.p.getByRole('dialog').locator('a[href="tel:01012345678"]').waitFor({ timeout: 4000 }).then(() => true, () => false))
     t('옆으로 넘치지 않는다', (await s.p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) === 0)

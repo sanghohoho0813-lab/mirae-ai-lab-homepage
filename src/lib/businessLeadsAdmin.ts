@@ -143,7 +143,8 @@ export function formatPhone(phone: string): string {
 
 /** CSV 생성 (UTF-8 BOM — 한글 Excel 호환) + 다운로드 */
 export function downloadCsv(filename: string, headers: string[], rows: string[][]) {
-  const esc = (v: string) => `"${String(v ?? '').replace(/"/g, '""')}"`
+  // 손님이 적은 글이 = + - @ 로 시작하면 엑셀이 수식으로 실행한다 — 앞에 ' 를 붙여 글자로만 보이게
+  const esc = (v: string) => `"${String(v ?? '').replace(/^(?=[=+\-@\t\r].)/, "'").replace(/"/g, '""')}"`
   const csv = [headers.map(esc).join(','), ...rows.map((r) => r.map(esc).join(','))].join('\r\n')
   const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' })
   const a = document.createElement('a')
