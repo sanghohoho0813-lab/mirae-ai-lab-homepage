@@ -6,7 +6,7 @@
 //   GET  ?action=admin-list[&slug=]    — 전체 리뷰(연락처 포함) + 통계
 //   POST { action:'moderate', id, status?, ebookSent?, adminMemo? }
 // service_role 은 서버에서만 사용. 연락처(email/phone)는 공개 조회에 절대 포함하지 않음.
-import { getSupabaseAdmin, verifyAdmin } from './_lib/supabaseAdmin'
+import { getSupabaseAdmin, verifyAdmin } from './_lib/supabaseAdmin.js'
 
 function detailOf(e: unknown): string {
   if (e instanceof Error) return `${e.name}: ${e.message}`.slice(0, 180)

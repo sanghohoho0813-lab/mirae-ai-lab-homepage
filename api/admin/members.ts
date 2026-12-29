@@ -2,7 +2,7 @@
 // GET ?action=list         — 회원 목록 + 진단·상담(리드) 이력 집계 + 가입쿠폰 보유
 // GET ?action=detail&id=…  — 특정 회원의 진단·상담(리드) 이력
 // service_role 은 서버에서만 사용. 관리자 판정: Bearer → profiles.role === 'admin' (기존 체계 재사용).
-import { getSupabaseAdmin, verifyAdmin } from '../_lib/supabaseAdmin'
+import { getSupabaseAdmin, verifyAdmin } from '../_lib/supabaseAdmin.js'
 
 function detailOf(e: unknown): string {
   if (e instanceof Error) return `${e.name}: ${e.message}`.slice(0, 180)

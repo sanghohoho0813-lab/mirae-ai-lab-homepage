@@ -1,4 +1,7 @@
 // 서버 함수(api/*) 입력 검사 — 실제 메일·DB 없이 함수만 불러 확인한다(환경변수 없음 = 메일 키 없음)
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import inquiry from '../../api/inquiry.ts'
 import consult from '../../api/consult.ts'
 import phone from '../../api/phone-verification.ts'
@@ -61,6 +64,15 @@ console.log('\n■ 상담 알림 메일(실제로 보내지 않고 내용만 받
   ok('첫 발송이 실패하면 한 번 더 보낸다(같은 열쇠라 두 통이 되지 않게)', r.status === 200 && sent.length === 2 && !!sent[0].key && sent[0].key === sent[1].key, JSON.stringify([r, sent.map((x) => x.key)]))
   globalThis.fetch = real
   delete process.env.RESEND_API_KEY
+}
+
+console.log('\n■ 운영 서버에서 켜지는가')
+{
+  // 운영(Vercel)의 노드는 './_lib/x' 처럼 .js 를 뺀 주소를 못 찾아 켜지자마자 멈춘다 — 여기(tsx)서는 멀쩡해서 따로 본다
+  const dir = fileURLToPath(new URL('../../api', import.meta.url))
+  const bad = readdirSync(dir, { recursive: true }).map(String).filter((f) => f.endsWith('.ts'))
+    .flatMap((f) => [...readFileSync(join(dir, f), 'utf8').matchAll(/(?:from|import\()\s*['"](\.{1,2}\/[^'"]+)['"]/g)].filter((m) => !m[1].endsWith('.js')).map((m) => `${f}: ${m[1]}`))
+  ok('서버 코드끼리 부르는 주소가 모두 .js 로 끝남', bad.length === 0, bad.join(' / '))
 }
 
 console.log('\n■ /api/phone-verification')
