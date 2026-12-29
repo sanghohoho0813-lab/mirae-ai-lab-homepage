@@ -217,6 +217,8 @@ export default function PublicMenuDrawer({
   const navigate = useNavigate()
   const panelRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
+  // 메뉴는 페이지 밖(body)에 그리므로 페이지의 글꼴을 넘겨 준다 — 노토산스 페이지에서 여는 순간 다른 글꼴(135KB)을 새로 받지 않게
+  const [font, setFont] = useState<string>()
   const { user, profile, roles, memberType, needsOnboarding, isAdmin, signOut } = useAuth()
 
   const acctName = displayName(user, profile)
@@ -361,7 +363,10 @@ export default function PublicMenuDrawer({
       <button
         ref={buttonRef}
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={(e) => {
+          setFont(getComputedStyle(e.currentTarget).fontFamily)
+          setOpen(true)
+        }}
         aria-label="전체 메뉴 열기"
         aria-expanded={open}
         className={`grid h-11 w-11 place-items-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 ${buttonClassName}`}
@@ -372,7 +377,7 @@ export default function PublicMenuDrawer({
       </button>
 
       {open && createPortal(
-        <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="전체 메뉴">
+        <div className="fixed inset-0 z-50" style={{ fontFamily: font }} role="dialog" aria-modal="true" aria-label="전체 메뉴">
           <button
             type="button"
             aria-label="메뉴 닫기"

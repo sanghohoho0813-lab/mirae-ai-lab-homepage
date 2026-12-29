@@ -233,12 +233,14 @@ try {
     const link = 'a[href="/business-services/ax-start"]'
     const { ctx, p, live } = await open('/business-services', 390)
     let early = 0
-    p.on('request', (r) => { if (re.test(r.url())) early++ })
+    const fonts = []
+    p.on('request', (r) => { if (re.test(r.url())) early++; if (/pretendard-a/.test(r.url())) fonts.push(p.url()) })
     await live()
     await p.locator(link).first().scrollIntoViewIfNeeded()
     await p.waitForTimeout(2000)
     await p.route(re, (r) => r.abort('failed')) // 이제부터는 못 받는다 — 그래도 바로 열려야 한다
     await tap(p, link)
+    ok('다음 화면의 글꼴도 넘어가기 전에 받는다(글씨가 바뀌어 보이지 않게)', fonts.length === 1 && fonts[0].endsWith('/business-services'), fonts.join(' '))
     ok('누르기 전에 받아 두어, 누르면 바로 열린다', early === 1 && (await p.locator('h1').first().innerText()).length > 5 && p.url().endsWith('/ax-start') && (await p.locator('[data-error-fallback]').count()) === 0, `받은 횟수 ${early} · ${p.url()}`)
     await ctx.close()
   }
@@ -272,6 +274,19 @@ try {
     ok('데이터 절약 모드는 미리 받지 않고, 누른 뒤 받는 동안 위에 줄이 보인다', before === 0 && early === 1 && shown === 1 && (await bar.count()) === 0, `미리 ${before} · 누른 뒤 ${early} · 줄 ${shown} → ${await bar.count()}`)
     await ctx.close()
   }
+
+  await each(['/business-services', '/business-services/stories'], 2, async (u) => {
+    const { ctx, p, live } = await open(u, 390, { save: true })
+    await live()
+    const more = []
+    p.on('request', (r) => { if (/\.woff2/.test(r.url())) more.push(r.url().split('/').pop()) })
+    await p.locator('button[aria-label="전체 메뉴 열기"]:visible').first().click()
+    await p.locator('[role="dialog"]').waitFor()
+    await p.waitForTimeout(500)
+    const [menu, page] = await p.evaluate(() => [document.querySelector('[role="dialog"] a'), document.querySelector('#root h1')].map((e) => getComputedStyle(e).fontFamily))
+    ok(`${u}: 메뉴가 페이지와 같은 글꼴 · 열 때 새로 받지 않는다`, menu === page && more.length === 0, `${menu.slice(0, 24)} / ${page.slice(0, 24)} · ${more.join(' ')}`)
+    await ctx.close()
+  })
 
   h('인터넷이 끊겨 코드를 못 받음')
   await each([['첫 코드', /\/assets\/index-[^/]+\.js$/], ['화면 코드', /\/assets\/BusinessServicesPage-[^/]+\.js$/]], 2, async ([name, re]) => {

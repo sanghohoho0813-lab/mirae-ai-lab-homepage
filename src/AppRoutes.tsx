@@ -13,6 +13,7 @@ import BottomBarTint from './components/BottomBarTint'
 import AppErrorBoundary from './components/AppErrorBoundary'
 import RouteFallback from './components/RouteFallback'
 import { lazyPage } from './lib/chunkRecovery'
+import { warmFont } from './lib/notoFont'
 import { TakenOver } from './lib/prerendered'
 import { AX_START_PATH, SHOW_AX_GUIDE, axStartHashFor } from './lib/businessRoutes'
 
@@ -83,8 +84,11 @@ const PUBLIC_PAGES: [pattern: string, page: { preload: () => Promise<{ default: 
 
 const pageAt = (pathname: string) => PUBLIC_PAGES.find(([pattern]) => matchPath(pattern, pathname))?.[1]
 
-/** 아직 누르지 않은 링크의 화면 코드를 미리 받아 둔다(lib/warmLinks) */
-export const warmRoute = async (pathname: string): Promise<unknown> => pageAt(pathname)?.warm()
+/** 아직 누르지 않은 링크의 화면 코드 · 글꼴을 미리 받아 둔다(lib/warmLinks) */
+export const warmRoute = async (pathname: string): Promise<unknown> => {
+  const page = pageAt(pathname)
+  return page && Promise.all([page.warm(), warmFont(pathname)])
+}
 
 /** 그 주소의 화면 코드를 미리 받고 화면 이름을 돌려준다. 공개 페이지가 아니면 null */
 export async function preloadRoute(pathname: string): Promise<string | null> {

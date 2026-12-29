@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { businessPackages } from '../../src/data/businessPackages.ts'
 import { PREVIEW_METAS } from '../../src/data/previewMetas.ts'
 import { DEFAULT_META } from '../../src/data/routeMeta.ts'
+import { fingerprint } from '../../scripts/update-sitemap.mjs'
 
 const REPO = dirname(dirname(dirname(fileURLToPath(import.meta.url))))
 let pass = 0, fail = 0
@@ -71,6 +72,9 @@ try {
   const all = PREVIEW_METAS
   const letters = new Set<string>()
   const sitemap = readFileSync(join(REPO, 'public/sitemap.xml'), 'utf8')
+  const dated = JSON.parse(readFileSync(join(REPO, 'scripts/sitemap-pages.json'), 'utf8')) as Record<string, string>
+  const stale = all.filter((m) => dated[m.path] !== fingerprint(readFileSync(join(out, m.path, 'index.html'), 'utf8'))).map((m) => m.path)
+  ok('본문을 고친 페이지는 사이트맵의 수정일도 고침(npm run sitemap)', stale.length === 0, stale.join(' '))
   for (const m of all) {
     const f = join(out, m.path, 'index.html')
     if (!existsSync(f)) { ok(`${m.path}: 파일 있음`, false); continue }

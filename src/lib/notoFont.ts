@@ -4,3 +4,8 @@
 
 /** 페이지 맨 바깥 div 에 붙이는 글꼴 클래스 — Tailwind 가 이 글자 그대로를 찾아 CSS 를 만든다 */
 export const NOTO_FONT = "[font-family:'Noto_Sans_KR','Pretendard_Variable','Apple_SD_Gothic_Neo','Malgun_Gothic',sans-serif]"
+
+const NOTO_PAGES = ['/business-services', '/business-services/stories', '/business-services/cases/medical-waste']
+/** 다음 화면이 쓸 글꼴을 미리 받는다 — 넘어간 뒤에 받으면 글씨가 한 번 바뀌어 보인다(이미 받은 것은 다시 받지 않는다) */
+export const warmFont = (pathname: string) =>
+  document.fonts?.load(`16px "${NOTO_PAGES.includes(pathname) ? 'Noto Sans KR' : 'Pretendard Variable'}"`, '가')

@@ -45,6 +45,7 @@ npm run preview
 | `npm run preview` | 빌드된 결과물을 로컬에서 미리봅니다. |
 | `npm run test:e2e` | 회귀 테스트 전부(페이지 오류·메뉴·영상·접근성·서버 입력 검사). 처음 한 번 `cd e2e && npm install` — 자세한 내용은 `e2e/README.md` |
 | `npm run test:e2e:quick` | 빠른 회귀 테스트(약 5분) |
+| `npm run sitemap` | 본문이 바뀐 페이지만 사이트맵의 '마지막 수정일'을 오늘로 고칩니다. 글을 고친 뒤 `seo` 테스트가 알려 주면 실행하세요. |
 | `python3 scripts/make-site-fonts.py` | 사이트에 쓰인 글자만 담은 글꼴을 다시 만듭니다. 새 글자가 많이 늘어 `seo` 테스트가 알려 줄 때만 실행하면 됩니다(방법은 파일 첫머리). |
 
 ## 프로젝트 구조
