@@ -41,7 +41,7 @@ const STATUS_LABELS: Record<string, string> = {
 }
 
 const FLAG_LABELS: Record<string, string> = {
-  hot: 'HOT',
+  hot: '먼저 연락',
   pkg_mvp: '추천 MVP',
   pkg_platform: '추천 플랫폼형',
   pkg_full: '추천 풀 패키지',
@@ -170,6 +170,7 @@ export default function AdminBusinessLeadsPage() {
   const [fAssignee, setFAssignee] = useState('')
   const [fFrom, setFFrom] = useState('')
   const [fTo, setFTo] = useState('')
+  const [showFilters, setShowFilters] = useState(false)
   const [search, setSearch] = useState('')
 
   // 상세
@@ -311,10 +312,10 @@ export default function AdminBusinessLeadsPage() {
   return (
     <div className="min-h-screen bg-slate-50 pb-16 text-slate-900 antialiased [word-break:keep-all]">
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-[1400px] items-center justify-between px-5 py-3">
-          <div className="flex items-center gap-3">
+        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3 sm:px-5">
+          <div className="flex items-center gap-3 whitespace-nowrap">
             <Link to="/admin" className="text-sm font-semibold text-slate-500 hover:text-slate-900">← 관리자 홈</Link>
-            <h1 className="text-lg font-black tracking-tight">1분 AX Fit 리드 DB</h1>
+            <h1 className="text-lg font-black tracking-tight">1분 AX Fit 리드</h1>
           </div>
           <div className="flex items-center gap-2">
             <button type="button" onClick={() => void reload()} disabled={busy} className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50">
@@ -327,28 +328,33 @@ export default function AdminBusinessLeadsPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1400px] px-5 pt-6">
+      <main className="mx-auto max-w-[1400px] px-4 pt-4 sm:px-5 sm:pt-6">
         {error && <div className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700 ring-1 ring-inset ring-red-200">{error}</div>}
 
         {/* 상단 요약 */}
-        <div className="grid gap-3 sm:grid-cols-5">
+        <div className="grid grid-cols-5 gap-1.5 sm:gap-3">
           {[
             { label: '전체 DB', value: stats?.total ?? 0 },
             { label: '오늘 접수', value: stats?.today ?? 0 },
             { label: 'A등급', value: stats?.gradeA ?? 0 },
             { label: '상담동의', value: stats?.consented ?? 0 },
-            { label: 'AX HIGH PRIORITY', value: stats?.highPriority ?? 0 },
+            { label: '먼저 연락', value: stats?.highPriority ?? 0 },
           ].map((c) => (
-            <div key={c.label} className="rounded-2xl border border-slate-200 bg-white p-4 text-center">
-              <p className="text-2xl font-black tabular-nums">{c.value}</p>
+            <div key={c.label} className="rounded-xl border border-slate-200 bg-white px-1 py-2.5 text-center sm:rounded-2xl sm:p-4">
+              <p className="text-xl font-black tabular-nums sm:text-2xl">{c.value}</p>
               <p className="mt-0.5 text-xs font-semibold text-slate-500">{c.label}</p>
             </div>
           ))}
         </div>
 
         {/* 필터 */}
-        <div className="mt-5 flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white p-3.5">
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="회사명·대표자·전화·이메일 검색" className="w-56 rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white p-3 sm:mt-5 sm:p-3.5">
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="회사명·대표자·전화·이메일 검색" aria-label="리드 검색" className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-base sm:w-56 sm:flex-none sm:text-sm" />
+          {/* 폰에서는 고르는 칸이 화면을 다 차지해 접어 둔다 */}
+          <button type="button" onClick={() => setShowFilters((v) => !v)} aria-expanded={showFilters} className="min-h-10 shrink-0 rounded-lg border border-slate-300 bg-white px-3 text-sm font-bold text-slate-700 sm:hidden">
+            조건 {showFilters ? '접기' : '고르기'}
+          </button>
+          <div className={`${showFilters ? 'flex' : 'hidden'} w-full flex-wrap items-center gap-2 sm:contents`}>
           <select value={fGrade} onChange={(e) => setFGrade(e.target.value)} className={selectCls}>
             <option value="">우선순위 전체</option>
             {['A', 'B', 'C'].map((g) => <option key={g} value={g}>{g}등급</option>)}
@@ -381,10 +387,35 @@ export default function AdminBusinessLeadsPage() {
           <input type="date" value={fFrom} onChange={(e) => setFFrom(e.target.value)} className={selectCls} aria-label="접수일 시작" />
           <span className="text-slate-300">~</span>
           <input type="date" value={fTo} onChange={(e) => setFTo(e.target.value)} className={selectCls} aria-label="접수일 끝" />
+          </div>
         </div>
 
-        {/* 목록 */}
-        <div className="mt-4 overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+        {/* 목록 — 폰은 카드로(12칸 표는 옆으로 한참 밀어야 보인다) */}
+        <ul className="mt-3 space-y-2 sm:hidden">
+          {filtered.map((l) => {
+            const ax = axLabel(sessionByLead.get(l.id))
+            return (
+              <li key={l.id}>
+                <button type="button" onClick={() => void openDetail(l.id)} className="block w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left active:bg-blue-50">
+                  <span className="flex items-center gap-2">
+                    <span className={`shrink-0 rounded-md px-2 py-0.5 text-xs font-black ${GRADE_TONE[l.lead_grade]}`}>{l.lead_grade}</span>
+                    <b className="min-w-0 flex-1 truncate text-[1.05rem] font-black text-slate-900">{l.company_name}</b>
+                    <span className="shrink-0 text-xs font-bold text-slate-600">{STATUS_LABELS[l.lead_status] ?? l.lead_status}</span>
+                  </span>
+                  <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-600">
+                    <span className={`rounded-md px-1.5 py-0.5 text-xs font-bold ${AX_TONE[ax] ?? 'bg-slate-100 text-slate-600'}`}>{ax}</span>
+                    {(l.flags ?? []).includes('hot') && <span className="rounded-md bg-red-100 px-1.5 py-0.5 text-xs font-black text-red-700">{FLAG_LABELS.hot}</span>}
+                    <span>{l.representative_name}</span>
+                    <span className="tabular-nums">{maskPhone(l.phone)}</span>
+                    <span className="ml-auto text-xs text-slate-500">{new Date(l.created_at).toLocaleDateString('ko-KR')}</span>
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+          {filtered.length === 0 && <li className="rounded-2xl border border-slate-200 bg-white px-4 py-10 text-center text-sm text-slate-500">{busy ? '불러오는 중…' : '조건에 맞는 리드가 없습니다.'}</li>}
+        </ul>
+        <div className="mt-4 hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white sm:block">
           <table className="min-w-full divide-y divide-slate-100">
             <thead className="bg-slate-50">
               <tr>
@@ -410,7 +441,7 @@ export default function AdminBusinessLeadsPage() {
                       <span className={`rounded-md px-1.5 py-0.5 text-[11px] font-bold ${AX_TONE[ax] ?? 'bg-slate-100 text-slate-600'}`}>{ax}</span>
                       {r?.score !== undefined && <span className="ml-1 text-xs text-slate-400">{String(r.score)}</span>}
                     </td>
-                    <td className={`${td} font-bold text-slate-900`}>{l.company_name}</td>
+                    <td className={`${td} font-bold text-slate-900`}><button type="button" className="font-bold hover:underline">{l.company_name}</button></td>
                     <td className={td}>{l.representative_name}</td>
                     <td className={td}>{maskPhone(l.phone)}</td>
                     <td className={`${td} max-w-[220px] truncate`}>{firstProblem || '-'}</td>
@@ -437,7 +468,7 @@ export default function AdminBusinessLeadsPage() {
         {(detail || detailBusy) && (
           <div className="fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label="리드 상세">
             <button type="button" aria-label="닫기" onClick={() => setDetail(null)} className="absolute inset-0 h-full w-full cursor-default bg-slate-900/40" />
-            <div className="animate-drawer-in absolute inset-y-0 right-0 w-full max-w-2xl overflow-y-auto bg-white p-6 shadow-2xl">
+            <div className="animate-drawer-in absolute inset-y-0 right-0 w-full max-w-2xl overflow-y-auto bg-white p-4 shadow-2xl sm:p-6">
               {detailBusy && <p className="text-sm text-slate-400">불러오는 중…</p>}
               {detail && (() => {
                 const { lead, session, events } = detail
@@ -454,13 +485,14 @@ export default function AdminBusinessLeadsPage() {
                           <h2 className="text-xl font-black">{lead.company_name}</h2>
                         </div>
                         <p className="mt-1 text-sm text-slate-500">
-                          {lead.representative_name} · {formatPhone(lead.phone)} {lead.email ? `· ${lead.email}` : ''}
+                          {lead.representative_name} · <a href={`tel:${lead.phone.replace(/\D/g, '')}`} className="font-bold text-blue-700 underline underline-offset-2">{formatPhone(lead.phone)}</a>
+                          {lead.email && <> · <a href={`mailto:${lead.email}`} className="text-blue-700 underline underline-offset-2">{lead.email}</a></>}
                         </p>
                         <p className="mt-0.5 text-xs text-slate-400">
                           접수 {new Date(lead.created_at).toLocaleString('ko-KR')} · 수정 {new Date(lead.updated_at).toLocaleString('ko-KR')} · 동의버전 {lead.privacy_consent_version}
                         </p>
                       </div>
-                      <button type="button" onClick={() => setDetail(null)} className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-slate-400 hover:bg-slate-100">✕</button>
+                      <button type="button" onClick={() => setDetail(null)} aria-label="상세 닫기" className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-slate-500 hover:bg-slate-100">✕</button>
                     </div>
 
                     {/* 플래그 */}

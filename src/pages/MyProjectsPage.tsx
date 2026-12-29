@@ -46,7 +46,7 @@ export function NoLinkedProject({ email }: { email?: string | null } = {}) {
           컨설팅 서비스 보기
         </Link>
         <Link to="/business-diagnosis" className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50">
-          무료 사업 진단
+          1분 AX Fit 진단
         </Link>
       </div>
     </div>

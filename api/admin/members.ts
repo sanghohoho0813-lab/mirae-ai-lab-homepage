@@ -80,10 +80,12 @@ export default async function handler(req: any, res: any) {
         }
       })
 
-      const today = new Date().toISOString().slice(0, 10)
+      // 서버 시계는 UTC — 한국 날짜가 바뀌는 0시부터 '오늘' 로 센다
+      const [HOUR, DAY] = [3600_000, 86400_000]
+      const today = new Date(Math.floor((Date.now() + 9 * HOUR) / DAY) * DAY - 9 * HOUR)
       const stats = {
         total: rows.length,
-        today: rows.filter((r) => String(r.createdAt ?? '').slice(0, 10) === today).length,
+        today: rows.filter((r) => r.createdAt && new Date(r.createdAt) >= today).length,
         business: rows.filter((r) => r.memberType === 'business').length,
         consultant: rows.filter((r) => r.memberType === 'consultant').length,
         withLeads: rows.filter((r) => r.leadCount > 0).length,

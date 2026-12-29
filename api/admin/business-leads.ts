@@ -92,15 +92,16 @@ export default async function handler(req: any, res: any) {
       }
 
       // 상단 요약 수치
-      const today = new Date()
-      today.setHours(0, 0, 0, 0)
+      // 서버 시계는 UTC — 한국 날짜가 바뀌는 0시부터 '오늘' 로 센다
+      const [HOUR, DAY] = [3600_000, 86400_000]
+      const today = new Date(Math.floor((Date.now() + 9 * HOUR) / DAY) * DAY - 9 * HOUR)
       const list = (leads ?? []) as Array<{ created_at: string; lead_grade: string; consultation_consent: boolean; flags?: string[] }>
       const stats = {
         total: list.length,
         today: list.filter((l) => new Date(l.created_at) >= today).length,
         gradeA: list.filter((l) => l.lead_grade === 'A').length,
         consented: list.filter((l) => l.consultation_consent).length,
-        highPriority: list.filter((l) => Array.isArray(l.flags) && l.flags.includes('ax_high_priority')).length,
+        highPriority: list.filter((l) => Array.isArray(l.flags) && (l.flags.includes('hot') || l.flags.includes('ax_high_priority'))).length,
       }
 
       return res.status(200).json({ ok: true, leads: leads ?? [], sessions, stats })

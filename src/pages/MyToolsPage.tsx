@@ -217,7 +217,7 @@ export default function MyToolsPage() {
 
   return (
     <PageShell title="내 도구함" subtitle={`${profile?.name ?? user.email}님이 체험 중인 도구와 남은 기간을 확인하세요.`}>
-      <div className="mb-8 grid gap-3 rounded-2xl border border-slate-200 bg-white p-6 sm:grid-cols-4">
+      <div className="mb-8 grid gap-3 rounded-2xl border border-slate-200 bg-white p-6 max-sm:grid-cols-2 sm:grid-cols-4">
         {[
           ['기본 체험', `${TRIAL_DAYS}일`],
           ['리뷰 작성 시', `+${EXTENSION_DAYS}일`],

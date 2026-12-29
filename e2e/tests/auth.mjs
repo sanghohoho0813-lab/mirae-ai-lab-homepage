@@ -20,13 +20,16 @@ const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url')
 const USER = { id: '00000000-0000-4000-8000-000000000001', aud: 'authenticated', role: 'authenticated', email: 'qa@example.com', app_metadata: { provider: 'email' }, user_metadata: { name: '테스트' }, created_at: '2026-01-01T00:00:00Z' }
 const session = (left = 3600) => { const exp = Math.floor(Date.now() / 1000) + left; return { access_token: `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: USER.id, exp, role: 'authenticated' })}.sig`, token_type: 'bearer', expires_in: 3600, expires_at: exp, refresh_token: 'qa-refresh', user: USER } }
 const PROFILE = { id: USER.id, name: '테스트', email: USER.email, role: 'member', member_type: 'business', onboarding_status: 'completed' }
+// 관리자 화면에 보일 가짜 진단 신청(목록 · 상세 답을 한 번에)
+const LEAD = { id: 'l1', company_name: '예시정밀', representative_name: '홍길동', phone: '01012345678', email: 'a@example.com', lead_grade: 'A', lead_score: 88, lead_status: 'new', flags: ['hot'], consultation_consent: true, privacy_consent_version: 'v1', created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' }
+const LEADS = { ok: true, leads: [LEAD], sessions: [], stats: { total: 1, today: 0, gradeA: 1, consented: 1, highPriority: 1 }, lead: LEAD, session: null, events: [] }
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }
 
 const b = await launch()
-async function open({ W = 1280, signedIn = false, block = false, expired = false, down = false } = {}) {
+async function open({ W = 1280, signedIn = false, block = false, expired = false, down = false, admin = false } = {}) {
   const ctx = await b.newContext({ viewport: { width: W, height: 860 }, locale: 'ko-KR', reducedMotion: 'reduce' })
-  const calls = [], libs = [], errs = [], flags = { block, down }
-  await ctx.route('**/api/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }))
+  const calls = [], libs = [], errs = [], flags = { block, down }, me = admin ? { ...PROFILE, role: 'admin' } : PROFILE
+  await ctx.route('**/api/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(/\/api\/admin\/business-leads/.test(r.request().url()) ? LEADS : { ok: true }) }))
   await ctx.route(`${AUTH}/**`, (r) => {
     const q = r.request(), u = new URL(q.url())
     if (flags.down) return r.abort('internetdisconnected') // 로그인 서버에만 닿지 않는 상태
@@ -36,8 +39,8 @@ async function open({ W = 1280, signedIn = false, block = false, expired = false
     if (u.pathname === '/auth/v1/token') return u.searchParams.get('grant_type') === 'password' && q.postDataJSON().password !== 'right-password' ? json({ error_code: 'invalid_credentials', msg: 'Invalid login credentials' }, 400) : json(session())
     if (u.pathname === '/auth/v1/user') return json(USER)
     if (u.pathname === '/auth/v1/logout') return r.fulfill({ status: 204, headers: CORS })
-    if (u.pathname === '/rest/v1/profiles') return json(q.method() === 'GET' ? (/vnd\.pgrst\.object/.test(q.headers().accept) ? PROFILE : [PROFILE]) : [])
-    if (u.pathname === '/rest/v1/user_roles') return json([{ role: 'ceo' }])
+    if (u.pathname === '/rest/v1/profiles') return json(q.method() === 'GET' ? (/vnd\.pgrst\.object/.test(q.headers().accept) ? me : [me]) : [])
+    if (u.pathname === '/rest/v1/user_roles') return json([{ role: 'ceo' }, ...(admin ? [{ role: 'admin' }] : [])])
     return json([])
   })
   await ctx.route((u) => LIB.some((f) => u.pathname.endsWith('/' + f)), (r) => { libs.push(r.request().url()); return flags.block ? r.abort('internetdisconnected') : r.continue() })
@@ -96,6 +99,19 @@ const cases = {
     t('로그인 화면은 건너뛴다', /\/business-services$/.test(s.p.url()), s.p.url())
     await s.go('/mypage')
     t('회원 화면이 열린다', /\/mypage$/.test(s.p.url()) && /테스트/.test(await s.p.locator('body').innerText()), s.p.url())
+    t('오류 없음', s.errs.length === 0, s.errs[0])
+    return s
+  },
+  '관리자가 폰으로 진단 신청 보기': async (t) => {
+    const s = await open({ W: 390, signedIn: true, admin: true })
+    await s.go('/admin/business-leads')
+    const card = s.p.getByRole('listitem').getByRole('button', { name: /예시정밀/ })
+    const box = await card.boundingBox().catch(() => null)
+    t('첫 화면에서 신청이 바로 보인다(카드)', !!box && box.y + box.height < 500, JSON.stringify(box))
+    t('목록에서는 전화번호를 가린다', !(await s.p.locator('main').innerText()).includes('1234-5678'))
+    await card.click()
+    t('누르면 전화 걸기 링크가 있는 상세가 열린다', await s.p.getByRole('dialog').locator('a[href="tel:01012345678"]').waitFor({ timeout: 4000 }).then(() => true, () => false))
+    t('옆으로 넘치지 않는다', (await s.p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) === 0)
     t('오류 없음', s.errs.length === 0, s.errs[0])
     return s
   },

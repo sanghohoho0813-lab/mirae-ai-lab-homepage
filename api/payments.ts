@@ -519,9 +519,11 @@ async function handlerImpl(req: VercelReq, res: VercelRes) {
     //  · 매출 합산: paid + partial_cancelled(순액 = 결제금액 - 취소금액)만. cancelled 전액취소 제외.
     //  · amount_mismatch / verification_failed / exception 은 매출에 포함하지 않음(확인 필요 건수로만).
     const summaryEnv = portoneEnvironment()
-    const now = new Date()
-    const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
-    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime()
+    // 서버 시계는 UTC — '오늘' · '이번 달' 은 한국 시간 0시부터 센다
+    const KST = 9 * 3600_000
+    const now = new Date(Date.now() + KST)
+    const dayStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) - KST
+    const monthStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1) - KST
     let todayAmount = 0, monthAmount = 0, paidCount = 0, needsReview = 0, cancelledCount = 0
     for (const r of list) {
       if (r.environment !== summaryEnv) continue

@@ -327,7 +327,7 @@ export default function AdminPage() {
           to="/admin/business-leads"
           className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 shadow-sm transition-colors hover:bg-slate-100"
         >
-          📋 기업 성장진단 DB 관리 →
+          📋 1분 AX Fit 리드 →
         </Link>
         <Link
           to="/admin/reviews"
