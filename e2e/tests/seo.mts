@@ -1,7 +1,7 @@
 // 링크 미리보기 · 검색용 HTML — 실제로 빌드해서 주소마다 제목 · 설명 · 주소 · 본문 · 구조화 데이터가 맞게 나왔는지 본다(브라우저 없이 몇 초).
 // 카카오톡 · 검색 로봇은 자바스크립트를 실행하지 않으므로 HTML 파일 그대로를 검사한다.
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -117,6 +117,10 @@ try {
   const faqPages = all.filter((m) => readFileSync(join(out, m.path, 'index.html'), 'utf8').includes('"FAQPage"')).map((m) => m.path)
   ok('자주 묻는 질문이 든 페이지: AX · 기술사업 · 상품', faqPages.includes('/business-services/ax-start') && faqPages.includes('/business-services/venture-mvp') && faqPages.length >= 15, String(faqPages.length))
   ok('제목이 서로 다름', new Set(all.map((m) => m.title)).size === all.length)
+  // 업데이트를 안 한 아이폰(iOS 15 · 16)에서 화면이 멈추는 문법 — 크롬에서는 멀쩡해서 화면 테스트로는 안 잡힌다
+  const NEWER = /\(\?<[!=]|\.(?:toSorted|toReversed|toSpliced|findLast(?:Index)?)\(|(?:Object|Map)\.groupBy\(|Promise\.withResolvers|AbortSignal\.(?:any|timeout)\(|Array\.fromAsync/
+  const old = readdirSync(join(out, 'assets')).filter((f) => f.endsWith('.js')).flatMap((f) => { const m = readFileSync(join(out, 'assets', f), 'utf8').match(NEWER); return m ? [`${f}: ${m[0]}`] : [] })
+  ok('옛 아이폰에서 멈추는 문법이 없음', old.length === 0, old.join(' / '))
 } finally {
   rmSync(out, { recursive: true, force: true })
 }

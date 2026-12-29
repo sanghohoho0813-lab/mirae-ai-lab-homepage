@@ -15,7 +15,8 @@ export function formatKoreanMoney(text: string): string {
       const won = parseInt(man.replace(/,/g, ''), 10) * 10000 + (cheon ? parseInt(cheon, 10) * 1000 : 0)
       return `${won.toLocaleString('ko-KR')}원`
     })
-    .replace(/(?<![\d,])(\d+)\s*천\s*원/g, (_m, cheon: string) => `${(parseInt(cheon, 10) * 1000).toLocaleString('ko-KR')}원`)
+    // 뒤돌아보기 정규식(?<!…)은 iOS 16.3 이하 사파리에서 화면을 멈추게 해서 쓰지 않는다
+    .replace(/([\d,]+)\s*천\s*원/g, (m, cheon: string) => (cheon.includes(',') ? m : `${(parseInt(cheon, 10) * 1000).toLocaleString('ko-KR')}원`))
 }
 
 const prefersReduce = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
