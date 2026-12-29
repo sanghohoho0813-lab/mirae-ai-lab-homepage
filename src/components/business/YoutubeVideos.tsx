@@ -49,7 +49,8 @@ export default function YoutubeVideos() {
                   <img
                     src={`/assets/youtube/${v.id}.webp`}
                     srcSet={`/assets/youtube/${v.id}-sm.webp 480w, /assets/youtube/${v.id}.webp 720w`}
-                    sizes="(min-width: 640px) 380px, 56vw"
+                    // 폰(3배 화면)은 480px 그림이면 충분하다 — 실제 폭 208px 로 적으면 720px 을 받는다
+                    sizes="(min-width: 640px) 272px, 160px"
                     alt=""
                     width={720}
                     height={405}

@@ -180,6 +180,12 @@ try {
   const down = async (p, n) => { await p.mouse.move(180, 400); for (let i = 0; i < n; i++) { await p.mouse.wheel(0, 500); await p.waitForTimeout(50) } await p.waitForTimeout(250); return y(p) }
   // 화면에 보이게 하지 않고 누른다(보이게 하려고 옮기면 자리가 바뀐다)
   const tap = async (p, sel) => { await p.locator(sel).first().evaluate((e) => e.click()); await p.waitForTimeout(900) }
+  // 화면이 바뀔 때까지 기다렸다가(붐비면 1초를 넘는다) 자리를 재고, 조금 뒤 다시 재서 도로 밀리지 않는지도 본다
+  const settle = async (p, want) => {
+    for (let i = 0; i < 40 && Math.abs((await y(p)) - want) >= 30; i++) await p.waitForTimeout(100)
+    await p.waitForTimeout(600)
+    return y(p)
+  }
   await each([
     ['/business-services/ax-start', 'a[href^="/business-services/samples"]'], ['/business-services/venture-mvp', 'a[href^="/business-services/samples"]'],
     ['/business-services', 'a[href="/business-services/stories"]'], ['/business-services/rnd-center', 'main a[href^="/business-services/"]:not([href*="#"])'], ['/terms', 'a[href="/privacy"]'],
@@ -188,14 +194,14 @@ try {
     const l = await live()
     const a = await down(p, 4)
     await tap(p, link)
-    const start = await y(p), there = new URL(p.url()).pathname
+    const start = await settle(p, 0), there = new URL(p.url()).pathname
     const c = await down(p, 2)
-    await p.goBack(); await p.waitForTimeout(800)
-    const back = await y(p), home = new URL(p.url()).pathname
-    await p.goForward(); await p.waitForTimeout(800)
-    const fwd = await y(p)
-    await p.goBack(); await p.waitForTimeout(800)
-    const again = await y(p)
+    await p.goBack()
+    const back = await settle(p, a), home = new URL(p.url()).pathname
+    await p.goForward()
+    const fwd = await settle(p, c)
+    await p.goBack()
+    const again = await settle(p, a)
     ok(`${u} ↔ ${there}: 옮기면 맨 위 · 뒤로 · 앞으로 · 다시 뒤로 가면 보던 자리`, l && a > 500 && start === 0 && home === u && [[back, a], [fwd, c], [again, a]].every(([g, w]) => Math.abs(g - w) < 30), `${a} → ${start} · 뒤로 ${back} · 앞으로 ${fwd}/${c} · 다시 ${again}`)
     await ctx.close()
   })
@@ -234,13 +240,13 @@ try {
     const { ctx, p, live } = await open('/business-services', 390)
     let early = 0
     const fonts = []
-    p.on('request', (r) => { if (re.test(r.url())) early++; if (/pretendard-a/.test(r.url())) fonts.push(p.url()) })
+    p.on('request', (r) => { if (re.test(r.url())) early++; if (/pretendard/i.test(r.url()) && r.url().endsWith('.woff2')) fonts.push(`${new URL(p.url()).pathname} ${r.url().split('/').pop()}`) })
     await live()
     await p.locator(link).first().scrollIntoViewIfNeeded()
     await p.waitForTimeout(2000)
     await p.route(re, (r) => r.abort('failed')) // 이제부터는 못 받는다 — 그래도 바로 열려야 한다
     await tap(p, link)
-    ok('다음 화면의 글꼴도 넘어가기 전에 받는다(글씨가 바뀌어 보이지 않게)', fonts.length === 1 && fonts[0].endsWith('/business-services'), fonts.join(' '))
+    ok('다음 화면의 글꼴도 넘어가기 전에 받는다(글씨가 바뀌어 보이지 않게)', fonts.length === 2 && ['a', 'b'].every((x) => fonts.some((f) => f.startsWith(`/business-services pretendard-${x}`))), fonts.join(' · '))
     ok('누르기 전에 받아 두어, 누르면 바로 열린다', early === 1 && (await p.locator('h1').first().innerText()).length > 5 && p.url().endsWith('/ax-start') && (await p.locator('[data-error-fallback]').count()) === 0, `받은 횟수 ${early} · ${p.url()}`)
     await ctx.close()
   }

@@ -7,6 +7,7 @@ import { submitConsult, CONSULT_COMPANY_FIELDS, CONSULT_METHODS, type ConsultCon
 import InterestPicker from './consult/InterestPicker'
 import { INTEREST_LABEL, loadInterest } from '../lib/interestTrack'
 import { cleanContact, contactProblem } from '../lib/contact'
+import { smallImage } from '../lib/smallImage'
 import { consultLinks } from '../config/businessInfo'
 import {
   PROGRAM_CHOICES,
@@ -825,7 +826,7 @@ export default function ConsultModal({
                         }`}
                       >
                         <div className="relative aspect-[16/10] w-full bg-slate-100">
-                          {prod.imageSrc && <img src={prod.imageSrc} alt="" loading="lazy" className="h-full w-full object-cover" />}
+                          {prod.imageSrc && <img src={smallImage(prod.imageSrc)} alt="" loading="lazy" className="h-full w-full object-cover" />}
                           <span
                             className={`absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full text-[0.7rem] font-black transition ${
                               on ? 'bg-blue-600 text-white' : 'bg-white/85 text-transparent ring-1 ring-inset ring-slate-300'

@@ -2,6 +2,7 @@
 // 쓰는 곳: 고객사별로 자세히(/business-services/stories) · 서비스 선택 '고객사 이야기'(첫 사례는 바로 보이고 나머지는 [더 보기]).
 import { Link } from 'react-router-dom'
 import type { ClientStory, Win } from '../../data/clientStories'
+import { smallImage } from '../../lib/smallImage'
 import LineIcon from './LineIcon'
 
 /** 대표님이 실제 파일을 넣기 전까지 '자료 준비 중' 빈칸을 보여 준다. 메인에 합치기 전에 빈칸이 남아 있으면 false 로 숨긴다 */
@@ -84,7 +85,7 @@ export default function StoryCard({
             <li key={p.label} data-proof-slot={p.src ? 'filled' : 'empty'} className={`shrink-0 ${p.wide ? 'w-[14.5rem] sm:w-[15.5rem]' : 'w-[7rem] sm:w-[7.5rem]'}`}>
               {p.src ? (
                 <a href={p.src} target="_blank" rel="noopener" className="block rounded-xl bg-white p-1 ring-1 ring-black/10 transition hover:ring-[#C99257]">
-                  <img src={p.src} width={p.w} height={p.h} alt={`${p.label}(번호·회사명·대표자·주소 가림)`} loading="lazy" decoding="async" className={`w-full object-contain ${p.wide ? 'aspect-[16/7.6]' : 'aspect-[3/4]'}`} />
+                  <img src={smallImage(p.src)} width={p.w} height={p.h} alt={`${p.label}(번호·회사명·대표자·주소 가림)`} loading="lazy" decoding="async" className={`w-full object-contain ${p.wide ? 'aspect-[16/7.6]' : 'aspect-[3/4]'}`} />
                 </a>
               ) : (
                 <div className="grid aspect-[3/4] w-full place-items-center rounded-xl border-2 border-dashed border-[#D9CBB5] bg-[#FBF7F0] px-2 text-center text-[0.86rem] font-semibold leading-snug text-[#8B5A2B]">

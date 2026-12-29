@@ -129,7 +129,7 @@ export default function ServiceBands() {
             <img
               src="/assets/business-services/cards/venture-visual.webp"
               srcSet="/assets/business-services/cards/venture-visual-sm.webp 450w, /assets/business-services/cards/venture-visual.webp 600w"
-              sizes="(min-width: 1024px) 208px, 152px"
+              sizes="(min-width: 1024px) 208px, 150px"
               alt="벤처기업확인서 예시와, 같은 MVP 를 띄운 스마트폰·PC 화면(미래AI랩 자체 데모)"
               width={600}
               height={389}

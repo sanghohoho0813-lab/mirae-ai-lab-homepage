@@ -7,6 +7,7 @@
 import { useState } from 'react'
 
 import type { BusinessVisualType } from '../data/businessPackages'
+import { smallImage } from '../lib/smallImage'
 
 export type VisualAccent = 'blue' | 'sky' | 'indigo' | 'cyan' | 'slate'
 
@@ -119,6 +120,8 @@ export default function BusinessServiceVisual({ type, title, subtitle, accent = 
       <div className="absolute inset-0 overflow-hidden bg-slate-100">
         <img
           src={imageSrc}
+          srcSet={`${smallImage(imageSrc)} 640w, ${imageSrc} 1200w`}
+          sizes="(min-width: 640px) 380px, 46vw"
           alt={alt ?? title ?? ''}
           loading="lazy"
           onError={() => setImgFailed(true)}

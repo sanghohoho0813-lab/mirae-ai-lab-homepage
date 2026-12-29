@@ -7,7 +7,9 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { businessPackages } from '../../src/data/businessPackages.ts'
 import { PREVIEW_METAS } from '../../src/data/previewMetas.ts'
+import { PROOFS } from '../../src/data/clientStories.ts'
 import { DEFAULT_META } from '../../src/data/routeMeta.ts'
+import { smallImage } from '../../src/lib/smallImage.ts'
 import { fingerprint } from '../../scripts/update-sitemap.mjs'
 
 const REPO = dirname(dirname(dirname(fileURLToPath(import.meta.url))))
@@ -71,6 +73,8 @@ try {
   ok('모든 화면 주소가 서버 규칙에 있음', routes.length > 35 && missed.length === 0 && conf.rewrites.every((r) => r.destination === '/app.html'), `${routes.length} ${missed.join(' ')}`)
   const all = PREVIEW_METAS
   const letters = new Set<string>()
+  const noSmall = [...businessPackages.map((p) => p.imageSrc), ...PROOFS.map((p) => p.src)].filter((s) => s && !existsSync(join(out, smallImage(s))))
+  ok('작게 보이는 그림의 작은 파일(-sm)이 모두 있음', noSmall.length === 0, noSmall.join(' '))
   const sitemap = readFileSync(join(REPO, 'public/sitemap.xml'), 'utf8')
   const dated = JSON.parse(readFileSync(join(REPO, 'scripts/sitemap-pages.json'), 'utf8')) as Record<string, string>
   const stale = all.filter((m) => dated[m.path] !== fingerprint(readFileSync(join(out, m.path, 'index.html'), 'utf8'))).map((m) => m.path)
