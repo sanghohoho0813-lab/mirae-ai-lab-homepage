@@ -26,8 +26,8 @@ const LEADS = { ok: true, leads: [LEAD], sessions: [], stats: { total: 1, today:
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }
 
 const b = await launch()
-async function open({ W = 1280, signedIn = false, block = false, expired = false, down = false, admin = false } = {}) {
-  const ctx = await b.newContext({ viewport: { width: W, height: 860 }, isMobile: W < 700, hasTouch: W < 700, locale: 'ko-KR', reducedMotion: 'reduce' })
+async function open({ W = 1280, signedIn = false, block = false, expired = false, down = false, admin = false, ua } = {}) {
+  const ctx = await b.newContext({ viewport: { width: W, height: 860 }, isMobile: W < 700, hasTouch: W < 700, ...(ua && { userAgent: ua }), locale: 'ko-KR', reducedMotion: 'reduce' })
   const calls = [], libs = [], errs = [], flags = { block, down }, me = admin ? { ...PROFILE, role: 'admin' } : PROFILE
   await ctx.route('**/api/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(/\/api\/admin\/business-leads/.test(r.request().url()) ? LEADS : { ok: true }) }))
   await ctx.route(`${AUTH}/**`, (r) => {
@@ -127,6 +127,14 @@ const cases = {
     t('받은 값으로 로그인을 확인했다', s.calls.some((c) => /grant_type=pkce/.test(c)))
     await s.go('/auth/callback?error=access_denied')
     t('취소하면 알려 준다', /로그인이 취소되었습니다/.test(await s.p.locator('body').innerText()))
+    return s
+  },
+  '카톡 안에서 연 로그인 화면': async (t) => {
+    const s = await open({ W: 390, ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KAKAOTALK 25.8.0' })
+    await s.go('/login')
+    await s.p.getByRole('button', { name: /^Google로/ }).click()
+    t('구글이 막는 화면으로 보내지 않고 다른 브라우저로 여는 법을 알려 준다', await s.p.getByRole('alert').filter({ hasText: '다른 브라우저로 열기' }).waitFor({ timeout: 4000 }).then(() => true, () => false))
+    t('로그인 화면에 그대로 있다', /\/login$/.test(s.p.url()), s.p.url())
     return s
   },
   '다른 탭에서 로그인': async (t) => {

@@ -6,6 +6,7 @@ import { useCallback, useRef, useState } from 'react'
 import { useAuth, type OAuthProvider } from '../../lib/auth'
 import { trackAuthEvent } from '../../lib/authAnalytics'
 import { useOAuthPendingReset } from '../../lib/useOAuthPendingReset'
+import { isInAppBrowser } from '../../lib/printPage'
 
 const PROVIDER_LABEL: Record<OAuthProvider, string> = { kakao: '카카오', google: 'Google' }
 // 외부 로그인 화면이 8~10초 내 열리지 않으면 pending 을 풀어 버튼이 멈추지 않게 함
@@ -52,6 +53,11 @@ export default function SocialAuthButtons({
   async function handle(provider: OAuthProvider) {
     if (busyRef.current) return // 중복 클릭 방지
     setNotice('')
+    // 구글은 앱 안 브라우저(카톡 · 인스타 · 스레드 등)의 로그인을 막는다(disallowed_useragent) — 영어 오류 화면으로 보내지 않고 여기서 알려 준다
+    if (provider === 'google' && isInAppBrowser()) {
+      setNotice("앱 안에서 연 화면에서는 Google 로그인이 막혀 있어요. 화면 구석의 ⋯(더보기) → '다른 브라우저로 열기'로 연 뒤 다시 눌러 주세요. 카카오 · 이메일 로그인은 여기서도 됩니다.")
+      return
+    }
     busyRef.current = provider
     setBusy(provider)
     trackAuthEvent('oauth_started', { provider })

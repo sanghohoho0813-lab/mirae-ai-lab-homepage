@@ -7,11 +7,11 @@
 // 시작 여부는 beforeprint 이벤트로 판단한다. 인쇄창이 뜨는 브라우저는 이 이벤트를 먼저 쏘고,
 // 인앱 브라우저처럼 아무것도 안 하는 쪽은 쏘지 않는다.
 
-/** 카카오톡·네이버·인스타그램 등 앱 내장 브라우저인가 (인쇄가 대체로 불가능하다) */
+/** 카카오톡·네이버·인스타그램·스레드 등 앱 내장 브라우저인가 (인쇄가 대체로 불가능하고, 구글이 로그인을 막는다) */
 export function isInAppBrowser(): boolean {
   if (typeof navigator === 'undefined') return false
   const ua = navigator.userAgent || ''
-  return /KAKAOTALK|NAVER\(inapp|DaumApps|Instagram|FB_IAB|FBAN|FBAV|Line\/|everytimeApp|kakaostory|band_/i.test(ua)
+  return /KAKAOTALK|NAVER\(inapp|DaumApps|Instagram|FB_IAB|FBAN|FBAV|Line\/|everytimeApp|kakaostory|band_|Barcelona|musical_ly|BytedanceWebview|; ?wv\)/i.test(ua)
 }
 
 /** 아이폰·아이패드 (공유 → 프린트 경로를 안내해야 한다) */
