@@ -16,7 +16,7 @@ const FILM_MP4 = '/business/venture-mvp/mvp-reel.mp4'
 const FILM_WEBM = '/business/venture-mvp/mvp-reel.webm'
 const FILM_POSTER = '/business/venture-mvp/mvp-reel-poster.webp'
 const FILM_LENGTH = '1분 42초'
-const POINTS = ['벤처인증 혜택과 심사에서 보는 것', '실제로 작동하는 MVP 화면', '2주 일정 · 비용 · 확인까지 걸리는 기간'] as const
+const POINTS = ['벤처기업확인 혜택과 심사에서 보는 것', '실제로 작동하는 MVP 화면', '2주 일정 · 비용 · 확인까지 걸리는 기간'] as const
 
 export type VentureMvpFilmHandle = { playWithSound: () => void }
 type Mode = 'preview' | 'sound' | 'ended'
@@ -88,7 +88,7 @@ export default function VentureMvpFilm({
             <br /> <span className="text-[#B4532A]">모든 설명</span>을 드려요
           </h2>
           <p className="mx-auto mt-3 max-w-md break-keep text-[1.05rem] leading-relaxed text-[#4A535D] sm:text-[1.12rem] md:mx-0">
-            <b className="font-black text-[#171B20]">{FILM_LENGTH}</b> · 자막 포함. 벤처인증 혜택부터 실제로 작동하는 MVP, 2주 일정과 비용까지 이 영상에 다 담았어요. 벤처기업확인 심사 수수료(확인기관에 내는 비용)는 별도예요.
+            <b className="font-black text-[#171B20]">{FILM_LENGTH}</b> · 자막 포함. 벤처기업확인 혜택부터 실제로 작동하는 MVP, 2주 일정과 비용까지 이 영상에 다 담았어요. 벤처기업확인 심사 수수료(확인기관에 내는 비용)는 별도예요.
           </p>
           <ul className="mt-5 hidden gap-2 md:grid">
             {POINTS.map((t) => (
@@ -132,7 +132,7 @@ export default function VentureMvpFilm({
               controls={mode === 'sound'}
               preload="none"
               onEnded={() => setMode('ended')}
-              aria-label={`벤처인증과 MVP를 한 번에 하는 이유 — 소개 영상 ${FILM_LENGTH} (자막 포함)`}
+              aria-label={`벤처기업확인과 MVP를 한 번에 하는 이유 — 소개 영상 ${FILM_LENGTH} (자막 포함)`}
               className="block aspect-[9/16] h-auto w-full rounded-[1.1rem] bg-[#0E1114]"
             >
               {/* 대부분의 브라우저는 MP4(H.264)를, H.264 를 못 트는 브라우저는 WebM(VP9)을 받는다 */}

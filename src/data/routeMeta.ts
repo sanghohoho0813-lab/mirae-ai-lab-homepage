@@ -1,6 +1,7 @@
 // 주요 페이지의 제목 · 설명 — 화면(usePageMeta)과 빌드(vite.config.ts 의 routeHtml)가 같은 글을 쓴다.
+// (빌드가 읽는 전체 목록 · 미리보기 그림은 previewMetas.ts)
 // 카카오톡 · 문자 · 검색 로봇은 자바스크립트를 실행하지 않아서, 예전에는 어떤 주소를 보내도 미리보기 제목이 홈 제목으로 나왔다.
-// 빌드 때 이 목록대로 주소마다 제목이 다른 HTML 을 만들어 둔다. 새 주요 페이지가 생기면 여기에 한 줄 추가한다.
+// 빌드 때 주소마다 제목이 다른 HTML 을 만들어 둔다. 새 주요 페이지가 생기면 여기와 previewMetas.ts 에 추가한다.
 // ⚠️ vite.config.ts(Node)도 읽으므로 브라우저 전용 코드 · JSX 를 넣지 않는다.
 export type RouteMeta = { path: string; title: string; desc: string }
 
@@ -51,12 +52,14 @@ export const DIAGNOSIS_META: RouteMeta = {
   desc: '우리 회사에 어떤 AX가 맞는지 1분이면 확인할 수 있어요. 몇 가지만 고르시면 결과를 바로 정리해 드려요.',
 }
 
-/** 샘플 모음은 개수를 세야 해서 samplesMeta.ts 에 따로 둔다(다른 페이지가 샘플 자료까지 받지 않게) */
-export const ROUTE_METAS: RouteMeta[] = [
-  SERVICES_META,
-  AX_START_META,
-  VENTURE_META,
-  STORIES_META,
-  CASE_MEDWASTE_META,
-  DIAGNOSIS_META,
-]
+export const CONSULTANTS_META: RouteMeta = {
+  path: '/consultants',
+  title: 'MIRAE AI LAB OS | 컨설턴트 운영 OS — 꼼꼼한 관리가 다음 계약으로',
+  desc: '고객 앞에서 더 전문가처럼. 고객 정보와 서류를 밖에서도 폰으로 바로 꺼내 보고, 다음에 제안할 거리까지 찾아 주는 컨설턴트 운영 OS입니다.',
+}
+
+export const CATALOG_META: RouteMeta = {
+  path: '/business-services/all',
+  title: '컨설팅 상품 전체 | 미래 AI 랩',
+  desc: '정책자금·고용지원금, 벤처기업확인·연구소·ISO·메인비즈, 홈페이지·업무자동화, 법인 컨설팅까지 미래AI랩의 상품을 한곳에서 볼 수 있어요.',
+}

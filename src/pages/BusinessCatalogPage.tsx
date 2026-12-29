@@ -2,7 +2,7 @@
 // 정책자금 상세페이지의 "우리 회사에 맞는 컨설팅 상품 한눈에 보기" 버튼이 여기로 이동한다.
 // 상품 썸네일·가격을 카테고리(상황)별로 한 화면에서 모두 보여주는 서비스몰형 목록이다.
 // ⚠️ 가격은 기준가이며 상담 후 확정된다는 고지를 하단에 함께 노출한다.
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import HeaderAccount from '../components/account/HeaderAccount'
 import BrandLogo from '../components/BrandLogo'
@@ -17,6 +17,8 @@ import {
   CATEGORY_SCENARIOS,
 } from '../data/businessPackages'
 import { CONSULT_TOPIC_GROUPS } from '../lib/consultApi'
+import { usePageMeta } from '../lib/pageMeta'
+import { CATALOG_META } from '../data/routeMeta'
 
 const DETAIL = '/business-services/funding-consulting'
 
@@ -24,9 +26,7 @@ export default function BusinessCatalogPage() {
   const [activeCat, setActiveCat] = useState('전체')
   const [consult, setConsult] = useState(false)
 
-  useEffect(() => {
-    document.title = '컨설팅 상품 전체 | 미래 AI 랩'
-  }, [])
+  usePageMeta(CATALOG_META.title, CATALOG_META.desc, CATALOG_META.path)
 
   const scenarioCats = CATEGORIES.filter((c) => c !== '전체')
   const groups = (activeCat === '전체' ? scenarioCats : [activeCat])

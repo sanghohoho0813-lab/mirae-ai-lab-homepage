@@ -1,6 +1,8 @@
 // 대표자용 서비스몰 상품 데이터 — 서비스몰 홈과 상세페이지가 공유하는 단일 소스.
-import type { BusinessVisualType } from '../components/BusinessServiceVisual'
 import { VENTURE_FEE_LINE, VENTURE_FEE_NOTICE } from './ventureFee'
+
+// 빌드 설정(vite.config.ts)도 이 자료를 읽으므로 화면 컴포넌트(.tsx)는 가져오지 않는다
+export type BusinessVisualType = 'hero' | 'funding' | 'gov' | 'venture' | 'mvp' | 'lab' | 'full'
 
 export type BadgeTone = 'primary' | 'blue' | 'slate'
 
@@ -231,13 +233,13 @@ export const businessPackages: BusinessPackage[] = [
     priceNote: '50만원 상당 특허출원 포함',
     highlights: ['정책자금 우대 혜택', '정부지원사업 가점 확보', '기업 신뢰도 상승 효과'],
     highlightNote: '50만원 상당 특허출원 포함',
-    recommendedFor: ['기술성·성장성 중심으로 벤처확인을 준비하는 법인', '특허출원과 벤처인증을 함께 준비하려는 대표님'],
+    recommendedFor: ['기술성·성장성 중심으로 벤처확인을 준비하는 법인', '특허출원과 벤처기업확인을 함께 준비하려는 대표님'],
     deliverables: ['벤처확인 방향 진단', '기술성·성장성 스토리 정리', '특허출원 연계', '신청 준비자료 안내'],
     process: '진단 → 스토리 정리 → 특허출원 연계 → 신청 준비',
     expectation: '기술성·성장성 관점의 벤처확인 준비 방향이 정리되고, 특허출원과 신청 자료 준비가 연계됩니다.',
     why: '같은 사업도 기술성·성장성 관점으로 정리하면 다르게 보입니다. 혁신성장형 벤처확인 준비에 맞춰 스토리를 재구성하고 특허출원을 연계합니다.',
     faqs: [
-      { q: '벤처인증 취득을 보장하나요?', a: '네, 요건을 갖춘 기업은 취득까지 책임지고 진행합니다. 진행 전 기술성·성장성 가능성을 먼저 진단해, 어려운 경우는 솔직히 말씀드립니다.' },
+      { q: '벤처기업확인을 보장하나요?', a: '아니요. 확인 여부는 기관 심사 사항입니다. 진행 전 기술성·성장성 가능성을 먼저 진단해 어려운 경우는 솔직히 말씀드리고, 요건을 갖춘 기업은 신청부터 결과까지 끝까지 함께합니다.' },
       { q: '특허출원이 포함되나요?', a: '네. 50만원 상당 특허출원을 연계해 함께 준비합니다.' },
       { q: '확인기관에 내는 수수료도 포함인가요?', a: `아니요. ${VENTURE_FEE_LINE}` },
       { q: '기술기업이 아니어도 되나요?', a: '업종에 맞는 기술성·성장성 관점을 함께 찾아 정리합니다.' },
@@ -503,7 +505,7 @@ export const businessPackages: BusinessPackage[] = [
     expectation: '메인비즈(경영혁신형 중소기업) 인증 준비 방향이 정리되고, 정책자금·정부지원사업 가점 확보 가능성을 검토합니다.',
     why: '메인비즈는 경영혁신형 중소기업 인증으로, 정책자금·정부지원사업 선정 시 가점 요소가 될 수 있습니다. 평가 항목에 맞춰 준비 방향을 정리합니다.',
     faqs: [
-      { q: '인증 취득을 보장하나요?', a: '네, 요건을 갖춘 기업은 취득까지 책임지고 진행합니다. 평가 항목 기준으로 가능성을 먼저 확인하고, 어려운 경우는 사전에 안내드립니다.' },
+      { q: '인증 취득을 보장하나요?', a: '아니요. 인증 여부는 기관 심사 사항입니다. 평가 항목 기준으로 가능성을 먼저 확인해 어려운 경우는 사전에 안내드리고, 요건을 갖춘 기업은 신청부터 결과까지 끝까지 함께합니다.' },
       { q: '이노비즈와 무엇이 다른가요?', a: '메인비즈는 경영혁신형, 이노비즈는 기술혁신형 인증입니다. 상황에 맞는 방향을 함께 검토합니다.' },
       { q: '가점이 얼마나 되나요?', a: '가점 폭은 사업·기관 기준에 따라 달라질 수 있어, 가능성 중심으로 안내드립니다.' },
     ],
@@ -533,7 +535,7 @@ export const businessPackages: BusinessPackage[] = [
     expectation: '이노비즈(기술혁신형 중소기업) 인증 준비 방향이 정리되고, 정책자금·정부지원사업 우대 가능성을 검토합니다.',
     why: '이노비즈는 기술혁신형 중소기업 인증으로, 정책자금·정부지원사업에서 우대 요소가 될 수 있습니다. 기술혁신 평가 항목에 맞춰 준비 방향을 정리합니다.',
     faqs: [
-      { q: '인증 취득을 보장하나요?', a: '네, 요건을 갖춘 기업은 취득까지 책임지고 진행합니다. 기술혁신 평가 항목 기준으로 가능성을 먼저 확인하고, 어려운 경우는 사전에 안내드립니다.' },
+      { q: '인증 취득을 보장하나요?', a: '아니요. 인증 여부는 기관 심사 사항입니다. 기술혁신 평가 항목 기준으로 가능성을 먼저 확인해 어려운 경우는 사전에 안내드리고, 요건을 갖춘 기업은 신청부터 결과까지 끝까지 함께합니다.' },
       { q: '메인비즈와 함께 받아도 되나요?', a: '네. 기술혁신형(이노비즈)과 경영혁신형(메인비즈)을 상황에 맞춰 함께 검토할 수 있습니다.' },
       { q: '기술 자료가 부족합니다.', a: '기술혁신 평가 항목에 맞춰 준비 방향과 자료를 함께 정리합니다.' },
     ],
@@ -750,6 +752,19 @@ export const packageBanner: Record<string, { title: string; subtitle: string; ac
 
 export function getPackageBySlug(slug: string | undefined): BusinessPackage | undefined {
   return businessPackages.find((p) => p.slug === slug)
+}
+
+// 브라우저 탭 · 링크 미리보기 · 검색 제목과 설명. 상품명(결제 · 약관과 연결)은 그대로 두고 표현만 '벤처기업확인'으로 맞춘다
+const META_DESC: Record<string, string> = {
+  'venture-investment': '투자유형 벤처기업확인과 투자 소득공제를 요건부터 함께 검토합니다. 공제는 요건 충족 시 적용되며, 투자 구조와 준비 방향까지 정리해 드립니다.',
+  'welfare-fund': '직원들이 오래 다니고 싶은 회사를 만드는 근로복지기금, 설립부터 운영까지 설계합니다. 세제 혜택은 요건 충족 시 적용됩니다.',
+}
+export function packageMeta(p: BusinessPackage) {
+  return {
+    path: `/business-services/${p.slug}`,
+    title: `${p.name.replace('벤처인증', '벤처기업확인')} | 미래 AI 랩 서비스몰`,
+    desc: META_DESC[p.slug] ?? p.tagline,
+  }
 }
 
 export const badgeToneClass: Record<BadgeTone, string> = {

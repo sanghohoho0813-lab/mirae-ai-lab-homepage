@@ -12,7 +12,8 @@ import AxBusinessExpansion from '../components/ax-showcase/AxBusinessExpansion'
 import AxBusinessIdeaCard from '../components/ax-showcase/AxBusinessIdeaCard'
 import AxFiveStageViewer from '../components/ax-showcase/AxFiveStageViewer'
 import { AX_V2_DISCLAIMER, AX_V2_INDUSTRIES, axV2Industry } from '../data/axIndustryShowcaseV2'
-import { canonicalUrl } from '../lib/site'
+import { DEFAULT_META } from '../data/routeMeta'
+import { usePageMeta } from '../lib/pageMeta'
 import { AX_SAMPLES_HREF } from '../lib/businessRoutes'
 
 const band = 'px-5 py-10 sm:py-14'
@@ -26,48 +27,11 @@ const AX_STAGES = [
   { key: 'AX SCALE', title: '효과 확인 후 업무·AI·고객 플랫폼으로 넓히기' },
 ] as const
 
-function useIndustrySeo(title: string, description: string, slug: string) {
-  useEffect(() => {
-    const prevTitle = document.title
-    document.title = title
-
-    const setMeta = (name: string, content: string) => {
-      let el = document.querySelector<HTMLMetaElement>(`meta[name="${name}"]`)
-      if (!el) {
-        el = document.createElement('meta')
-        el.name = name
-        document.head.appendChild(el)
-      }
-      const prev = el.content
-      el.content = content
-      return () => { el!.content = prev }
-    }
-    const restoreDesc = setMeta('description', description)
-
-    let link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
-    const created = !link
-    if (!link) {
-      link = document.createElement('link')
-      link.rel = 'canonical'
-      document.head.appendChild(link)
-    }
-    const prevHref = link.href
-    link.href = canonicalUrl(`/ax-industries/${slug}`)
-
-    return () => {
-      document.title = prevTitle
-      restoreDesc()
-      if (created) link?.remove()
-      else if (link) link.href = prevHref
-    }
-  }, [title, description, slug])
-}
-
 export default function AxIndustryDetailPage() {
   const { slug = '' } = useParams()
   const industry = axV2Industry(slug)
 
-  useIndustrySeo(industry?.seoTitle ?? '', industry?.seoDescription ?? '', slug)
+  usePageMeta(industry?.seoTitle ?? DEFAULT_META.title, industry?.seoDescription ?? DEFAULT_META.desc, `/ax-industries/${slug}`)
 
   useEffect(() => {
     window.scrollTo(0, 0)

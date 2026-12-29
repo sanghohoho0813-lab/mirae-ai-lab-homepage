@@ -6,7 +6,8 @@
 // imageSrc 파일이 없거나 로드 실패하면 자동으로 CSS 배너로 폴백합니다(깨진 이미지 방지).
 import { useState } from 'react'
 
-export type BusinessVisualType = 'hero' | 'funding' | 'gov' | 'venture' | 'mvp' | 'lab' | 'full'
+import type { BusinessVisualType } from '../data/businessPackages'
+
 export type VisualAccent = 'blue' | 'sky' | 'indigo' | 'cyan' | 'slate'
 
 type Props = {

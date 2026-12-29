@@ -1,10 +1,12 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import BrandLogo from './components/BrandLogo'
 import InquiryForm from './components/InquiryForm'
 import HeaderAccount from './components/account/HeaderAccount'
 import LegalFooter from './components/LegalFooter'
 import { useHashScroll } from './lib/businessPageScroll'
+import { usePageMeta } from './lib/pageMeta'
+import { CONSULTANTS_META } from './data/routeMeta'
 import OsDashboardPreview, { OsLaunchSteps } from './components/consultant/OsDashboardPreview'
 import OsModules from './components/consultant/OsModules'
 import OsLaunchSignup, { OS_SIGNUP_ID } from './components/consultant/OsLaunchSignup'
@@ -287,9 +289,7 @@ function SectionHead({ eyebrow, title, desc }: { eyebrow: string; title: ReactNo
 
 function App() {
   // index.html 기본 타이틀은 브랜드(AX)용이므로, 컨설턴트 페이지는 자기 타이틀을 유지한다
-  useEffect(() => {
-    document.title = 'MIRAE AI LAB OS | 컨설턴트 운영 OS — 꼼꼼한 관리가 다음 계약으로'
-  }, [])
+  usePageMeta(CONSULTANTS_META.title, CONSULTANTS_META.desc, CONSULTANTS_META.path)
   // /consultants#modules 처럼 구간 주소로 들어오면 그 구간으로 (메뉴·다른 페이지에서 올 때)
   useHashScroll()
   const film = useRef<StoryFilmHandle>(null)

@@ -189,7 +189,7 @@ function RequestForm({ linkId, onCreated }: { linkId: string; onCreated: () => v
       <input
         value={title}
         onChange={(e) => setTitle(e.target.value)}
-        placeholder="예: 벤처인증 진행 상황이 궁금합니다"
+        placeholder="예: 벤처기업확인 진행 상황이 궁금합니다"
         aria-label="요청 제목"
         className="mt-3 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-slate-900 focus:outline-none"
       />
