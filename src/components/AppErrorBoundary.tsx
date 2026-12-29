@@ -1,12 +1,13 @@
 // 화면 하나가 오류로 멈춰도 사이트 전체가 흰 화면이 되지 않게 받아 준다.
 //  - 배포 직후 코드 파일을 못 받은 경우 → 한 번 자동 새로고침 (lib/chunkRecovery)
+//  - 인터넷이 끊긴 채 다른 화면을 누른 경우 → 안내 + 보던 화면으로. 다시 연결되면 스스로 이어진다
 //  - 그 밖의 오류 → 안내 + 새로고침 / 처음 화면 / 카카오톡 문의
 //  - 다른 주소로 이동하면 오류 상태를 풀어 준다 (resetKey = pathname)
 // ⚠️ 대체 화면은 라우터·로그인 상태에 기대지 않는다(그쪽이 고장났을 수도 있으므로) — 일반 <a> 로만 이동한다.
-import { Component, type ErrorInfo, type ReactNode } from 'react'
+import { Component, useEffect, useState, type ErrorInfo, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { consultLinks } from '../config/businessInfo'
-import { isChunkLoadError, reloadOnce } from '../lib/chunkRecovery'
+import { isChunkLoadError, isOffline, reloadOnce, reloadWhenReachable } from '../lib/chunkRecovery'
 
 type BoundaryProps = { children: ReactNode; resetKey: string }
 type BoundaryState = { error: Error | null }
@@ -33,7 +34,11 @@ class Boundary extends Component<BoundaryProps, BoundaryState> {
   }
 }
 
-function ErrorFallback({ updated }: { updated: boolean }) {
+function ErrorFallback({ updated: chunk }: { updated: boolean }) {
+  // 화면 파일을 못 받은 까닭이 인터넷인가 — 오류가 난 때를 기준으로 한다
+  const [offline] = useState(() => chunk && isOffline())
+  useEffect(() => (offline ? reloadWhenReachable() : undefined), [offline])
+  const updated = chunk && !offline
   return (
     <div data-error-fallback className="flex min-h-dvh items-center justify-center bg-[#FAFAF8] px-5 py-10 text-[#171B20] antialiased [word-break:keep-all]">
       <div role="alert" className="w-full max-w-md rounded-3xl border border-[#E7EAEE] bg-white p-7 text-center shadow-xl shadow-slate-900/5 sm:p-8">
@@ -43,10 +48,12 @@ function ErrorFallback({ updated }: { updated: boolean }) {
           </svg>
         </span>
         <h1 className="mt-4 text-[1.3rem] font-black leading-snug tracking-tight">
-          {updated ? '사이트가 방금 새 버전으로 바뀌었어요' : '화면을 불러오지 못했어요'}
+          {offline ? '인터넷 연결이 끊겼어요' : updated ? '사이트가 방금 새 버전으로 바뀌었어요' : '화면을 불러오지 못했어요'}
         </h1>
         <p className="mt-2.5 text-[0.98rem] leading-relaxed text-[#6B7680]">
-          {updated
+          {offline
+            ? '다시 연결되면 이 화면이 저절로 열려요. 그동안 보던 화면으로 돌아가셔도 됩니다.'
+            : updated
             ? '새로고침하면 최신 화면으로 바로 이어집니다.'
             : '일시적인 문제일 수 있어요. 새로고침하면 대부분 바로 해결됩니다.'}
         </p>
@@ -54,10 +61,10 @@ function ErrorFallback({ updated }: { updated: boolean }) {
 
         <button
           type="button"
-          onClick={() => window.location.reload()}
+          onClick={() => (offline ? window.history.back() : window.location.reload())}
           className="mt-6 flex min-h-[52px] w-full items-center justify-center rounded-xl bg-[#171B20] px-5 text-[1.02rem] font-black text-white transition-colors hover:bg-[#343B44]"
         >
-          새로고침
+          {offline ? '보던 화면으로' : '새로고침'}
         </button>
         <a
           href="/"

@@ -1,37 +1,39 @@
-// 라우트(pathname) 변경 시 스크롤 위치 처리.
-// - 해시(#faq 등)가 있으면 각 페이지의 해시 스크롤 로직이 처리하므로 건드리지 않음
-// - 앱 내부 뒤로/앞으로 이동(POP)은 브라우저 스크롤 복원을 유지(뒤로가기 UX 보존)
-// - 링크 이동(PUSH/REPLACE)과 새로고침은 항상 페이지 상단(Hero)에서 시작
-// - 처음 들어온 화면은 브라우저가 이미 맨 위에서 시작한다. 코드가 오기 전에 읽기 시작한 사람을 되돌리지 않게 건드리지 않는다
-// - 같은 페이지 내 쿼리 변경(?category=)은 pathname 이 같아 영향 없음
+// 페이지를 옮길 때의 스크롤 위치 — 모든 페이지가 이 규칙 하나를 쓴다(페이지마다 따로 옮기지 않는다).
+// - 링크로 옮기면 맨 위에서, 뒤로 · 앞으로 가면 보던 자리에서(lib/scrollMemory)
+// - 주소에 #구간이 있으면 각 페이지의 useHashScroll 이 맡는다(뒤로 온 경우만 여기서 보던 자리로)
+// - 새로고침은 맨 위. 처음 들어온 화면은 브라우저가 이미 맨 위에서 시작하므로, 코드가 오기 전에 읽기 시작한 사람을 되돌리지 않는다
+// - 같은 페이지에서 값만 바뀐 것(?category=)은 그대로 둔다
 import { useEffect, useRef } from 'react'
 import { useLocation, useNavigationType } from 'react-router-dom'
+import { leaveFirstView } from '../lib/prerendered'
+import { arrive, freshReload, holdAt, keepPlaces, placeOf } from '../lib/scrollMemory'
 import { movedEarly } from '../lib/visitorScroll'
 
 export default function ScrollToTop() {
-  const { pathname, hash } = useLocation()
+  const { pathname, hash, key } = useLocation()
   const navType = useNavigationType() // 'POP' | 'PUSH' | 'REPLACE'
-  const first = useRef(true)
+  const prev = useRef<{ pathname: string; hash: string } | null>(null)
+
+  useEffect(() => keepPlaces(), [])
 
   useEffect(() => {
-    if (hash) {
-      first.current = false
-      return
-    }
+    const from = prev.current
+    prev.current = { pathname, hash }
+    const place = placeOf(key, navType)
+    arrive(key, from !== null)
     const toTop = () => window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
 
-    if (first.current) {
-      first.current = false
-      // 최초 로드: 새로고침만 상단으로(그 사이 직접 움직였으면 그대로), 나머지는 브라우저에 맡김
-      const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
-      if (nav?.type === 'reload' && !movedEarly()) toTop()
+    if (!from) {
+      if (movedEarly()) return
+      if (place !== undefined) return holdAt(place)
+      if (!hash && freshReload()) toTop()
       return
     }
-
-    // 앱 내부 이동: 뒤로/앞으로(POP)는 스크롤 복원 유지, 그 외(PUSH/REPLACE)는 상단으로
-    if (navType === 'POP') return
+    if (from.pathname !== pathname) leaveFirstView()
+    if (place !== undefined) return holdAt(place)
+    if (hash || (from.pathname === pathname && !from.hash)) return
     toTop()
-  }, [pathname, hash, navType])
+  }, [pathname, hash, key, navType])
 
   return null
 }

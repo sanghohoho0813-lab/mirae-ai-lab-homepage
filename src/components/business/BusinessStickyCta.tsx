@@ -10,7 +10,6 @@ export default function BusinessStickyCta({
   visible,
   onOpenSampleNav,
   samplesTo,
-  onSamplesClick,
   diagnosisHref = '/business-diagnosis',
   onConsult,
 }: {
@@ -18,8 +17,6 @@ export default function BusinessStickyCta({
   onOpenSampleNav?: () => void
   /** 샘플 모아보기 주소 — 있으면 창 대신 이 페이지로 간다 */
   samplesTo?: string
-  /** 샘플 버튼을 누를 때(돌아올 위치 기억 등) */
-  onSamplesClick?: () => void
   /** 진단 CTA 목적지 — 트랙 페이지는 ?interest= 를 붙여 유입을 구분한다 */
   diagnosisHref?: string
   /** 있으면(AX 페이지) 주 버튼이 [상담 신청하기] — 첫 화면에서 바로 누르게(대표님 방향 2026-12-20, 2주 기술사업 빌드 바와 같다) */
@@ -43,7 +40,6 @@ export default function BusinessStickyCta({
         samplesTo
           ? {
               to: samplesTo,
-              onClick: onSamplesClick,
               label: (
                 <span data-ax-sticky-samples>
                   <span className="min-[360px]:hidden">샘플 보기</span>

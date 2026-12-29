@@ -5,11 +5,12 @@ const KEYS = new Set([' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home',
 /** 코드가 오기 전에 움직였는가 — 미리 그린 화면에 넣은 짧은 스크립트(vite.config.ts EARLY)가 기록한다 */
 export const movedEarly = () => (window as Window & { __moved?: boolean }).__moved === true
 
-/** 방문자가 화면을 움직이면 한 번 알린다. 돌려준 함수를 부르면 그만 듣는다 */
+/** 방문자가 화면을 움직이거나 누르면 한 번 알린다. 돌려준 함수를 부르면 그만 듣는다 */
 export function onVisitorScroll(run: () => void): () => void {
   const off = () => {
     window.removeEventListener('wheel', hit)
     window.removeEventListener('touchmove', hit)
+    window.removeEventListener('pointerdown', hit)
     window.removeEventListener('keydown', key)
   }
   const hit = () => {
@@ -21,6 +22,7 @@ export function onVisitorScroll(run: () => void): () => void {
   }
   window.addEventListener('wheel', hit, { passive: true })
   window.addEventListener('touchmove', hit, { passive: true })
+  window.addEventListener('pointerdown', hit, { passive: true })
   window.addEventListener('keydown', key)
   return off
 }

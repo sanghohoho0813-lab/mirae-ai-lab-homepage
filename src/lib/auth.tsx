@@ -96,6 +96,9 @@ if (typeof window !== 'undefined' && isSupabaseConfigured && hasLoginTrace()) lo
 const NOT_CONFIGURED: AuthResult = { ok: false, error: 'Supabase 환경변수가 설정되지 않았습니다.' }
 const NOT_LOADED: AuthResult = { ok: false, error: '인터넷 연결이 불안정합니다. 잠시 후 다시 시도해주세요.' }
 
+/** 틀린 정보가 아니라 서버에 닿지 못한 오류인가(도구가 오류를 던지지 않고 값으로 돌려준다) */
+const offlineError = (e: { name?: string } | null) => e?.name === 'AuthRetryableFetchError'
+
 async function loadProfile(supabase: SupabaseClient, userId: string): Promise<Profile | null> {
   const { data } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle()
   return (data as Profile | null) ?? null
@@ -159,6 +162,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             const [p, r] = await Promise.all([loadProfile(supabase, u.id), loadRoles(supabase, u.id)])
             setProfile(p)
             setRoles(r)
+            setUnreachable(false)
           } else {
             setProfile(null)
             setRoles([])
@@ -166,10 +170,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
         void supabase.auth
           .getSession()
-          .then(({ data }) => sync(data.session))
-          .catch((e) => console.error('[auth]', e))
-          .finally(() => {
-            setUnreachable(false)
+          .then(async ({ data, error }) => {
+            await sync(data.session)
+            return offlineError(error)
+          })
+          .catch((e) => {
+            console.error('[auth]', e)
+            return false
+          })
+          .then((offline) => {
+            setUnreachable(offline && hasLoginTrace())
             setLoading(false)
           })
         supabase.auth.onAuthStateChange((_event, session) => {
@@ -275,9 +285,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const resetPassword = useCallback(async (email: string): Promise<AuthResult> => {
     const supabase = await connect().catch(() => undefined)
     if (!supabase) return supabase === null ? NOT_CONFIGURED : NOT_LOADED
-    // 계정 존재 여부를 노출하지 않기 위해 오류도 성공과 동일하게 응답
-    await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: resetPasswordRedirectUrl() }).catch(() => {})
-    return { ok: true }
+    // 계정 존재 여부를 노출하지 않기 위해 오류도 성공과 동일하게 응답(서버에 못 닿은 것만 알린다)
+    const r = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: resetPasswordRedirectUrl() }).catch(() => null)
+    return offlineError(r?.error ?? null) ? NOT_LOADED : { ok: true }
   }, [connect])
 
   const updatePassword = useCallback(async (newPassword: string): Promise<AuthResult> => {

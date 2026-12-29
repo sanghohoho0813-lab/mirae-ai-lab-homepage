@@ -21,7 +21,7 @@ import { CONSULT_INTEREST_AREAS } from '../lib/consultApi'
 import { captureUtmOnce, clearSession, loadSession, newSession, saveResultToHistory, saveSession } from '../lib/businessDiagnosisStorage'
 import { AX_START_PATH, BUSINESS_CHOOSER_PATH, VENTURE_MVP_PATH } from '../lib/businessRoutes'
 import { syncInterestFromUrl } from '../lib/interestTrack'
-import { isPrerenderedView, useHydrated } from '../lib/prerendered'
+import { useHydrated } from '../lib/prerendered'
 import type { AxFitReport, DiagnosisSession, InlineFeedback, LeadFormData } from '../types/businessDiagnosis'
 
 type Screen = 'start' | 'question' | 'report' | 'gate'
@@ -102,7 +102,6 @@ export default function BusinessDiagnosisPage() {
 
   usePageMeta(DIAGNOSIS_META.title, DIAGNOSIS_META.desc, DIAGNOSIS_META.path)
   useEffect(() => {
-    if (!isPrerenderedView()) window.scrollTo(0, 0)
     captureUtmOnce()
     return () => {
       if (autoTimer.current) clearTimeout(autoTimer.current)

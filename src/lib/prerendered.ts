@@ -30,8 +30,11 @@ export function canTakeOver(root: HTMLElement): boolean {
 }
 
 let firstView = false
-/** 이어받는 첫 화면인가 — 이미 보이는 내용에 등장 효과를 다시 주지 않으려고 쓴다(다른 페이지로 옮기면 해제) */
+/** 이어받는 첫 화면인가 — 이미 보이는 내용에 등장 효과를 다시 주지 않으려고 쓴다. 한 번 떠나면 돌아와도 첫 화면이 아니다 */
 export const isPrerenderedView = () => firstView && window.location.pathname === firstPath
+export const leaveFirstView = () => {
+  firstView = false
+}
 let firstPath = ''
 export function markPrerendered() {
   firstView = true
@@ -49,12 +52,17 @@ export function TakenOver() {
   return null
 }
 
+/** 이제부터 누르는 것은 React 가 직접 받는다(두 번 눌리지 않게 · '느려요' 안내가 뜨지 않게 멈춘다) */
+export function stopEarlyTap() {
+  const w = window as Window & { __tap?: Element | null; __tapOff?: () => void }
+  w.__tapOff?.()
+  w.__tap = null
+}
+
 /** 코드가 다 오기 전에 누른 버튼을 기억했다가(index.html 의 짧은 스크립트) 이어받은 뒤 대신 눌러 준다 */
 export function replayEarlyTap() {
-  const w = window as Window & { __tap?: Element | null; __tapOff?: () => void }
-  const el = w.__tap
-  w.__tapOff?.() // 이제부터 누르는 것은 React 가 직접 받는다(두 번 눌리지 않게 여기서 멈춘다)
-  w.__tap = null
+  const el = (window as Window & { __tap?: Element | null }).__tap
+  stopEarlyTap()
   // 이어받기는 여러 번에 나눠 끝난다 — 화면이 붙은 다음에 누른다
   if (el instanceof HTMLElement) setTimeout(() => el.isConnected && el.click(), 60)
 }

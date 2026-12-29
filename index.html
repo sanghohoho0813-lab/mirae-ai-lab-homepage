@@ -41,6 +41,7 @@
                   if (window.__app || window.__reloading) return
                   window.__reloading = true
                   sessionStorage.setItem(K, String(Date.now()))
+                  sessionStorage.setItem('miraeKeepPlace', '1')
                   location.reload()
                 },
                 function () {

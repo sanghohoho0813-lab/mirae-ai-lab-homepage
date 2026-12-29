@@ -14,9 +14,9 @@ try {
 }
 import AppRoutes, { preloadRoute } from './AppRoutes'
 import { installHistoryNav } from './components/HistoryNav'
-import { reloadOnce } from './lib/chunkRecovery'
+import { isOffline, reloadOnce, reloadWhenReachable } from './lib/chunkRecovery'
 import { captureUtmOnce } from './lib/landing'
-import { canTakeOver, markPrerendered, replayEarlyTap } from './lib/prerendered'
+import { canTakeOver, markPrerendered, replayEarlyTap, stopEarlyTap } from './lib/prerendered'
 
 // 첫 코드는 받았다 — 이제부터 못 받은 파일은 아래와 lib/chunkRecovery 가 맡는다(index.html 의 짧은 스크립트는 물러난다)
 ;(window as Window & { __app?: boolean }).__app = true
@@ -43,6 +43,7 @@ const app = (
 
 /** 브라우저에서 처음부터 그린다(미리 그린 화면이 없거나 쓸 수 없는 주소) */
 function renderFresh() {
+  stopEarlyTap()
   root.replaceChildren()
   createRoot(root).render(app)
 }
@@ -62,6 +63,6 @@ else
     replayEarlyTap()
   }, () => {
     // 인터넷이 끊겨 화면 코드를 못 받음 — 미리 그린 글은 계속 읽을 수 있게 두고, 다시 연결되면 새로 연다
-    if (navigator.onLine === false) window.addEventListener('online', () => window.location.reload(), { once: true })
+    if (isOffline()) reloadWhenReachable()
     else renderFresh()
   })

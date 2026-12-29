@@ -18,17 +18,18 @@ const LIB = readdirSync(join(out, 'assets')).filter((f) => f.endsWith('.js') && 
 
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url')
 const USER = { id: '00000000-0000-4000-8000-000000000001', aud: 'authenticated', role: 'authenticated', email: 'qa@example.com', app_metadata: { provider: 'email' }, user_metadata: { name: '테스트' }, created_at: '2026-01-01T00:00:00Z' }
-const session = () => { const exp = Math.floor(Date.now() / 1000) + 3600; return { access_token: `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: USER.id, exp, role: 'authenticated' })}.sig`, token_type: 'bearer', expires_in: 3600, expires_at: exp, refresh_token: 'qa-refresh', user: USER } }
+const session = (left = 3600) => { const exp = Math.floor(Date.now() / 1000) + left; return { access_token: `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: USER.id, exp, role: 'authenticated' })}.sig`, token_type: 'bearer', expires_in: 3600, expires_at: exp, refresh_token: 'qa-refresh', user: USER } }
 const PROFILE = { id: USER.id, name: '테스트', email: USER.email, role: 'member', member_type: 'business', onboarding_status: 'completed' }
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }
 
 const b = await launch()
-async function open({ W = 1280, signedIn = false, block = false } = {}) {
+async function open({ W = 1280, signedIn = false, block = false, expired = false, down = false } = {}) {
   const ctx = await b.newContext({ viewport: { width: W, height: 860 }, locale: 'ko-KR', reducedMotion: 'reduce' })
-  const calls = [], libs = [], errs = [], flags = { block }
+  const calls = [], libs = [], errs = [], flags = { block, down }
   await ctx.route('**/api/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }))
   await ctx.route(`${AUTH}/**`, (r) => {
     const q = r.request(), u = new URL(q.url())
+    if (flags.down) return r.abort('internetdisconnected') // 로그인 서버에만 닿지 않는 상태
     if (q.method() === 'OPTIONS') return r.fulfill({ status: 200, headers: CORS })
     calls.push(`${q.method()} ${u.pathname}${u.search}`)
     const json = (body, status = 200) => r.fulfill({ status, headers: { ...CORS, 'content-type': 'application/json' }, body: JSON.stringify(body) })
@@ -40,7 +41,7 @@ async function open({ W = 1280, signedIn = false, block = false } = {}) {
     return json([])
   })
   await ctx.route((u) => LIB.some((f) => u.pathname.endsWith('/' + f)), (r) => { libs.push(r.request().url()); return flags.block ? r.abort('internetdisconnected') : r.continue() })
-  if (signedIn) await ctx.addInitScript(([k, v]) => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem(k, v); sessionStorage.setItem('seeded', '1') } }, [KEY, JSON.stringify(session())])
+  if (signedIn) await ctx.addInitScript(([k, v]) => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem(k, v); sessionStorage.setItem('seeded', '1') } }, [KEY, JSON.stringify(session(expired ? -60 : 3600))])
   const p = await ctx.newPage()
   p.on('pageerror', (e) => errs.push(e.message))
   p.on('console', (m) => { if (/hydrat/i.test(m.text())) errs.push(m.text()) })
@@ -148,6 +149,18 @@ const cases = {
     t('다시 연결되면 가려던 화면으로 돌아간다', /\/mypage$/.test(s.p.url()), s.p.url())
     return s
   },
+  '로그인이 오래돼 다시 확인해야 하는데 서버에 못 닿을 때': async (t) => {
+    const s = await open({ signedIn: true, expired: true, down: true })
+    await s.p.goto(BASE + '/login?next=%2Fmypage')
+    const btn = s.p.getByRole('button', { name: '다시 열기' })
+    await btn.waitFor({ timeout: 45000 }).catch(() => {})
+    t('손님으로 치지 않고 다시 열게 한다', (await btn.count()) === 1 && (await s.p.locator('#password').count()) === 0, s.p.url())
+    s.flags.down = false
+    await btn.click({ timeout: 3000 }).catch(() => {})
+    await s.p.waitForURL(/\/mypage$/, { timeout: 12000 }).catch(() => {})
+    t('다시 닿으면 로그인된 채로 가려던 화면으로', /\/mypage$/.test(s.p.url()), s.p.url())
+    return s
+  },
   '비밀번호 찾기': async (t) => {
     const s = await open({ block: true })
     await s.go('/forgot-password')
@@ -158,6 +171,10 @@ const cases = {
     await send()
     await s.p.getByRole('status').waitFor({ timeout: 6000 }).catch(() => {})
     t('다시 연결되면 재설정 메일을 요청한다', (await s.p.getByRole('status').count()) === 1 && s.calls.some((c) => c.includes('/recover')), s.calls.join(' '))
+    s.flags.down = true
+    await s.p.reload({ waitUntil: 'load' })
+    await send()
+    t('도구는 받았지만 서버에 못 닿았을 때도 보냈다고 하지 않는다', (await s.p.getByRole('status').count()) === 0 && (await s.p.getByRole('alert').count()) >= 1)
     return s
   },
 }

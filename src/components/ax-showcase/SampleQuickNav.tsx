@@ -8,7 +8,6 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AX_PREVIEW_NOTE } from './axFinalHome'
 import { AX_GUIDE_PATH, AX_START_PATH, SHOW_AX_GUIDE } from '../../lib/businessRoutes'
-import { saveBusinessReturn } from '../../lib/businessServicesReturn'
 
 const HEADER_OFFSET = 68
 // PC 알약 — 카톡 버튼 왼쪽에 나란히(창을 여는 버튼 · 샘플 모아보기 링크가 같은 모양)
@@ -70,7 +69,7 @@ export default function SampleQuickNav({
   setOpenRef.current = setOpen
 
   // 폰 뒤로가기 → 페이지를 떠나지 않고 이 창만 닫는다 (메뉴·상담 팝업과 같은 히스토리 센티넬 방식).
-  // 이 창을 쓰는 페이지는 스크롤 복원을 직접 하므로(scrollRestoration=manual) 기록을 되돌려도 화면이 튀지 않는다.
+  // 자리 복원은 우리가 하므로(lib/scrollMemory) 기록을 되돌려도 화면이 튀지 않는다.
   useEffect(() => {
     if (!open) return
     window.history.pushState({ ...(window.history.state ?? {}), miraeSampleNav: true }, '')
@@ -159,10 +158,9 @@ export default function SampleQuickNav({
   }
 
   if (pillTo) {
-    // 모아보기에서 돌아오면 보던 위치로(useReturnScroll) — 누르는 순간의 위치를 기억해 둔다
     return (
       <nav aria-label="샘플">
-        <Link to={pillTo} onClick={() => saveBusinessReturn('samples')} aria-label={pillLabel} className={PILL_CLASS}>
+        <Link to={pillTo} aria-label={pillLabel} className={PILL_CLASS}>
           <span aria-hidden className="text-[1.05rem] leading-none text-[#E8B89A]">▦</span>
           <span className="whitespace-nowrap text-[1.05rem] font-black leading-none sm:text-[1.06rem]">{pillLabel}</span>
         </Link>

@@ -3,7 +3,6 @@
 // 순서: 업종 Hero / 대표자가 자주 겪는 문제 / AX 5단계 / 5장 뷰어 / 여기서 끝나지 않습니다 /
 //      AX 확장 예시 2개 / 예상되는 신규매출 구조 / 성과가 남으면(2차 가치) / 진행 4단계 / FAQ / 진단 CTA
 // 브랜드 정비(0차): 정책자금·벤처·특허 연결 섹션과 가격 프로그램 카드는 텍스트·단계 설명으로 교체했다.
-import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import NotFoundPage from './NotFoundPage'
 import HeaderAccount from '../components/account/HeaderAccount'
@@ -15,7 +14,6 @@ import AxFiveStageViewer from '../components/ax-showcase/AxFiveStageViewer'
 import { AX_V2_DISCLAIMER, AX_V2_INDUSTRIES, axV2Industry } from '../data/axIndustryShowcaseV2'
 import { DEFAULT_META } from '../data/routeMeta'
 import { usePageMeta } from '../lib/pageMeta'
-import { isPrerenderedView } from '../lib/prerendered'
 import { AX_SAMPLES_HREF } from '../lib/businessRoutes'
 
 const band = 'px-5 py-10 sm:py-14'
@@ -34,10 +32,6 @@ export default function AxIndustryDetailPage() {
   const industry = axV2Industry(slug)
 
   usePageMeta(industry?.seoTitle ?? DEFAULT_META.title, industry?.seoDescription ?? DEFAULT_META.desc, `/ax-industries/${slug}`)
-
-  useEffect(() => {
-    if (!isPrerenderedView()) window.scrollTo(0, 0)
-  }, [slug])
 
   if (!industry) return <NotFoundPage />
 

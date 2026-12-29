@@ -120,8 +120,19 @@ function routeHtml(): Plugin {
 //  - 신청 칸을 그대로 보내면 브라우저가 화면을 새로 열어 적은 내용이 사라지고 주소에 남는다 → 막고, 기억해 둔 버튼으로 이어받은 뒤 보낸다
 //  - 직접 화면을 움직였는지 기록한다(src/lib/visitorScroll.ts)
 //  - 주소에 #앵커가 있으면 그 구간부터 보여 준다(브라우저는 코드가 다 온 뒤에야 옮긴다)
-const EARLY_TAP =
-  "<script>!function(r,w){function f(e){var b=e.target.closest&&e.target.closest('button');if(b)w.__tap=b}function s(e){e.preventDefault()}function m(){w.__moved=true}r.addEventListener('click',f,!0);r.addEventListener('submit',s,!0);w.addEventListener('wheel',m,{passive:!0,once:!0});w.addEventListener('touchmove',m,{passive:!0,once:!0});w.addEventListener('keydown',function(e){/^( |Page|Arrow[UD]|Home|End)/.test(e.key)&&m()});w.__tapOff=function(){r.removeEventListener('click',f,!0);r.removeEventListener('submit',s,!0)}}(document.getElementById('root'),window);try{var t=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1)));t&&t.scrollIntoView({behavior:'instant'})}catch(e){}</script>"
+//  - 누른 뒤 3초가 지나도 코드가 안 오면(느린 인터넷) 한 줄로 알려 준다 — 아무 반응이 없으면 고장으로 보인다
+const EARLY_TAP = `<script>!function(r,w){
+var note,timer;
+function f(e){var b=e.target.closest&&e.target.closest('button');if(b){w.__tap=b;clearTimeout(timer);timer=setTimeout(slow,3000)}}
+function slow(){if(note)return;note=document.createElement('p');note.setAttribute('role','status');note.textContent='인터넷이 느려 화면을 준비하고 있어요. 반응이 없으면 잠시 뒤 다시 눌러 주세요.';note.style.cssText='position:fixed;left:16px;right:16px;bottom:88px;z-index:99;margin:0 auto;max-width:420px;padding:14px 18px;border-radius:14px;background:#171B20;color:#fff;font-size:16px;line-height:1.5;text-align:center;word-break:keep-all';document.body.appendChild(note)}
+function s(e){e.preventDefault()}
+function m(){w.__moved=true}
+function k(e){/^( |Page|Arrow[UD]|Home|End)/.test(e.key)&&m()}
+r.addEventListener('click',f,!0);r.addEventListener('submit',s,!0);
+w.addEventListener('wheel',m,{passive:!0,once:!0});w.addEventListener('touchmove',m,{passive:!0,once:!0});w.addEventListener('keydown',k);
+w.__tapOff=function(){clearTimeout(timer);note&&note.remove();r.removeEventListener('click',f,!0);r.removeEventListener('submit',s,!0)}
+}(document.getElementById('root'),window);
+try{var t=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1)));t&&t.scrollIntoView({behavior:'instant'})}catch(e){}</script>`
 
 // https://vite.dev/config/
 export default defineConfig({

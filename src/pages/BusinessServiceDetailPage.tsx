@@ -18,7 +18,7 @@ import { CONSULT_TOPIC_GROUPS, type ConsultContextRow } from '../lib/consultApi'
 import { businessPackages, categoryToneClass, DISCLAIMER, getPackageBySlug, packageMeta } from '../data/businessPackages'
 import { DEFAULT_META } from '../data/routeMeta'
 import { usePageMeta } from '../lib/pageMeta'
-import { isPrerenderedView, useClientValue } from '../lib/prerendered'
+import { useClientValue } from '../lib/prerendered'
 import { paymentsEnabled, paymentsPreparingNotice } from '../config/commerce'
 import { getDetailContent } from '../data/businessDetailContent'
 import { clearDiagnosisReturn, getDiagnosisReturn } from '../lib/diagnosisReturn'
@@ -103,7 +103,6 @@ export default function BusinessServiceDetailPage() {
   usePageMeta(meta.title, meta.desc, meta.path)
 
   useEffect(() => {
-    if (!isPrerenderedView()) window.scrollTo(0, 0)
     setVariantIdx(0)
   }, [pkg])
 

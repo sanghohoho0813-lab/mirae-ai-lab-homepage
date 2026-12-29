@@ -346,6 +346,8 @@ export default function PublicMenuDrawer({
     }
     setOpen(false)
     navigate(target, { replace: hasEntry })
+    // 같은 페이지에서 고른 값만 다른 메뉴(샘플 모아보기 ?tab=) — ScrollToTop 은 값만 바뀐 것을 건드리지 않으므로 여기서 맨 위로
+    if (url.pathname === location.pathname) window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
   }
 
   // 메뉴 안 로고 — 다른 항목과 같은 방식으로 이동한다(전에는 메뉴만 닫히고 제자리였다:

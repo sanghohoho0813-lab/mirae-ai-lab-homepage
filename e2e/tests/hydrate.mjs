@@ -172,26 +172,118 @@ try {
     await s.ctx.close()
   }
 
+  h('한 번 내려 본 뒤에도 자리 이동이 그대로 된다')
+  const y = (p) => p.evaluate(() => Math.round(scrollY))
+  const topOf = (p, id) => p.evaluate((i) => Math.round(document.getElementById(i)?.getBoundingClientRect().top ?? 9999), id)
+  const down = async (p, n) => { await p.mouse.move(180, 400); for (let i = 0; i < n; i++) { await p.mouse.wheel(0, 500); await p.waitForTimeout(50) } await p.waitForTimeout(250); return y(p) }
+  // 화면에 보이게 하지 않고 누른다(보이게 하려고 옮기면 자리가 바뀐다)
+  const tap = async (p, sel) => { await p.locator(sel).first().evaluate((e) => e.click()); await p.waitForTimeout(900) }
+  await each([
+    ['/business-services/ax-start', 'a[href^="/business-services/samples"]'], ['/business-services/venture-mvp', 'a[href^="/business-services/samples"]'],
+    ['/business-services', 'a[href="/business-services/stories"]'], ['/business-services/rnd-center', 'main a[href^="/business-services/"]:not([href*="#"])'], ['/terms', 'a[href="/privacy"]'],
+  ], 4, async ([u, link]) => {
+    const { ctx, p, live } = await open(u, 1280)
+    const l = await live()
+    const a = await down(p, 4)
+    await tap(p, link)
+    const start = await y(p), there = new URL(p.url()).pathname
+    const c = await down(p, 2)
+    await p.goBack(); await p.waitForTimeout(800)
+    const back = await y(p), home = new URL(p.url()).pathname
+    await p.goForward(); await p.waitForTimeout(800)
+    const fwd = await y(p)
+    await p.goBack(); await p.waitForTimeout(800)
+    const again = await y(p)
+    ok(`${u} ↔ ${there}: 옮기면 맨 위 · 뒤로 · 앞으로 · 다시 뒤로 가면 보던 자리`, l && a > 500 && start === 0 && home === u && [[back, a], [fwd, c], [again, a]].every(([g, w]) => Math.abs(g - w) < 30), `${a} → ${start} · 뒤로 ${back} · 앞으로 ${fwd}/${c} · 다시 ${again}`)
+    await ctx.close()
+  })
+  await each([['상세 ↔ 상세(처음 연 페이지가 아니어도)', async (p) => {
+    await p.goto(BASE + '/business-services/all', { waitUntil: 'load' }); await p.waitForTimeout(500)
+    await tap(p, 'main a[href="/business-services/rnd-center"]')
+    const a = await down(p, 5)
+    await tap(p, 'main a[href^="/business-services/"]:not([href*="#"]):not([href$="/rnd-center"])')
+    await p.goBack(); await p.waitForTimeout(800)
+    return [a > 1000 && Math.abs((await y(p)) - a) < 30, `${a} → ${await y(p)}`]
+  }], ['#구간 링크로 돌아오기', async (p) => {
+    await down(p, 3); await tap(p, 'a[href="/business-services/stories"]'); await down(p, 2)
+    await tap(p, 'a[href="/business-services#stories"]')
+    return [Math.abs(await topOf(p, 'stories')) < 200, `구간 위치 ${await topOf(p, 'stories')}`]
+  }], ['머리글의 #구간 링크를 두 번', async (p) => {
+    await p.goto(BASE + '/business-services/ax-start', { waitUntil: 'load' }); await p.waitForTimeout(500); await down(p, 2)
+    await tap(p, 'header a[href$="#faq"]'); const one = await topOf(p, 'faq')
+    await down(p, 3); await tap(p, 'header a[href$="#faq"]'); const two = await topOf(p, 'faq')
+    return [[one, two].every((t) => Math.abs(t) < 200), `${one} · ${two}`]
+  }], ['값만 바뀐 것(?tab=)은 그대로', async (p) => {
+    await p.goto(BASE + '/business-services/samples', { waitUntil: 'load' }); await p.waitForTimeout(500)
+    const a = await down(p, 1); await tap(p, '[role="tab"][aria-selected="false"]')
+    return [a > 200 && Math.abs((await y(p)) - a) < 30 && /tab=/.test(p.url()), `${a} → ${await y(p)} ${p.url()}`]
+  }]], 4, async ([name, run]) => {
+    const { ctx, p, live } = await open('/business-services', 1440)
+    await live()
+    const [good, why] = await run(p)
+    ok(name, good, why)
+    await ctx.close()
+  })
+
   h('인터넷이 끊겨 코드를 못 받음')
   await each([['첫 코드', /\/assets\/index-[^/]+\.js$/], ['화면 코드', /\/assets\/BusinessServicesPage-[^/]+\.js$/]], 2, async ([name, re]) => {
     let loads = 0
     const { ctx, p } = await open('/business-services', 390, { before: async (pg) => {
       pg.on('request', (r) => { if (r.resourceType() === 'document') loads++ })
       await pg.route(re, async (r) => {
-        if (name === '화면 코드') await pg.waitForFunction(() => window.__app).catch(() => {}) // 첫 코드까지는 받은 뒤에 끊긴다
+        // 모양(CSS)까지는 받은 뒤에 끊긴다 · '화면 코드'는 첫 코드까지도 받은 뒤에
+        await pg.waitForFunction((app) => (app ? window.__app : document.body && getComputedStyle(document.body).margin === '0px'), name === '화면 코드').catch(() => {})
         await pg.context().setOffline(true)
         await r.abort('internetdisconnected')
       })
     } })
-    await p.waitForTimeout(3500)
+    await p.waitForTimeout(1500)
+    const at = await down(p, 3)
+    await p.waitForTimeout(1500)
     const kept = await p.evaluate(() => document.querySelector('#root h1')?.innerText ?? '')
     const once = loads
     await p.unroute(re)
     await ctx.setOffline(false)
     const back = await p.waitForFunction(alive, null, { timeout: 15000 }).then(() => true, () => false)
-    ok(`${name}: 읽던 글은 그대로 · 다시 연결되면 스스로 살아난다`, kept.length > 5 && once === 1 && back, `글 ${kept.length}자 · 연 횟수 ${once} · 되살아남 ${back}`)
+    await p.waitForTimeout(700)
+    const now = await y(p)
+    ok(`${name}: 읽던 글은 그대로 · 다시 연결되면 읽던 자리에서 스스로 살아난다`, kept.length > 5 && once === 1 && back && at > 500 && Math.abs(now - at) < 60, `글 ${kept.length}자 · 연 횟수 ${once} · 되살아남 ${back} · 자리 ${at} → ${now}`)
     await ctx.close()
   })
+  await each(['비행기 모드', '와이파이는 잡혀 있는데 안 됨'], 2, async (how) => {
+    const { ctx, p, live } = await open('/business-services', 390)
+    await live()
+    const all = () => true
+    const cut = () => (how === '비행기 모드' ? ctx.setOffline(true) : p.route(all, (r) => r.abort('failed')))
+    const mend = () => (how === '비행기 모드' ? ctx.setOffline(false) : p.unroute(all))
+    await cut()
+    await tap(p, 'a[href="/business-services/venture-mvp"]')
+    const box = p.locator('[data-error-fallback]')
+    const said = await box.locator('h1').innerText({ timeout: 6000 }).catch(() => '')
+    await box.getByRole('button', { name: '보던 화면으로' }).click({ timeout: 2000 }).catch(() => {})
+    await p.waitForTimeout(500)
+    const home = new URL(p.url()).pathname === '/business-services' && (await box.count()) === 0
+    await tap(p, 'a[href="/business-services/venture-mvp"]')
+    await mend()
+    const opened = await p.waitForFunction(() => location.pathname.endsWith('/venture-mvp') && !document.querySelector('[data-error-fallback]') && !!document.querySelector('#mvp-refs'), null, { timeout: 15000 }).then(() => true, () => false)
+    ok(`${how}: 다른 화면을 누르면 끊겼다고 알려 주고 · 보던 화면으로 돌아갈 수 있고 · 연결되면 스스로 열린다`, /끊겼/.test(said) && home && opened, `"${said}" · 돌아감 ${home} · 열림 ${opened}`)
+    await ctx.close()
+  })
+  {
+    let go
+    const gate = new Promise((r) => { go = r })
+    const { ctx, p, live } = await open('/business-services/ax-start', 390, { before: (pg) => pg.route('**/assets/*.js', async (r) => { await gate; await r.continue() }) })
+    await p.locator('button:visible', { hasText: '상담 신청' }).first().click()
+    const note = p.getByText('인터넷이 느려')
+    const quiet = await note.count()
+    await note.waitFor({ timeout: 5000 }).catch(() => {})
+    const shown = await note.count()
+    go()
+    const l = await live()
+    await p.waitForTimeout(400)
+    ok('느린 인터넷: 누른 뒤 반응이 늦으면 한 줄로 알려 주고, 열리면 사라진다', quiet === 0 && shown === 1 && l && (await note.count()) === 0 && (await p.locator('[role="dialog"]').count()) === 1, `전 ${quiet} · 뜸 ${shown} · 후 ${await note.count()}`)
+    await ctx.close()
+  }
 
   h('배포가 바뀌는 순간 — 코드 파일이 잠깐 없어도(404) 스스로 한 번 새로고침해 회복')
   for (const [name, re] of [['첫 코드', /\/assets\/index-[^/]+\.js$/], ['화면 코드', /\/assets\/BusinessServicesPage-[^/]+\.js$/]]) {

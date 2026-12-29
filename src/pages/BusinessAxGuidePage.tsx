@@ -15,7 +15,7 @@ import AxPatentTechSection from '../components/ax-showcase/AxPatentTechSection'
 import { AxRealProjectsDeep, AxScreenShowcase } from '../components/ax-showcase/axFinalHome'
 import { axStoryV3Section as S } from '../data/axHomeStoryV3'
 import { AX_GUIDE_PATH, AX_START_PATH, BUSINESS_NAV } from '../lib/businessRoutes'
-import { useHashScroll, useReturnScroll } from '../lib/businessPageScroll'
+import { useHashScroll } from '../lib/businessPageScroll'
 import { loadHistory } from '../lib/businessDiagnosisStorage'
 import { rememberInterest, withInterest } from '../lib/interestTrack'
 import { canonicalUrl } from '../lib/site'
@@ -67,7 +67,6 @@ export default function BusinessAxGuidePage() {
     return () => restores.forEach((r) => r())
   }, [])
 
-  useReturnScroll()
   useHashScroll()
 
   // 상세 안내로 바로 들어와도(검색 유입 등) AX 트랙으로 기억한다

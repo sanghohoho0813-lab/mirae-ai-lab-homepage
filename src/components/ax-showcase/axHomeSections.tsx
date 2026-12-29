@@ -4,7 +4,6 @@ import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import AxSampleStrip from './AxSampleStrip'
 import { samplesHref } from '../../lib/businessRoutes'
-import { saveBusinessReturn } from '../../lib/businessServicesReturn'
 import { useReveal } from '../../lib/useReveal'
 import { ConcernList, ConcernsNext, Divider, EM, Mark, NW, OUT_BODY, OUT_LINE, bigTitle, brandCls, type Concern } from './bigStory'
 import { ConsultEase, HeroGain, HeroVoice } from '../business/HeroConsult'
@@ -239,7 +238,6 @@ export function AxSamplesBand() {
         {/* 흐르는 줄에서 우리 업종을 찾기 어려우면 — 22개를 한 화면에서(샘플 모아보기 AX 탭) */}
         <Link
           to={samplesHref('ax')}
-          onClick={() => saveBusinessReturn('samples')}
           data-ax-samples-all
           className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-xl border border-[#D47A4A]/40 bg-white/[0.04] px-5 text-[1rem] font-bold text-white transition-colors hover:bg-white/10 sm:text-[1.05rem]"
         >

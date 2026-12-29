@@ -6,7 +6,7 @@ import { businessInfo, legalLinks } from '../../config/businessInfo'
 import LegalFooter from '../LegalFooter'
 import BrandLogo from '../BrandLogo'
 import { runPrint } from '../../lib/printPage'
-import { isPrerenderedView } from '../../lib/prerendered'
+import { useHashScroll } from '../../lib/businessPageScroll'
 
 export type LegalSection = {
   id: string
@@ -37,16 +37,10 @@ export default function LegalPageLayout({
 
   useEffect(() => {
     document.title = `${docTitle} | ${businessInfo.serviceName}`
-    if (!isPrerenderedView()) window.scrollTo(0, 0)
   }, [docTitle])
 
-  // 직접 URL 로 #anchor 진입 시 해당 조로 스크롤
-  useEffect(() => {
-    if (location.hash) {
-      const el = document.getElementById(location.hash.slice(1))
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    }
-  }, [location.hash])
+  // 목차 · 직접 주소(#제N조)로 오면 그 조항으로
+  useHashScroll()
 
   const others = legalLinks.filter((l) => l.to !== location.pathname)
 

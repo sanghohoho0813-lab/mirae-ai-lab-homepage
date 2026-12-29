@@ -16,8 +16,7 @@ import { AxStoryImages } from '../components/ax-showcase/axStoryHome'
 import { axStoryV3Section as S } from '../data/axHomeStoryV3'
 import { AX_GUIDE_PATH, AX_START_PATH, BUSINESS_NAV, SAMPLES_PATH, samplesHref } from '../lib/businessRoutes'
 import { SAMPLE_TOTAL } from '../data/portfolioSamples'
-import { useHashScroll, useReturnScroll } from '../lib/businessPageScroll'
-import { saveBusinessReturn } from '../lib/businessServicesReturn'
+import { useHashScroll } from '../lib/businessPageScroll'
 import { loadHistory } from '../lib/businessDiagnosisStorage'
 import { rememberInterest, withInterest } from '../lib/interestTrack'
 import { usePageMeta } from '../lib/pageMeta'
@@ -63,7 +62,6 @@ export default function AxStartPage() {
   // 브라우저 타이틀 / SEO — 자금조달이 아니라 "중소기업 맞춤형 AX" 가 메인으로 읽히게 한다
   usePageMeta(AX_START_META.title, AX_START_META.desc, AX_START_PATH)
 
-  useReturnScroll()
   useHashScroll()
 
   // 이 화면에 들어왔다는 것 자체가 "AX 트랙" 선택 — 주소 없이 헤더 CTA 로 진단에 가도 트랙이 남는다
@@ -135,7 +133,7 @@ export default function AxStartPage() {
                 1분 AX Fit 진단 받기
               </Link>
               {/* 샘플은 이 페이지 위에도 있지만, 2주 기술사업 빌드와 같이 '샘플 모아보기' 페이지(AX 탭)로 보낸다 */}
-              <Link to={samplesHref('ax')} onClick={() => saveBusinessReturn('samples')} data-ax-cta-samples className="flex w-full max-w-xs items-center justify-center rounded-xl border border-[#D47A4A]/35 bg-[#343B44]/45 px-7 py-4 text-[1.26rem] sm:text-[1.15rem] font-bold text-white transition-colors hover:bg-[#343B44] sm:w-auto">
+              <Link to={samplesHref('ax')} data-ax-cta-samples className="flex w-full max-w-xs items-center justify-center rounded-xl border border-[#D47A4A]/35 bg-[#343B44]/45 px-7 py-4 text-[1.26rem] sm:text-[1.15rem] font-bold text-white transition-colors hover:bg-[#343B44] sm:w-auto">
                 비슷한 업종 화면 보기
               </Link>
             </div>
@@ -193,7 +191,7 @@ export default function AxStartPage() {
 
       {/* 히어로에는 버튼이 없어(문장만) 폰 첫 화면에 행동할 곳이 없었다 — 상세 안내처럼 처음부터 하단 바를 띄운다.
           히어로 아래 여백(pb-24)이 바 높이만큼 확보돼 문장이 가려지지 않는다. */}
-      <BusinessStickyCta visible={!atEnd} samplesTo={SAMPLES_PATH} onSamplesClick={() => saveBusinessReturn('samples')} diagnosisHref={AX_DIAG_HREF} onConsult={isPreviewEmbedded ? undefined : () => consult.openFrom('아래 고정 바')} />
+      <BusinessStickyCta visible={!atEnd} samplesTo={SAMPLES_PATH} diagnosisHref={AX_DIAG_HREF} onConsult={isPreviewEmbedded ? undefined : () => consult.openFrom('아래 고정 바')} />
 
       {/* 상담 폼 — 첫 화면(머리글 · 히어로)에서 연다. 그 밖의 상담은 카톡 버튼과 진단 결과에서 */}
       <ConsultModal

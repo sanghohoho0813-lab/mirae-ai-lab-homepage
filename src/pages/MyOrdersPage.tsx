@@ -29,7 +29,6 @@ export default function MyOrdersPage() {
 
   useEffect(() => {
     document.title = '내 결제·신청내역 | 미래 AI 랩'
-    window.scrollTo(0, 0)
     if (!user) return // 로그인 후에만 내역 조회
     const locals = loadLocalOrders()
     if (locals.length === 0) {

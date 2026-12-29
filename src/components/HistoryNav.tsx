@@ -21,6 +21,8 @@ const LAST_KEY = 'miraeNavLast'
 type AnyState = Record<string, unknown>
 const isObj = (s: unknown): s is AnyState => !!s && typeof s === 'object' && !Array.isArray(s)
 const posOf = (s: unknown): number | null => (isObj(s) && typeof s[POS] === 'number' ? (s[POS] as number) : null)
+/** 라우터가 만들지 않은 칸(첫 칸 · 해시 이동)에도 이름을 붙인다 — 보던 자리를 칸마다 적기 위해(lib/scrollMemory) */
+const newKey = () => Math.random().toString(36).slice(2, 10)
 /** 창을 열 때 쌓는 표시 칸인가 (miraeDrawer · miraeConsult · miraeSampleNav · miraePswp · miraeDiag) */
 const isMarker = (s: unknown) => isObj(s) && Object.entries(s).some(([k, v]) => k.startsWith('mirae') && Boolean(v))
 
@@ -62,7 +64,7 @@ function onPop() {
   if (pos === null) {
     // 해시(#) 이동처럼 브라우저가 직접 만든 칸 — 이어지는 위치를 붙인다
     const next = lastPos + 1
-    rawReplace?.({ ...(isObj(h.state) ? h.state : {}), [POS]: next }, '', window.location.href)
+    rawReplace?.({ ...(isObj(h.state) ? h.state : {}), key: newKey(), [POS]: next }, '', window.location.href)
     max = next
   } else if (isMarker(prevState) && !isMarker(h.state) && pos === (posOf(prevState) ?? -2) - 1) {
     // 창을 닫으며 표시 칸에서 한 칸 돌아온 것 — 앞 칸은 빈 표시라 '앞으로' 대상에서 뺀다
@@ -93,7 +95,7 @@ export function installHistoryNav() {
       fromSite = false
     }
     const pos = fromSite && nav?.type === 'navigate' && h.length > 1 ? Math.min(lastPos + 1, h.length - 1) : 0
-    replace({ ...(isObj(h.state) ? h.state : {}), [POS]: pos }, '', window.location.href)
+    replace({ ...(isObj(h.state) ? h.state : {}), key: newKey(), [POS]: pos }, '', window.location.href)
     max = pos
   }
 
