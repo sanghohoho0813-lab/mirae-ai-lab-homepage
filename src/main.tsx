@@ -60,4 +60,8 @@ else
       },
     })
     replayEarlyTap()
-  }, renderFresh)
+  }, () => {
+    // 인터넷이 끊겨 화면 코드를 못 받음 — 미리 그린 글은 계속 읽을 수 있게 두고, 다시 연결되면 새로 연다
+    if (navigator.onLine === false) window.addEventListener('online', () => window.location.reload(), { once: true })
+    else renderFresh()
+  })

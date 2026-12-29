@@ -4,6 +4,11 @@
 import { useEffect } from 'react'
 import { useLocation, useNavigationType } from 'react-router-dom'
 import { readBusinessReturn, clearBusinessReturn } from './businessServicesReturn'
+import { isPrerenderedView } from './prerendered'
+import { movedEarly, onVisitorScroll } from './visitorScroll'
+
+/** 코드가 오기 전에 이미 직접 움직인 화면인가 — 그러면 위치를 바꾸지 않는다 */
+const leaveAsIs = () => isPrerenderedView() && movedEarly()
 
 /**
  * 구간(id)으로 바로 이동 — 위에 붙어 있는 헤더 높이(페이지마다 다르다)와 구간의 scroll-margin 중 큰 만큼 비켜서,
@@ -28,7 +33,7 @@ export function scrollToSection(id: string, behavior: ScrollBehavior = 'instant'
 export function useHashScroll() {
   const location = useLocation()
   useEffect(() => {
-    if (!location.hash) return
+    if (!location.hash || leaveAsIs()) return
     const id = decodeURIComponent(location.hash.slice(1))
     const go = () => {
       scrollToSection(id)
@@ -36,7 +41,9 @@ export function useHashScroll() {
     go()
     const timers = [80, 250, 600].map((d) => window.setTimeout(go, d))
     window.addEventListener('load', go, { once: true })
-    return () => { timers.forEach(clearTimeout); window.removeEventListener('load', go) }
+    const stop = () => { timers.forEach(clearTimeout); window.removeEventListener('load', go) }
+    const off = onVisitorScroll(stop) // 직접 움직이기 시작하면 더 맞추지 않는다
+    return () => { stop(); off() }
   }, [location.hash])
 }
 
@@ -48,7 +55,7 @@ export function useReturnScroll() {
     if (location.hash) return
     if (navType !== 'POP') return
     const saved = readBusinessReturn()
-    if (!saved || saved.path !== location.pathname) return
+    if (!saved || saved.path !== location.pathname || leaveAsIs()) return
     const y = Math.max(0, saved.scrollY)
     const apply = () => window.scrollTo({ top: y, left: 0, behavior: 'instant' })
     apply()
@@ -56,7 +63,9 @@ export function useReturnScroll() {
     const onLoad = () => apply()
     window.addEventListener('load', onLoad, { once: true })
     const clear = window.setTimeout(() => clearBusinessReturn(), 720)
-    return () => { timers.forEach(clearTimeout); window.clearTimeout(clear); window.removeEventListener('load', onLoad) }
+    const stop = () => { timers.forEach(clearTimeout); window.removeEventListener('load', onLoad) }
+    const off = onVisitorScroll(stop)
+    return () => { stop(); off(); window.clearTimeout(clear) }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 }

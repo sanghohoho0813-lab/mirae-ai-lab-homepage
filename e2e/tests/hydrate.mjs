@@ -2,7 +2,8 @@
 //  1) 모든 공개 페이지 × 폰·PC: 어긋남 경고 0 · 다시 그리기 0(제목 요소가 그대로) · 버튼이 살아 있음
 //  2) 자바스크립트를 끈 화면(검색 로봇 · 코드가 오기 전)에도 제목과 본문이 보임
 //  3) 찜 · 진단 기록이 있는 사람, 움직임 줄이기, 꼬리표(utm)가 붙은 주소, 값이 붙은 주소(?tab=)
-//  4) 코드가 다 오기 전에 누른 버튼은 이어받은 뒤 한 번만 눌린다
+//  4) 코드가 다 오기 전에 누른 버튼은 이어받은 뒤 한 번만 눌린다 · 읽던 자리로 두고 맨 위로 튀지 않는다 · 보낸 신청이 사라지지 않는다
+//  5) 인터넷이 끊겨 화면 코드를 못 받아도 읽던 글은 그대로다
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -96,7 +97,7 @@ try {
     }
   }
   {
-    const u = await open('/business-services?utm_source=youtube&utm_campaign=x', 390)
+    const u = await open('/business-services?utm_source=youtube&utm_campaign=x&gad_source=1&gbraid=x&msclkid=x', 390)
     const ur = [await u.live(), await u.same()]
     ok('utm 꼬리표: 그대로 이어받음', ur.every(Boolean) && u.msgs.length === 0, `${ur} ${u.msgs[0]?.slice(0, 300) ?? ''}`)
     await u.ctx.close()
@@ -127,6 +128,70 @@ try {
     ok(`${u}: "${name}" — 코드가 온 뒤 창이 한 번 열림`, l && early === 0 && after === 1 && msgs.length === 0, `전 ${early} · 후 ${after} ${msgs[0]?.slice(0, 200) ?? ''}`)
     await ctx.close()
   }
+
+  h('코드가 오기 전에 읽던 자리')
+  const late = async (u, W, act) => {
+    let go
+    const gate = new Promise((r) => { go = r })
+    const s = await open(u, W, { before: (pg) => pg.route('**/assets/*.js', async (r) => { await gate; await r.continue() }) })
+    await s.p.locator('h1').first().waitFor({ state: 'visible' })
+    const got = await act(s.p)
+    go()
+    const l = await s.live()
+    await s.p.waitForTimeout(900) // 앵커를 다시 맞추는 마지막 시각(600ms)보다 뒤
+    return { ...s, l, got }
+  }
+  const wheel = async (p) => { await p.mouse.move(600, 400); for (let i = 0; i < 4; i++) { await p.mouse.wheel(0, 300); await p.waitForTimeout(60) } await p.waitForTimeout(200); return p.evaluate(() => scrollY) }
+  await each(['/business-services', '/business-services/rnd-center', '/ax-industries/beauty', '/terms'], 4, async (u) => {
+    const s = await late(u, 1280, wheel)
+    const y = await s.p.evaluate(() => scrollY)
+    ok(`${u}: 내려 읽던 자리 그대로`, s.l && s.got > 500 && Math.abs(y - s.got) < 60, `전 ${s.got} · 후 ${y}`)
+    await s.ctx.close()
+  })
+  {
+    const at = (p) => p.evaluate(() => Math.round(document.getElementById('faq').getBoundingClientRect().top))
+    const a = await late('/business-services/ax-start#faq', 390, async (p) => { await p.waitForTimeout(200); return at(p) })
+    const top = await at(a.p)
+    ok('#앵커로 들어오면 코드가 오기 전부터 그 구간이 보임', a.l && [a.got, top].every((y) => y > -60 && y < 300), `전 ${a.got} · 후 ${top}`)
+    await a.ctx.close()
+  }
+
+  h('코드가 오기 전에 보낸 신청')
+  {
+    let posts = 0
+    const s = await late('/consultants', 1280, async (p) => {
+      p.on('request', (r) => { if (r.url().includes('/api/consult')) posts++ })
+      const f = p.locator('[data-os-signup] form')
+      for (const [n, v] of [['name', '테스트'], ['org', '테스트'], ['email', 'test@example.com'], ['phone', '010-0000-0000']]) await f.locator(`[name="${n}"]`).fill(v)
+      await f.locator('button[type="submit"]').click()
+      await p.waitForTimeout(300)
+      return p.url()
+    })
+    await s.p.waitForTimeout(600)
+    ok('적은 내용이 주소에 남지 않고, 코드가 온 뒤 한 번만 보내진다', s.l && !s.got.includes('?') && !s.p.url().includes('?') && posts === 1, `${s.got} · 보냄 ${posts}`)
+    await s.ctx.close()
+  }
+
+  h('인터넷이 끊겨 코드를 못 받음')
+  await each([['첫 코드', /\/assets\/index-[^/]+\.js$/], ['화면 코드', /\/assets\/BusinessServicesPage-[^/]+\.js$/]], 2, async ([name, re]) => {
+    let loads = 0
+    const { ctx, p } = await open('/business-services', 390, { before: async (pg) => {
+      pg.on('request', (r) => { if (r.resourceType() === 'document') loads++ })
+      await pg.route(re, async (r) => {
+        if (name === '화면 코드') await pg.waitForFunction(() => window.__app).catch(() => {}) // 첫 코드까지는 받은 뒤에 끊긴다
+        await pg.context().setOffline(true)
+        await r.abort('internetdisconnected')
+      })
+    } })
+    await p.waitForTimeout(3500)
+    const kept = await p.evaluate(() => document.querySelector('#root h1')?.innerText ?? '')
+    const once = loads
+    await p.unroute(re)
+    await ctx.setOffline(false)
+    const back = await p.waitForFunction(alive, null, { timeout: 15000 }).then(() => true, () => false)
+    ok(`${name}: 읽던 글은 그대로 · 다시 연결되면 스스로 살아난다`, kept.length > 5 && once === 1 && back, `글 ${kept.length}자 · 연 횟수 ${once} · 되살아남 ${back}`)
+    await ctx.close()
+  })
 
   h('배포가 바뀌는 순간 — 코드 파일이 잠깐 없어도(404) 스스로 한 번 새로고침해 회복')
   for (const [name, re] of [['첫 코드', /\/assets\/index-[^/]+\.js$/], ['화면 코드', /\/assets\/BusinessServicesPage-[^/]+\.js$/]]) {

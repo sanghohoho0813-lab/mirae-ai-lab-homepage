@@ -6,20 +6,25 @@ import { useAuth } from '../../lib/auth'
 import { trackAuthEvent } from '../../lib/authAnalytics'
 
 export default function ForgotPasswordPage() {
-  const { resetPassword, configured } = useAuth()
+  const { resetPassword, configured, prepare } = useAuth()
   const [email, setEmail] = useState('')
   const [sent, setSent] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
 
   useEffect(() => { document.title = '비밀번호 찾기 | 미래 AI 랩' }, [])
+  useEffect(prepare, [prepare]) // 버튼을 누르기 전에 로그인 도구를 받아 둔다
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (busy || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return
     setBusy(true)
-    await resetPassword(email)
-    trackAuthEvent('password_reset_requested')
+    setError('')
+    const r = await resetPassword(email)
     setBusy(false)
+    // 계정이 있는지는 알리지 않는다 — 여기 오는 것은 '인터넷이 불안정해 요청 자체를 못 보냄' 뿐이다
+    if (!r.ok) return setError(r.error ?? '요청을 보내지 못했습니다. 잠시 후 다시 시도해주세요.')
+    trackAuthEvent('password_reset_requested')
     setSent(true) // 존재 여부와 무관하게 동일 안내
   }
 
@@ -41,6 +46,7 @@ export default function ForgotPasswordPage() {
                 className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
               />
             </div>
+            {error && <p role="alert" className="rounded-lg bg-rose-50 px-4 py-2.5 text-sm font-medium text-rose-700">{error}</p>}
             <button
               type="submit"
               disabled={busy || !configured}

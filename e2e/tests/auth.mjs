@@ -132,6 +132,34 @@ const cases = {
     t('다시 연결되면 로그인된다', /\/business-services$/.test(s.p.url()), s.p.url())
     return s
   },
+  '로그인한 사람이 로그인 도구를 못 받을 때': async (t) => {
+    const s = await open({ signedIn: true, block: true })
+    await s.go('/mypage')
+    const again = s.p.getByRole('button', { name: /다시 열기|새로고침/ })
+    await again.first().waitFor({ timeout: 9000 }).catch(() => {})
+    t('회원 화면: 로그인하라고 하지 않고 다시 열게 한다', (await again.count()) === 1 && (await s.p.locator('#password').count()) === 0, s.p.url())
+    await s.go('/login?next=%2Fmypage')
+    const btn = s.p.getByRole('button', { name: '다시 열기' })
+    await btn.waitFor({ timeout: 9000 }).catch(() => {})
+    t('로그인 화면으로 왔어도 로그인 칸 대신 다시 열게 한다', (await btn.count()) === 1 && (await s.p.locator('#password').count()) === 0, s.p.url())
+    s.flags.block = false
+    await btn.click({ timeout: 3000 })
+    await s.p.waitForURL(/\/mypage$/, { timeout: 9000 }).catch(() => {})
+    t('다시 연결되면 가려던 화면으로 돌아간다', /\/mypage$/.test(s.p.url()), s.p.url())
+    return s
+  },
+  '비밀번호 찾기': async (t) => {
+    const s = await open({ block: true })
+    await s.go('/forgot-password')
+    const send = async () => { await s.p.fill('#email', USER.email); await s.p.getByRole('button', { name: '재설정 링크 보내기' }).click(); await s.p.waitForTimeout(700) }
+    await send()
+    t('요청을 못 보냈으면 보냈다고 하지 않는다', (await s.p.getByRole('status').count()) === 0 && !s.calls.some((c) => c.includes('/recover')))
+    s.flags.block = false
+    await send()
+    await s.p.getByRole('status').waitFor({ timeout: 6000 }).catch(() => {})
+    t('다시 연결되면 재설정 메일을 요청한다', (await s.p.getByRole('status').count()) === 1 && s.calls.some((c) => c.includes('/recover')), s.calls.join(' '))
+    return s
+  },
 }
 try {
   // 나란히 돌리고, 결과는 순서대로 적는다

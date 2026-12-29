@@ -6,6 +6,7 @@ import { businessInfo, legalLinks } from '../../config/businessInfo'
 import LegalFooter from '../LegalFooter'
 import BrandLogo from '../BrandLogo'
 import { runPrint } from '../../lib/printPage'
+import { isPrerenderedView } from '../../lib/prerendered'
 
 export type LegalSection = {
   id: string
@@ -36,7 +37,7 @@ export default function LegalPageLayout({
 
   useEffect(() => {
     document.title = `${docTitle} | ${businessInfo.serviceName}`
-    window.scrollTo(0, 0)
+    if (!isPrerenderedView()) window.scrollTo(0, 0)
   }, [docTitle])
 
   // 직접 URL 로 #anchor 진입 시 해당 조로 스크롤

@@ -18,7 +18,7 @@
       } catch (e) {}
     </script>
     <!-- 배포 직후 코드 파일을 못 받으면: 주소를 모아 두고(lib/chunkRecovery 가 씀), 첫 코드도 못 받은 상태면 브라우저가 기억한 '없음'을 지우고
-         한 번만 새로고침한다. 인터넷이 끊긴 경우는 새로고침하지 않는다(미리 그린 글은 계속 읽을 수 있게) -->
+         한 번만 새로고침한다. 인터넷이 끊긴 경우는 다시 닿을 때까지 기다렸다가 새로고침한다(그동안 미리 그린 글은 계속 읽을 수 있게) -->
     <script>
       ;(function () {
         var K = 'miraeChunkReloadAt'
@@ -35,12 +35,19 @@
             } catch (x) {
               return
             }
-            fetch(u, { cache: 'reload' }).then(function () {
-              if (window.__app || window.__reloading) return
-              window.__reloading = true
-              sessionStorage.setItem(K, String(Date.now()))
-              location.reload()
-            }, function () {})
+            ;(function reach() {
+              fetch(u, { cache: 'reload' }).then(
+                function () {
+                  if (window.__app || window.__reloading) return
+                  window.__reloading = true
+                  sessionStorage.setItem(K, String(Date.now()))
+                  location.reload()
+                },
+                function () {
+                  if (!window.__app && !window.__reloading) setTimeout(reach, 2000)
+                },
+              )
+            })()
           },
           true,
         )

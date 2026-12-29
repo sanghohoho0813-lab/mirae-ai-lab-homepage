@@ -15,6 +15,7 @@ import AxFiveStageViewer from '../components/ax-showcase/AxFiveStageViewer'
 import { AX_V2_DISCLAIMER, AX_V2_INDUSTRIES, axV2Industry } from '../data/axIndustryShowcaseV2'
 import { DEFAULT_META } from '../data/routeMeta'
 import { usePageMeta } from '../lib/pageMeta'
+import { isPrerenderedView } from '../lib/prerendered'
 import { AX_SAMPLES_HREF } from '../lib/businessRoutes'
 
 const band = 'px-5 py-10 sm:py-14'
@@ -35,7 +36,7 @@ export default function AxIndustryDetailPage() {
   usePageMeta(industry?.seoTitle ?? DEFAULT_META.title, industry?.seoDescription ?? DEFAULT_META.desc, `/ax-industries/${slug}`)
 
   useEffect(() => {
-    window.scrollTo(0, 0)
+    if (!isPrerenderedView()) window.scrollTo(0, 0)
   }, [slug])
 
   if (!industry) return <NotFoundPage />

@@ -106,7 +106,7 @@ function detailOf(e: unknown): string {
 function reachable(contact: string): boolean {
   if (/[^\s@/]+@[^\s@/]+\.[^\s@/]{2,}/.test(contact)) return true
   const digits = contact.replace(/\D/g, '')
-  return digits.length >= (digits.startsWith('010') ? 11 : digits.startsWith('01') ? 10 : 9)
+  return digits.length >= (digits.startsWith('010') ? 11 : digits.startsWith('01') ? 10 : /^1[568]/.test(digits) ? 8 : 9)
 }
 
 function escapeHtml(value: string): string {

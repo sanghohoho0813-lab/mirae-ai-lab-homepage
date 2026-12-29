@@ -17,10 +17,11 @@ export function isChunkLoadError(e: unknown): boolean {
   return /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|ChunkLoadError|Loading chunk [\w-]+ failed|Unable to preload CSS|MIME type/i.test(msg)
 }
 
-/** 최근 30초 안에 이미 새로고침했거나, 저장소가 막혀 기록을 못 남기면 새로고침하지 않고 false */
+/** 인터넷이 끊겼거나, 최근 30초 안에 이미 새로고침했거나, 저장소가 막혀 기록을 못 남기면 새로고침하지 않고 false */
 export function reloadOnce(): boolean {
   const w = window as Window & { __missing?: string[]; __reloading?: boolean }
   if (w.__reloading) return true
+  if (navigator.onLine === false) return false
   try {
     const last = Number(sessionStorage.getItem(KEY) || 0)
     if (Date.now() - last < WINDOW_MS) return false
@@ -30,7 +31,13 @@ export function reloadOnce(): boolean {
   }
   w.__reloading = true
   const forget = Promise.all((w.__missing ?? []).map((u) => fetch(u, { cache: 'reload' }).catch(() => null)))
-  void Promise.race([forget, new Promise((r) => setTimeout(r, 1500))]).then(() => window.location.reload())
+  // 신호가 약해 못 받은 것이면 새로고침이 브라우저의 '인터넷 연결 없음' 화면이 된다 → 서버에 닿을 때까지 기다린다(읽던 글은 그대로 보인다)
+  const reach = (): Promise<unknown> =>
+    fetch(window.location.pathname, { method: 'HEAD', cache: 'no-store' }).then(
+      () => window.location.reload(),
+      () => setTimeout(reach, 2000),
+    )
+  void Promise.race([forget, new Promise((r) => setTimeout(r, 1500))]).then(reach)
   return true
 }
 

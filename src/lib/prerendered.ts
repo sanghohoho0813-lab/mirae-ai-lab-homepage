@@ -21,7 +21,7 @@ export function useHere(): string {
 }
 
 // 광고 · 공유 앱이 붙이는 꼬리표는 화면에 영향을 주지 않는다. 그 밖의 값(?tab= · ?interest= …)이 있으면 새로 그린다
-const HARMLESS = /^(utm_\w+|fbclid|gclid|igsh(id)?|si|ref|n_\w+|NaPm|kakao\w*|_\w+)$/i
+const HARMLESS = /^(utm_\w+|fbclid|gclid|gclsrc|gad_\w+|[gw]braid|dclid|msclkid|ttclid|twclid|yclid|srsltid|mc_\w+|nt_\w+|igsh(id)?|si|ref|n_\w+|NaPm|kakao\w*|_\w+)$/i
 
 /** 지금 주소가 미리 그린 화면과 같은 화면인가 */
 export function canTakeOver(root: HTMLElement): boolean {

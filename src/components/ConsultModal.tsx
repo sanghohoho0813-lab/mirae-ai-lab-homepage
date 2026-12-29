@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom'
 import { submitConsult, CONSULT_COMPANY_FIELDS, CONSULT_METHODS, type ConsultContextRow, type ConsultTopicGroup } from '../lib/consultApi'
 import InterestPicker from './consult/InterestPicker'
 import { INTEREST_LABEL, loadInterest } from '../lib/interestTrack'
-import { contactProblem } from '../lib/contact'
+import { cleanContact, contactProblem } from '../lib/contact'
 import { consultLinks } from '../config/businessInfo'
 import {
   PROGRAM_CHOICES,
@@ -382,7 +382,7 @@ export default function ConsultModal({
       return
     }
     const fullName = name.trim()
-    const contactVal = contact.trim()
+    const contactVal = cleanContact(contact)
     if (!checkNameContact()) return
     setStepError('')
     if (!agree) {

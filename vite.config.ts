@@ -115,9 +115,13 @@ function routeHtml(): Plugin {
   }
 }
 
-// 코드가 다 오기 전에 버튼을 누르면 기억해 두었다가 이어받은 뒤 눌러 준다(src/lib/prerendered.ts 의 replayEarlyTap)
+// 코드가 다 오기 전의 짧은 스크립트(미리 그린 화면에만 넣는다)
+//  - 누른 버튼을 기억해 두었다가 이어받은 뒤 눌러 준다(src/lib/prerendered.ts 의 replayEarlyTap)
+//  - 신청 칸을 그대로 보내면 브라우저가 화면을 새로 열어 적은 내용이 사라지고 주소에 남는다 → 막고, 기억해 둔 버튼으로 이어받은 뒤 보낸다
+//  - 직접 화면을 움직였는지 기록한다(src/lib/visitorScroll.ts)
+//  - 주소에 #앵커가 있으면 그 구간부터 보여 준다(브라우저는 코드가 다 온 뒤에야 옮긴다)
 const EARLY_TAP =
-  "<script>!function(r){function f(e){var b=e.target.closest&&e.target.closest('button');if(b)window.__tap=b}r.addEventListener('click',f,!0);window.__tapOff=function(){r.removeEventListener('click',f,!0)}}(document.getElementById('root'))</script>"
+  "<script>!function(r,w){function f(e){var b=e.target.closest&&e.target.closest('button');if(b)w.__tap=b}function s(e){e.preventDefault()}function m(){w.__moved=true}r.addEventListener('click',f,!0);r.addEventListener('submit',s,!0);w.addEventListener('wheel',m,{passive:!0,once:!0});w.addEventListener('touchmove',m,{passive:!0,once:!0});w.addEventListener('keydown',function(e){/^( |Page|Arrow[UD]|Home|End)/.test(e.key)&&m()});w.__tapOff=function(){r.removeEventListener('click',f,!0);r.removeEventListener('submit',s,!0)}}(document.getElementById('root'),window);try{var t=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1)));t&&t.scrollIntoView({behavior:'instant'})}catch(e){}</script>"
 
 // https://vite.dev/config/
 export default defineConfig({

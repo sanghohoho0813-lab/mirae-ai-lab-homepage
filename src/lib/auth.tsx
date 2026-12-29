@@ -39,6 +39,8 @@ export type OnboardingStatus = 'pending' | 'identity_required' | 'email_verifica
 type AuthValue = {
   configured: boolean
   loading: boolean
+  /** 로그인한 적은 있는데 로그인 도구를 못 받아(인터넷 불안정) 로그인 상태를 모른다 — 손님으로 여기면 안 된다 */
+  unreachable: boolean
   user: User | null
   profile: Profile | null
   /** 복수 역할 (user_roles). profiles.role='admin' 은 admin 으로 흡수 */
@@ -137,6 +139,7 @@ function resolveOnboarding(profile: Profile | null): OnboardingStatus | null {
 export function AuthProvider({ children }: { children: ReactNode }) {
   // 로그인한 적이 없으면 확인할 것이 없다(빌드 때 미리 그리기에서도 손님으로 그린다)
   const [loading, setLoading] = useState(() => isSupabaseConfigured && typeof window !== 'undefined' && hasLoginTrace())
+  const [unreachable, setUnreachable] = useState(false)
   const [user, setUser] = useState<User | null>(null)
   const [profile, setProfile] = useState<Profile | null>(null)
   const [roles, setRoles] = useState<AppRole[]>([])
@@ -161,10 +164,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setRoles([])
           }
         }
-        void supabase.auth.getSession().then(async ({ data }) => {
-          await sync(data.session)
-          setLoading(false)
-        })
+        void supabase.auth
+          .getSession()
+          .then(({ data }) => sync(data.session))
+          .catch((e) => console.error('[auth]', e))
+          .finally(() => {
+            setUnreachable(false)
+            setLoading(false)
+          })
         supabase.auth.onAuthStateChange((_event, session) => {
           void sync(session)
         })
@@ -172,6 +179,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       (e) => {
         link.current = null
+        setUnreachable(hasLoginTrace())
         setLoading(false)
         throw e
       },
@@ -317,6 +325,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return {
       configured: isSupabaseConfigured,
       loading,
+      unreachable,
       user,
       profile,
       roles: effectiveRoles,
@@ -339,7 +348,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       refreshProfile,
       prepare,
     }
-  }, [loading, user, profile, roles, signIn, signUp, signInWithOAuth, resetPassword, updatePassword, resendConfirmEmail, getAccessToken, signOut, refreshProfile, prepare])
+  }, [loading, unreachable, user, profile, roles, signIn, signUp, signInWithOAuth, resetPassword, updatePassword, resendConfirmEmail, getAccessToken, signOut, refreshProfile, prepare])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
