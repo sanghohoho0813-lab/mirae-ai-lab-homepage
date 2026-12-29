@@ -79,19 +79,39 @@ export function reloadOnce(): boolean {
   return true
 }
 
+// 지금 다음 화면의 코드를 기다리는 중인가(누른 링크만 — 미리 받아 두는 것은 세지 않는다)
+let waiting = 0
+const watchers = new Set<() => void>()
+export const pageLoading = () => waiting > 0
+export const onPageLoading = (f: () => void) => {
+  watchers.add(f)
+  return () => watchers.delete(f)
+}
+const count = (n: number) => {
+  waiting += n
+  queueMicrotask(() => watchers.forEach((f) => f())) // 화면을 그리는 도중에 불리므로 한 박자 뒤에 알린다
+}
+
+// 미리 받아 두는 중인가 — 그때 못 받은 것으로는 새로고침하지 않는다(main.tsx 의 vite:preloadError)
+let warming = 0
+export const isWarming = () => warming > 0
+
 /** React.lazy 와 같지만, 배포 직후 파일 이름이 바뀌어 못 받으면 한 번 새로고침한다.
- *  preload() 로 미리 받아 두면 기다림 없이 바로 그린다 — 빌드 때 미리 그리기 · 그 화면을 이어받기에 쓴다 */
+ *  preload() 로 미리 받아 두면 기다림 없이 바로 그린다 — 빌드 때 미리 그리기 · 그 화면을 이어받기에 쓴다.
+ *  warm() 도 미리 받지만 못 받아도 새로고침하지 않는다 — 아직 누르지 않은 링크용(lib/warmLinks) */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function lazyPage<T extends ComponentType<any>>(factory: () => Promise<{ default: T }>) {
   let ready: T | null = null
+  const fetchPage = async () => {
+    const mod = await factory()
+    // main.tsx 의 vite:preloadError 처리기가 오류를 삼키면 빈 값이 넘어온다 → 못 받은 것으로 친다
+    if (!mod || !('default' in mod)) throw new Error('Failed to fetch dynamically imported module')
+    ready = mod.default
+    return mod
+  }
   const load = async (): Promise<{ default: T }> => {
     try {
-      const mod = await factory()
-      // main.tsx 의 vite:preloadError 처리기가 새로고침을 시작하며 오류를 삼키면 빈 값이 넘어온다.
-      // 그대로 넘기면 React 가 오류를 내 에러 화면이 잠깐 번쩍이므로, 새로고침될 때까지 아무것도 그리지 않는다.
-      if (!mod || !('default' in mod)) throw new Error('Failed to fetch dynamically imported module')
-      ready = mod.default
-      return mod
+      return await fetchPage()
     } catch (e) {
       // 새로고침이 진행되는 동안에는 아무것도 그리지 않는다. 서버에 닿지 않으면 오류로 넘긴다 —
       // 한없이 기다리게 두면 그사이 연 메뉴 · 상담 창도 닫히지 않는다(AppErrorBoundary 가 '연결이 끊겼어요'를 보여 준다)
@@ -99,11 +119,18 @@ export function lazyPage<T extends ComponentType<any>>(factory: () => Promise<{ 
       throw e
     }
   }
-  const Lazy = lazy(load)
+  const Lazy = lazy(() => {
+    count(1)
+    return load().finally(() => count(-1))
+  })
   function Page(props: ComponentProps<T>) {
     // 한 번 그린 뒤에는 바꾸지 않는다(바꾸면 화면이 처음부터 다시 만들어진다)
     const [Target] = useState<ComponentType<ComponentProps<T>>>(() => (ready ?? Lazy) as ComponentType<ComponentProps<T>>)
     return createElement(Target, props)
   }
-  return Object.assign(Page, { preload: load })
+  const warm = () => {
+    warming++
+    return fetchPage().finally(() => warming--)
+  }
+  return Object.assign(Page, { preload: load, warm })
 }

@@ -12,10 +12,11 @@ try {
 } catch {
   /* noop */
 }
-import AppRoutes, { preloadRoute } from './AppRoutes'
+import AppRoutes, { preloadRoute, warmRoute } from './AppRoutes'
 import { installHistoryNav } from './components/HistoryNav'
-import { isOffline, reloadOnce, reloadWhenReachable } from './lib/chunkRecovery'
+import { isOffline, isWarming, reloadOnce, reloadWhenReachable } from './lib/chunkRecovery'
 import { captureUtmOnce } from './lib/landing'
+import { warmLinks } from './lib/warmLinks'
 import { canTakeOver, markPrerendered, replayEarlyTap, stopEarlyTap } from './lib/prerendered'
 
 // 첫 코드는 받았다 — 이제부터 못 받은 파일은 아래와 lib/chunkRecovery 가 맡는다(index.html 의 짧은 스크립트는 물러난다)
@@ -24,7 +25,7 @@ import { canTakeOver, markPrerendered, replayEarlyTap, stopEarlyTap } from './li
 // Vite 가 화면 파일을 미리 받다(preload) 실패한 경우 — 배포 직후 흔하다. 한 번만 새로고침한다.
 // 30초 안에 또 실패하면 막지 않고 에러 경계(직접 새로고침 버튼)로 넘긴다.
 window.addEventListener('vite:preloadError', (event) => {
-  if (reloadOnce()) event.preventDefault()
+  if (!isWarming() && reloadOnce()) event.preventDefault()
 })
 
 // 뒤로·앞으로 버튼이 쓸 위치 기록 — 라우터가 첫 칸을 쓰기 전에 설치한다
@@ -47,6 +48,8 @@ function renderFresh() {
   root.replaceChildren()
   createRoot(root).render(app)
 }
+
+warmLinks(warmRoute)
 
 if (root.dataset.page === undefined) renderFresh()
 else

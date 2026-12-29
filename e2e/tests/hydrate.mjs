@@ -28,11 +28,13 @@ const WATCH = () => {
 }
 const alive = () => { const e = document.querySelector('#root h1'); return !!e && Object.keys(e).some((k) => k.startsWith('__reactFiber')) }
 
-async function open(path, W, { state, reduce, before } = {}) {
+// save: 데이터 절약 모드 — 보이는 링크의 다음 화면을 미리 받지 않는다(못 받는 상황을 시험할 때)
+async function open(path, W, { state, reduce, before, save } = {}) {
   const ctx = await b.newContext({ viewport: { width: W, height: 844 }, isMobile: W < 768, hasTouch: W < 768, locale: 'ko-KR', reducedMotion: reduce ? 'reduce' : 'no-preference' })
   await ctx.route('**/api/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }))
   if (state) await ctx.addInitScript(state)
   await ctx.addInitScript(WATCH)
+  if (save) await ctx.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true } }))
   const p = await ctx.newPage()
   const msgs = []
   p.on('console', (m) => { if (/hydrat|did not match|didn't match|server rendered/i.test(m.text())) msgs.push(m.text()) })
@@ -225,6 +227,52 @@ try {
     await ctx.close()
   })
 
+  h('보이는 링크는 다음 화면을 미리 받아 둔다')
+  {
+    const re = /\/assets\/AxStartPage-[^/]+\.js$/
+    const link = 'a[href="/business-services/ax-start"]'
+    const { ctx, p, live } = await open('/business-services', 390)
+    let early = 0
+    p.on('request', (r) => { if (re.test(r.url())) early++ })
+    await live()
+    await p.locator(link).first().scrollIntoViewIfNeeded()
+    await p.waitForTimeout(2000)
+    await p.route(re, (r) => r.abort('failed')) // 이제부터는 못 받는다 — 그래도 바로 열려야 한다
+    await tap(p, link)
+    ok('누르기 전에 받아 두어, 누르면 바로 열린다', early === 1 && (await p.locator('h1').first().innerText()).length > 5 && p.url().endsWith('/ax-start') && (await p.locator('[data-error-fallback]').count()) === 0, `받은 횟수 ${early} · ${p.url()}`)
+    await ctx.close()
+  }
+  {
+    let hits = 0, loads = 0
+    const { ctx, p, live } = await open('/business-services', 390, { before: async (pg) => {
+      pg.on('request', (r) => { if (r.resourceType() === 'document') loads++ })
+      await pg.route(/\/assets\/(AxStart|VentureMvp|ClientStories)Page-[^/]+\.js$/, (r) => { hits++; return r.fulfill({ status: 404, body: '404' }) })
+    } })
+    await live()
+    await down(p, 4)
+    await p.waitForTimeout(2500)
+    ok('미리 받다 실패해도 읽던 화면을 새로고침하지 않는다', hits > 0 && loads === 1 && (await y(p)) > 500, `못 받음 ${hits} · 연 횟수 ${loads} · 자리 ${await y(p)}`)
+    await ctx.close()
+  }
+  {
+    let go
+    const gate = new Promise((r) => { go = r })
+    const { ctx, p, live } = await open('/business-services', 390, { save: true })
+    let early = 0
+    await p.route(/\/assets\/AxStartPage-[^/]+\.js$/, async (r) => { early++; await gate; await r.continue() })
+    await live()
+    await p.waitForTimeout(1500)
+    const before = early
+    await p.locator('a[href="/business-services/ax-start"]').first().evaluate((e) => e.click())
+    const bar = p.getByText('다음 화면을 불러오는 중')
+    await bar.waitFor({ state: 'attached', timeout: 3000 }).catch(() => {})
+    const shown = await bar.count()
+    go()
+    await p.waitForFunction(() => !!document.querySelector('#samples, [data-ax-samples-all]'), null, { timeout: 8000 }).catch(() => {})
+    ok('데이터 절약 모드는 미리 받지 않고, 누른 뒤 받는 동안 위에 줄이 보인다', before === 0 && early === 1 && shown === 1 && (await bar.count()) === 0, `미리 ${before} · 누른 뒤 ${early} · 줄 ${shown} → ${await bar.count()}`)
+    await ctx.close()
+  }
+
   h('인터넷이 끊겨 코드를 못 받음')
   await each([['첫 코드', /\/assets\/index-[^/]+\.js$/], ['화면 코드', /\/assets\/BusinessServicesPage-[^/]+\.js$/]], 2, async ([name, re]) => {
     let loads = 0
@@ -251,7 +299,7 @@ try {
     await ctx.close()
   })
   await each(['비행기 모드', '와이파이는 잡혀 있는데 안 됨'], 2, async (how) => {
-    const { ctx, p, live } = await open('/business-services', 390)
+    const { ctx, p, live } = await open('/business-services', 390, { save: true })
     await live()
     const all = () => true
     const cut = () => (how === '비행기 모드' ? ctx.setOffline(true) : p.route(all, (r) => r.abort('failed')))

@@ -53,6 +53,16 @@
   }
 }
 
+/* 다음 화면을 받는 동안의 얇은 줄(components/RouteProgress) — 끝을 모르므로 점점 느리게 채운다 */
+@keyframes route-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(0.94);
+  }
+}
+
 .animate-fade-in {
   animation: fade-in 0.45s ease both;
 }

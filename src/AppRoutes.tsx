@@ -5,6 +5,7 @@ import { matchPath, Navigate, Route, Routes, useLocation } from 'react-router-do
 import { AuthProvider } from './lib/auth'
 import AuthGuard from './components/auth/AuthGuard'
 import GuestOnly from './components/auth/GuestOnly'
+import RouteProgress from './components/RouteProgress'
 import ScrollToTop from './components/ScrollToTop'
 import CanonicalLink from './components/CanonicalLink'
 import HistoryNav from './components/HistoryNav'
@@ -61,7 +62,7 @@ const MyReportPage = lazyPage(() => import('./pages/MyReportPage'))
 
 // 빌드 때 미리 그려 두는 공개 페이지 — 이어받기 전에 그 화면의 코드를 먼저 받아 둔다(그동안은 미리 그린 화면이 보인다).
 // 어느 주소를 미리 그릴지는 data/previewMetas.ts 가 정한다. 여기 없는 화면은 지금처럼 브라우저에서만 그린다.
-const PUBLIC_PAGES: [pattern: string, page: { preload: () => Promise<{ default: { name: string } }> }][] = [
+const PUBLIC_PAGES: [pattern: string, page: { preload: () => Promise<{ default: { name: string } }>; warm: () => Promise<unknown> }][] = [
   ['/', GatewayPage],
   ['/consultants', App],
   ['/business-services', BusinessServicesPage],
@@ -80,10 +81,15 @@ const PUBLIC_PAGES: [pattern: string, page: { preload: () => Promise<{ default: 
   ['/business-info', BusinessInfoPage],
 ]
 
+const pageAt = (pathname: string) => PUBLIC_PAGES.find(([pattern]) => matchPath(pattern, pathname))?.[1]
+
+/** 아직 누르지 않은 링크의 화면 코드를 미리 받아 둔다(lib/warmLinks) */
+export const warmRoute = async (pathname: string): Promise<unknown> => pageAt(pathname)?.warm()
+
 /** 그 주소의 화면 코드를 미리 받고 화면 이름을 돌려준다. 공개 페이지가 아니면 null */
 export async function preloadRoute(pathname: string): Promise<string | null> {
-  const hit = PUBLIC_PAGES.find(([pattern]) => matchPath(pattern, pathname))
-  return hit ? (await hit[1].preload()).default.name || 'page' : null
+  const page = pageAt(pathname)
+  return page ? (await page.preload()).default.name || 'page' : null
 }
 
 // AX 상세 안내(스토리 04~12)를 숨긴 동안 — 예전 링크(#portfolio·#faq 등)로 들어와도 AX 페이지의 같은 성격 구간으로 보낸다
@@ -97,6 +103,7 @@ export default function AppRoutes() {
     <AppErrorBoundary>
       <AuthProvider>
         <ScrollToTop />
+        <RouteProgress />
         <CanonicalLink />
         <HistoryNav />
         <BottomBarTint />
