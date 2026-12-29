@@ -20,7 +20,8 @@ export function formatKoreanMoney(text: string): string {
 
 const prefersReduce = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
-export default function ProductCard({ pkg }: { pkg: BusinessPackage }) {
+/** wide: PC 3칸 목록에서 줄에 혼자 남는 상품 — 사진은 한 칸 그대로, 글은 오른쪽 두 칸에 펼친다(옆이 비어 보이지 않게) */
+export default function ProductCard({ pkg, wide = false }: { pkg: BusinessPackage; wide?: boolean }) {
   const b = packageBanner[pkg.id]
   const flagship = pkg.flagship
   const priceText = formatKoreanMoney(pkg.price)
@@ -63,18 +64,19 @@ export default function ProductCard({ pkg }: { pkg: BusinessPackage }) {
     <Link
       to={`/business-services/${pkg.slug}`}
       aria-label={`${pkg.name} 자세히 보기`}
-      className={`group relative flex h-full flex-col overflow-hidden rounded-2xl bg-white transition-all duration-200 hover:-translate-y-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${
+      className={`group relative flex h-full flex-col overflow-hidden rounded-2xl bg-white transition-all duration-200 hover:-translate-y-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${wide ? 'lg:col-span-3 lg:flex-row' : ''} ${
         flagship
           ? 'border border-amber-300 shadow-sm shadow-amber-500/10 hover:border-amber-400 hover:shadow-lg hover:shadow-amber-500/15'
           : 'border border-slate-200 shadow-sm hover:border-slate-300 hover:shadow-lg'
       }`}
     >
       {/* 썸네일 — 오버레이 없이 배너 문구가 온전히 보이도록(확대·크롭 없음) */}
-      <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
+      <div className={`relative aspect-[16/10] overflow-hidden bg-slate-100 ${wide ? 'lg:aspect-auto lg:min-h-[15rem] lg:w-[calc((100%-2.5rem)/3)] lg:shrink-0' : ''}`}>
         <BusinessServiceVisual type={pkg.visualType} title={b.title} accent={b.accent} tag={pkg.categoryLabel ?? pkg.category} imageSrc={pkg.imageSrc} alt={pkg.name} fit="cover" minimal />
       </div>
 
-      <div className="flex flex-1 flex-col p-3 sm:p-5">
+      <div className={`flex flex-1 flex-col p-3 sm:p-5 ${wide ? 'lg:grid lg:grid-cols-2 lg:items-center lg:gap-x-8 lg:px-8' : ''}`}>
+        <div>
         {/* 카테고리(좌) ↔ 찜·장바구니(우, 상품명 위) */}
         <div className="flex items-start justify-between gap-1.5">
           <div className="flex min-w-0 flex-wrap items-center gap-1.5">
@@ -138,11 +140,12 @@ export default function ProductCard({ pkg }: { pkg: BusinessPackage }) {
           </div>
           {pkg.priceHighlight && <p className="mt-1 text-[0.8rem] font-bold leading-snug text-rose-600 sm:mt-1.5 sm:text-[0.9rem]">{formatKoreanMoney(pkg.priceHighlight)}</p>}
         </div>
+        </div>
 
         {/* 대표 혜택 3가지 — 스캔형 체크 리스트(잘림 없이 최대 2줄까지 표시)
             ※ highlights 는 저자가 쓴 표기('1,440만원' 등)를 그대로 노출. formatKoreanMoney 는
               가격(pkg.price/priceHighlight) 전용이라 여기서는 적용하지 않습니다(만원 표기 유지). */}
-        <ul className="mt-3 space-y-2 border-t border-slate-100 pt-3 sm:mt-4 sm:space-y-2.5 sm:pt-4">
+        <ul className={`mt-3 space-y-2 border-t border-slate-100 pt-3 sm:mt-4 sm:space-y-2.5 sm:pt-4 ${wide ? 'lg:mt-0 lg:border-l lg:border-t-0 lg:py-3 lg:pl-8' : ''}`}>
           {pkg.highlights.slice(0, 3).map((h) => (
             <li key={h} className="flex items-start gap-2 text-[0.82rem] font-semibold leading-snug text-slate-700 sm:gap-2.5 sm:text-[0.98rem]">
               <span className={`mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full sm:h-5 sm:w-5 ${flagship ? 'bg-amber-100 text-amber-600' : 'bg-blue-50 text-blue-600'}`} aria-hidden>

@@ -75,4 +75,25 @@ for (const W of [390, 1280]) {
 }
 // 어두운 첫 화면은 띠도 어둡게(녹화에서 문제였던 곳)
 for (const [r, W, l] of tops) if (['/', '/consultants'].includes(r) && W === 390) ok(`${r} ${W}px: 첫 화면 맨 아래 띠가 어두움`, l < 0.2, l.toFixed(2))
+// 업종 페이지의 사진 크게 보기 — 확대 도구는 처음 누를 때 받는다
+if (!process.env.ROUTES) {
+  h('업종 사진 크게 보기')
+  for (const W of [390, 1280]) {
+    const { ctx, p, errs } = await newPage(b, W, W < 768 ? 844 : 900)
+    await go(p, '/ax-industries/beauty')
+    const open = () => p.getByRole('button', { name: /화면 크게 보기/ }).click()
+    const shown = () => p.locator('.pswp--open').waitFor({ timeout: 5000 }).then(() => true, () => false)
+    const closed = () => p.locator('.pswp').waitFor({ state: 'detached', timeout: 5000 }).then(() => true, () => false)
+    await open()
+    ok(`${W}px: 누르면 크게 열린다`, (await shown()) && (await p.locator('.pswp img').first().isVisible()))
+    await p.keyboard.press('Escape')
+    ok(`${W}px: ESC 로 닫힌다`, await closed())
+    await p.waitForTimeout(300)
+    await open(); await shown(); await p.waitForTimeout(400)
+    await p.goBack()
+    ok(`${W}px: 뒤로 가기는 사진만 닫고 페이지는 그대로`, (await closed()) && new URL(p.url()).pathname === '/ax-industries/beauty', p.url())
+    ok(`${W}px: 오류 없음`, errs.length === 0, errs[0])
+    await ctx.close()
+  }
+}
 await b.close(); done()

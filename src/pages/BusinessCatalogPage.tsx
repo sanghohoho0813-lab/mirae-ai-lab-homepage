@@ -19,8 +19,9 @@ import {
 import { CONSULT_TOPIC_GROUPS } from '../lib/consultApi'
 import { usePageMeta } from '../lib/pageMeta'
 import { CATALOG_META } from '../data/routeMeta'
+import { AX_START_PATH } from '../lib/businessRoutes'
 
-const DETAIL = '/business-services/funding-consulting'
+const DETAIL = AX_START_PATH
 
 export default function BusinessCatalogPage() {
   const [activeCat, setActiveCat] = useState('전체')
@@ -125,8 +126,8 @@ export default function BusinessCatalogPage() {
                   </p>
                 )}
                 <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
-                  {g.items.map((pkg) => (
-                    <ProductCard key={pkg.id} pkg={pkg} />
+                  {g.items.map((pkg, i) => (
+                    <ProductCard key={pkg.id} pkg={pkg} wide={i === g.items.length - 1 && g.items.length % 3 === 1} />
                   ))}
                 </div>
               </div>

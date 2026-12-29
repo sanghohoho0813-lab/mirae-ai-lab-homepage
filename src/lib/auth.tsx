@@ -2,18 +2,22 @@
 // - 하나의 계정 + 복수 역할(user_roles: ceo/consultant/admin). profiles.role='admin' 기존 호환 유지.
 // - OAuth(구글·카카오)는 PKCE + /auth/callback 복귀. 신규 사용자는 /auth/onboarding 에서 가입 완료.
 // - 환경변수 미설정(supabase=null) 시 configured=false 로 두고 화면에서 안내합니다.
+// - 로그인 도구(supabase, 200KB)는 필요할 때만 받습니다: 로그인한 적이 있는 브라우저 · 로그인하고 돌아온 주소 ·
+//   로그인/가입 화면 · 버튼을 누른 때. 처음 온 손님(대부분)은 받지 않아 첫 화면이 빨리 움직입니다.
 import {
   createContext,
   useCallback,
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
-import type { Session, User } from '@supabase/supabase-js'
-import { isSupabaseConfigured, supabase } from './supabase'
+import type { Session, SupabaseClient, User } from '@supabase/supabase-js'
+import { hasLoginTrace, isSessionKey, isSupabaseConfigured } from './supabaseConfig'
 import type { MemberType, Profile } from './platform'
+import { whenTakenOver } from './prerendered'
 import { oauthRedirectUrl, resetPasswordRedirectUrl, type AppRole } from './authRouting'
 
 export type OAuthProvider = 'google' | 'kakao'
@@ -57,6 +61,8 @@ type AuthValue = {
   getAccessToken: () => Promise<string | null>
   signOut: () => Promise<void>
   refreshProfile: () => Promise<void>
+  /** 로그인 도구를 미리 받아 둔다 — 로그인 · 가입 화면이 열릴 때 부른다 */
+  prepare: () => void
 }
 
 const AuthContext = createContext<AuthValue | null>(null)
@@ -69,14 +75,31 @@ const AuthContext = createContext<AuthValue | null>(null)
 //    이 값은 기본 3개 외에 '추가' scope 가 필요할 때만 사용합니다(기본값 없음 → 미전송).
 const KAKAO_OAUTH_SCOPES = ((import.meta.env.VITE_KAKAO_OAUTH_SCOPES as string | undefined) ?? '').trim()
 
-async function loadProfile(userId: string): Promise<Profile | null> {
-  if (!supabase) return null
+/** 로그인 도구 받기 — 여러 번 불러도 한 번만 받고, 못 받았으면 다음에 다시 받는다 */
+let loadingClient: Promise<SupabaseClient | null> | null = null
+function loadSupabase(): Promise<SupabaseClient | null> {
+  loadingClient ??= import('./supabase').then(
+    // 배포 직후 파일이 바뀌어 새로고침이 시작되면 빈 값이 온다(main.tsx) — 새로고침될 때까지 기다린다
+    (m) => (m ? m.supabase : new Promise<never>(() => {})),
+    (e) => {
+      loadingClient = null
+      throw e
+    },
+  )
+  return loadingClient
+}
+// 로그인한 적이 있으면 화면을 그리는 동안 미리 받기 시작한다
+if (typeof window !== 'undefined' && isSupabaseConfigured && hasLoginTrace()) loadSupabase().catch(() => {})
+
+const NOT_CONFIGURED: AuthResult = { ok: false, error: 'Supabase 환경변수가 설정되지 않았습니다.' }
+const NOT_LOADED: AuthResult = { ok: false, error: '인터넷 연결이 불안정합니다. 잠시 후 다시 시도해주세요.' }
+
+async function loadProfile(supabase: SupabaseClient, userId: string): Promise<Profile | null> {
   const { data } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle()
   return (data as Profile | null) ?? null
 }
 
-async function loadRoles(userId: string): Promise<AppRole[]> {
-  if (!supabase) return []
+async function loadRoles(supabase: SupabaseClient, userId: string): Promise<AppRole[]> {
   try {
     const { data, error } = await supabase.from('user_roles').select('role').eq('user_id', userId)
     if (error) return [] // user_roles 미시드 환경 — member_type 폴백 사용
@@ -112,71 +135,95 @@ function resolveOnboarding(profile: Profile | null): OnboardingStatus | null {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [loading, setLoading] = useState(true)
+  // 로그인한 적이 없으면 확인할 것이 없다(빌드 때 미리 그리기에서도 손님으로 그린다)
+  const [loading, setLoading] = useState(() => isSupabaseConfigured && typeof window !== 'undefined' && hasLoginTrace())
   const [user, setUser] = useState<User | null>(null)
   const [profile, setProfile] = useState<Profile | null>(null)
   const [roles, setRoles] = useState<AppRole[]>([])
 
-  useEffect(() => {
-    if (!supabase) {
-      setLoading(false)
-      return
-    }
-    let active = true
-    const sync = async (session: Session | null) => {
-      const u = session?.user ?? null
-      if (!active) return
-      setUser(u)
-      if (u) {
-        const [p, r] = await Promise.all([loadProfile(u.id), loadRoles(u.id)])
-        if (!active) return
-        setProfile(p)
-        setRoles(r)
-      } else {
-        setProfile(null)
-        setRoles([])
-      }
-    }
-    supabase.auth.getSession().then(async ({ data }) => {
-      await sync(data.session)
-      if (active) setLoading(false)
-    })
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      void sync(session)
-    })
-    return () => {
-      active = false
-      sub.subscription.unsubscribe()
-    }
+  /** 로그인 도구에 연결 — 지금 로그인 상태를 읽고, 바뀌면 따라간다. 여러 번 불러도 한 번만 연결한다(앱이 열려 있는 동안 끊지 않는다) */
+  const link = useRef<Promise<SupabaseClient | null> | null>(null)
+  const connect = useCallback((): Promise<SupabaseClient | null> => {
+    if (!isSupabaseConfigured) return Promise.resolve(null)
+    link.current ??= loadSupabase().then(
+      async (supabase) => {
+        if (!supabase) return null
+        await whenTakenOver()
+        const sync = async (session: Session | null) => {
+          const u = session?.user ?? null
+          setUser(u)
+          if (u) {
+            const [p, r] = await Promise.all([loadProfile(supabase, u.id), loadRoles(supabase, u.id)])
+            setProfile(p)
+            setRoles(r)
+          } else {
+            setProfile(null)
+            setRoles([])
+          }
+        }
+        void supabase.auth.getSession().then(async ({ data }) => {
+          await sync(data.session)
+          setLoading(false)
+        })
+        supabase.auth.onAuthStateChange((_event, session) => {
+          void sync(session)
+        })
+        return supabase
+      },
+      (e) => {
+        link.current = null
+        setLoading(false)
+        throw e
+      },
+    )
+    return link.current
   }, [])
 
+  const prepare = useCallback(() => {
+    connect().catch(() => {}) // 못 받으면 버튼을 누를 때 다시 받는다
+  }, [connect])
+
+  useEffect(() => {
+    // 로그인한 적이 없는 손님은 여기서 끝 — 로그인 도구를 받지 않는다
+    if (hasLoginTrace()) prepare()
+    // 다른 탭에서 로그인하면 이 탭도 따라간다
+    const onStorage = (e: StorageEvent) => {
+      if (isSessionKey(e.key) && e.newValue) prepare()
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [prepare])
+
   const refreshProfile = useCallback(async () => {
-    if (user) {
-      const [p, r] = await Promise.all([loadProfile(user.id), loadRoles(user.id)])
+    const supabase = user && (await connect().catch(() => null))
+    if (user && supabase) {
+      const [p, r] = await Promise.all([loadProfile(supabase, user.id), loadRoles(supabase, user.id)])
       setProfile(p)
       setRoles(r)
     }
-  }, [user])
+  }, [user, connect])
 
   const signIn = useCallback(async (email: string, password: string): Promise<AuthResult> => {
-    if (!supabase) return { ok: false, error: 'Supabase 환경변수가 설정되지 않았습니다.' }
+    const supabase = await connect().catch(() => undefined)
+    if (!supabase) return supabase === null ? NOT_CONFIGURED : NOT_LOADED
     const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
     if (error) return { ok: false, error: mapAuthError(error.message) }
     if (data.user) {
       // last_login 갱신 — 컬럼 미존재(마이그레이션 전) 환경에서도 로그인 자체는 성공 유지
       await supabase.from('profiles').update({ last_login_at: new Date().toISOString(), last_login_provider: 'email' }).eq('id', data.user.id)
         .then(async (r) => {
-          if (r.error) await supabase!.from('profiles').update({ last_login_at: new Date().toISOString() }).eq('id', data.user!.id)
+          if (r.error) await supabase.from('profiles').update({ last_login_at: new Date().toISOString() }).eq('id', data.user!.id)
         })
-      const [p, r] = await Promise.all([loadProfile(data.user.id), loadRoles(data.user.id)])
+      const [p, r] = await Promise.all([loadProfile(supabase, data.user.id), loadRoles(supabase, data.user.id)])
       setProfile(p)
       setRoles(r)
     }
     return { ok: true }
-  }, [])
+  }, [connect])
 
   const signUp = useCallback(async (input: SignupInput): Promise<AuthResult> => {
-    if (!supabase) return { ok: false, error: 'Supabase 환경변수가 설정되지 않았습니다.' }
+    const supabase = await connect().catch(() => undefined)
+    if (!supabase) return supabase === null ? NOT_CONFIGURED : NOT_LOADED
     if ((input.password ?? '').length < 8) {
       return { ok: false, error: '비밀번호는 8자 이상이어야 합니다.' }
     }
@@ -198,12 +245,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })
     if (error) return { ok: false, error: mapAuthError(error.message) }
     if (!data.session) return { ok: true, needsEmailConfirm: true }
-    if (data.user) setProfile(await loadProfile(data.user.id))
+    if (data.user) setProfile(await loadProfile(supabase, data.user.id))
     return { ok: true }
-  }, [])
+  }, [connect])
 
   const signInWithOAuth = useCallback(async (provider: OAuthProvider, next?: string | null): Promise<AuthResult> => {
-    if (!supabase) return { ok: false, error: 'Supabase 환경변수가 설정되지 않았습니다.' }
+    const supabase = await connect().catch(() => undefined)
+    if (!supabase) return supabase === null ? NOT_CONFIGURED : NOT_LOADED
     // 이미 로그인된 상태의 중복 OAuth 요청 방지
     const { data: cur } = await supabase.auth.getSession()
     if (cur.session) return { ok: true }
@@ -214,42 +262,49 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { error } = await supabase.auth.signInWithOAuth({ provider, options })
     if (error) return { ok: false, error: mapAuthError(error.message) }
     return { ok: true } // 브라우저가 provider 로 리다이렉트됨
-  }, [])
+  }, [connect])
 
   const resetPassword = useCallback(async (email: string): Promise<AuthResult> => {
-    if (!supabase) return { ok: false, error: 'Supabase 환경변수가 설정되지 않았습니다.' }
+    const supabase = await connect().catch(() => undefined)
+    if (!supabase) return supabase === null ? NOT_CONFIGURED : NOT_LOADED
     // 계정 존재 여부를 노출하지 않기 위해 오류도 성공과 동일하게 응답
     await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: resetPasswordRedirectUrl() }).catch(() => {})
     return { ok: true }
-  }, [])
+  }, [connect])
 
   const updatePassword = useCallback(async (newPassword: string): Promise<AuthResult> => {
-    if (!supabase) return { ok: false, error: 'Supabase 환경변수가 설정되지 않았습니다.' }
+    const supabase = await connect().catch(() => undefined)
+    if (!supabase) return supabase === null ? NOT_CONFIGURED : NOT_LOADED
     if (newPassword.length < 8) return { ok: false, error: '비밀번호는 8자 이상이어야 합니다.' }
     const { error } = await supabase.auth.updateUser({ password: newPassword })
     if (error) return { ok: false, error: mapAuthError(error.message) }
     return { ok: true }
-  }, [])
+  }, [connect])
 
   const resendConfirmEmail = useCallback(async (email: string): Promise<AuthResult> => {
-    if (!supabase) return { ok: false, error: 'Supabase 환경변수가 설정되지 않았습니다.' }
+    const supabase = await connect().catch(() => undefined)
+    if (!supabase) return supabase === null ? NOT_CONFIGURED : NOT_LOADED
     const { error } = await supabase.auth.resend({ type: 'signup', email: email.trim() })
     if (error) return { ok: false, error: mapAuthError(error.message) }
     return { ok: true }
-  }, [])
+  }, [connect])
 
   const getAccessToken = useCallback(async (): Promise<string | null> => {
+    // 로그인한 적이 없으면 받지 않는다
+    if (!link.current && !hasLoginTrace()) return null
+    const supabase = await connect().catch(() => null)
     if (!supabase) return null
     const { data } = await supabase.auth.getSession()
     return data.session?.access_token ?? null
-  }, [])
+  }, [connect])
 
   const signOut = useCallback(async () => {
+    const supabase = await connect().catch(() => null)
     if (supabase) await supabase.auth.signOut()
     setUser(null)
     setProfile(null)
     setRoles([])
-  }, [])
+  }, [connect])
 
   const value = useMemo<AuthValue>(() => {
     const isAdmin = profile?.role === 'admin' || roles.includes('admin')
@@ -282,8 +337,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       getAccessToken,
       signOut,
       refreshProfile,
+      prepare,
     }
-  }, [loading, user, profile, roles, signIn, signUp, signInWithOAuth, resetPassword, updatePassword, resendConfirmEmail, getAccessToken, signOut, refreshProfile])
+  }, [loading, user, profile, roles, signIn, signUp, signInWithOAuth, resetPassword, updatePassword, resendConfirmEmail, getAccessToken, signOut, refreshProfile, prepare])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

@@ -12,6 +12,7 @@ import BottomBarTint from './components/BottomBarTint'
 import AppErrorBoundary from './components/AppErrorBoundary'
 import RouteFallback from './components/RouteFallback'
 import { lazyPage } from './lib/chunkRecovery'
+import { TakenOver } from './lib/prerendered'
 import { AX_START_PATH, SHOW_AX_GUIDE, axStartHashFor } from './lib/businessRoutes'
 
 // ── 화면별 코드 분할 ─────────────────────────────────────────────────────
@@ -100,6 +101,7 @@ export default function AppRoutes() {
         <HistoryNav />
         <BottomBarTint />
         <Suspense fallback={<RouteFallback />}>
+          <TakenOver />
           <Routes>
             <Route path="/" element={<GatewayPage />} />
             <Route path="/consultants" element={<App />} />

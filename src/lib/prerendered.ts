@@ -1,7 +1,7 @@
 // 빌드 때 미리 그려 둔 화면(HTML)을 브라우저가 이어받을 때 쓰는 도구.
 //  - 미리 그린 화면은 '처음 온 사람 · 주소 뒤에 아무것도 안 붙은 상태'다. 저장된 값(찜 · 진단 기록)이나 화면 폭에 따라 달라지는 것은
 //    이어받은 뒤에 바꿔야 한다 → useClientValue / useHydrated
-import { useSyncExternalStore } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 import { useLocation } from 'react-router-dom'
 
 const noop = () => () => {}
@@ -36,6 +36,17 @@ let firstPath = ''
 export function markPrerendered() {
   firstView = true
   firstPath = window.location.pathname
+  takenOver = new Promise((r) => (release = r))
+}
+
+let takenOver: Promise<void> = Promise.resolve()
+let release = () => {}
+/** 화면을 다 이어받은 때 — 그 전에 로그인 상태처럼 화면을 바꾸는 값이 오면 미리 그린 것과 어긋나 처음부터 다시 그리게 된다 */
+export const whenTakenOver = () => takenOver
+/** 화면(Routes) 바로 옆에 둔다 — 화면을 이어받으면 알린다 */
+export function TakenOver() {
+  useEffect(() => release(), [])
+  return null
 }
 
 /** 코드가 다 오기 전에 누른 버튼을 기억했다가(index.html 의 짧은 스크립트) 이어받은 뒤 대신 눌러 준다 */

@@ -148,7 +148,9 @@ for (const W of [390, 1280]) {
     ok('1편 결과: 2026년 11월 19일 신용보증기금 뉴본펭귄 최종 선정(최대 10억원 보증) · 선정 당시 부채비율 6,925% · 업력 4년차 · 연매출 5억대', done?.result === '🎉 최종 선정 2026년 11월 19일 신용보증기금 뉴본펭귄 최대 10억원 보증 선정 당시 회사 부채비율 6,925% 업력 4년차 연매출 5억대 선정까지 229일, 자세히 보기 →' && done.now === null && !/리틀펭귄|심사 중/.test(body), done?.result)
     const winOf = () => p.evaluate(async () => {
       const box = document.querySelector('#real-project-1 [data-film-result]')
-      box.scrollIntoView({ block: 'center' }); await new Promise((r) => setTimeout(r, 900))
+      box.scrollIntoView({ block: 'center', behavior: 'instant' })
+      for (let i = 0; i < 50 && !box.classList.contains('win-on'); i++) await new Promise((r) => setTimeout(r, 100)) // 바쁜 컴퓨터에서는 늦게 켜진다
+      await new Promise((r) => setTimeout(r, 300))
       const sp = box.querySelectorAll('[data-spark]')
       return { hl: document.querySelector('#real-project-1 [data-film-highlight]')?.innerText.replace(/\s+/g, ' ').trim(), sparks: sp.length, on: box.classList.contains('win-on'), anim: getComputedStyle(sp[0]).animationName, glow: getComputedStyle(box).animationName, in2: !!document.querySelector('#real-project-2 [data-film-highlight]') }
     })
