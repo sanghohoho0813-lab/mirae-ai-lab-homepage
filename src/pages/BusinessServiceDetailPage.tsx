@@ -255,7 +255,7 @@ export default function BusinessServiceDetailPage() {
             taglineClassName="text-[0.64rem]! tracking-[0.14em]! sm:text-[0.7rem]! sm:tracking-[0.16em]!"
           />
           <div className="flex shrink-0 items-center gap-2 sm:gap-4">
-            <Link to="/business-services" className="hidden text-[0.95rem] font-medium text-slate-600 transition-colors hover:text-slate-900 sm:inline">서비스몰 홈</Link>
+            <Link to="/business-services" className="hidden text-[0.95rem] font-medium text-slate-600 transition-colors hover:text-slate-900 md:inline">서비스몰 홈</Link>
             <button
               type="button"
               onClick={inquiryOnly ? handleInquiry : handleBuy}

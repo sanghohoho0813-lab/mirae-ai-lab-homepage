@@ -979,11 +979,11 @@ export default function ConsultModal({
     </div>
   )
 
-  const stepHint = <p className="mt-2.5 text-center text-xs text-slate-500">무료 · 신청 1~2분 · 진행 여부는 상담 후 결정</p>
+  const stepHint = <p className="mt-2.5 text-center text-xs text-slate-500 short:hidden">무료 · 신청 1~2분 · 진행 여부는 상담 후 결정</p>
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-end justify-center bg-slate-900/60 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-[100] flex items-end justify-center bg-slate-900/60 p-0 backdrop-blur-sm sm:items-center sm:p-4 short:p-2!"
       role="dialog"
       aria-modal="true"
       aria-label={heading}
@@ -991,14 +991,14 @@ export default function ConsultModal({
     >
       <div
         ref={panelRef}
-        className="flex max-h-[92dvh] w-full max-w-lg flex-col rounded-t-3xl bg-white shadow-2xl sm:max-h-[85vh] sm:rounded-3xl"
+        className="flex max-h-[92dvh] w-full max-w-lg flex-col rounded-t-3xl bg-white shadow-2xl sm:max-h-[85vh] sm:rounded-3xl short:max-h-full! short:max-w-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* 헤더 (고정) */}
-        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-100 bg-white px-6 pb-4 pt-6">
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-100 bg-white px-6 pb-4 pt-6 short:items-center short:py-2">
           <div className="min-w-0">
             <h2 className="text-xl font-black tracking-tight text-slate-900">{heading}</h2>
-            {!wizard && status !== 'success' && <p className="mt-1.5 text-[0.92rem] leading-relaxed text-slate-500">{intro}</p>}
+            {!wizard && status !== 'success' && <p className="mt-1.5 text-[0.92rem] leading-relaxed text-slate-500 short:hidden">{intro}</p>}
           </div>
           <button
             type="button"
@@ -1014,7 +1014,7 @@ export default function ConsultModal({
 
         {/* 단계 진행표시 (고정) — 위저드 & 폼 진행 중일 때만 */}
         {wizard && status !== 'success' && (
-          <div className="shrink-0 border-b border-slate-100 bg-white px-6 py-3">
+          <div className="shrink-0 border-b border-slate-100 bg-white px-6 py-3 short:py-1">
             {/* 데스크톱: 1 기업정보 ─ 2 … ─ 3 … */}
             <ol className="hidden items-center gap-1.5 sm:flex">
               {stepTitles.map((title, i) => {
@@ -1168,7 +1168,7 @@ export default function ConsultModal({
             </div>
 
             {/* 하단 버튼 (고정 + safe-area) */}
-            <div className="shrink-0 border-t border-slate-100 bg-white px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            <div className="shrink-0 border-t border-slate-100 bg-white px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] short:pt-2 short:pb-[max(0.5rem,env(safe-area-inset-bottom))]">
               {wizard ? (
                 <>
                   <div className="flex items-center gap-2.5">
@@ -1206,7 +1206,7 @@ export default function ConsultModal({
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="inline-flex w-full items-center justify-center rounded-xl bg-blue-600 px-6 py-4 text-base font-bold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="inline-flex w-full items-center justify-center rounded-xl bg-blue-600 px-6 py-4 short:py-2.5 text-base font-bold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {submitting ? '보내는 중…' : submitLabel}
                   </button>

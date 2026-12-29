@@ -1,6 +1,9 @@
 @import 'tailwindcss';
 @import './site-fonts.css';
 
+/* 폰을 가로로 눕힌 화면(높이 500px 이하) — 창의 제목 · 버튼 줄을 얇게 해 내용 자리를 남긴다 */
+@custom-variant short (@media (max-height: 500px));
+
 @theme {
   --font-sans: 'Pretendard Variable', Pretendard, ui-sans-serif, system-ui, -apple-system,
     'Segoe UI', Roboto, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;

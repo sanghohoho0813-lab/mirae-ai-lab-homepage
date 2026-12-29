@@ -390,7 +390,7 @@ export default function PublicMenuDrawer({
             className="animate-drawer-in absolute inset-y-0 right-0 flex h-[100dvh] w-full max-w-[440px] flex-col bg-white shadow-2xl [word-break:keep-all]"
           >
             {/* 상단 헤더 (고정) */}
-            <div className="flex shrink-0 items-start justify-between border-b border-slate-100 px-5 py-4">
+            <div className="flex shrink-0 items-start justify-between border-b border-slate-100 px-5 py-4 short:py-1.5">
               <BrandLogo
                 to={logoTo}
                 onClick={(e) => goItem(e, logoTo)}
@@ -574,7 +574,7 @@ export default function PublicMenuDrawer({
             </nav>
 
             {/* 하단 CTA (고정 + safe-area) */}
-            <div className="shrink-0 border-t border-slate-100 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            <div className="shrink-0 border-t border-slate-100 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] short:hidden">
               <Link
                 to={config.cta.to}
                 onClick={(e) => goItem(e, config.cta.to)}
