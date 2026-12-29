@@ -27,7 +27,7 @@ const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers
 
 const b = await launch()
 async function open({ W = 1280, signedIn = false, block = false, expired = false, down = false, admin = false } = {}) {
-  const ctx = await b.newContext({ viewport: { width: W, height: 860 }, locale: 'ko-KR', reducedMotion: 'reduce' })
+  const ctx = await b.newContext({ viewport: { width: W, height: 860 }, isMobile: W < 700, hasTouch: W < 700, locale: 'ko-KR', reducedMotion: 'reduce' })
   const calls = [], libs = [], errs = [], flags = { block, down }, me = admin ? { ...PROFILE, role: 'admin' } : PROFILE
   await ctx.route('**/api/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(/\/api\/admin\/business-leads/.test(r.request().url()) ? LEADS : { ok: true }) }))
   await ctx.route(`${AUTH}/**`, (r) => {
@@ -108,6 +108,9 @@ const cases = {
     const card = s.p.getByRole('listitem').getByRole('button', { name: /예시정밀/ })
     const box = await card.boundingBox().catch(() => null)
     t('첫 화면에서 신청이 바로 보인다(카드)', !!box && box.y + box.height < 500, JSON.stringify(box))
+    await s.p.getByRole('button', { name: '조건 고르기' }).click()
+    const small = await s.p.locator('main').locator('input, select').evaluateAll((l) => l.filter((e) => e.offsetWidth && parseFloat(getComputedStyle(e).fontSize) < 16).length)
+    t('칸을 눌러도 아이폰이 화면을 확대하지 않는다(글씨 16px 이상)', small === 0, `작은 칸 ${small}개`)
     t('목록에서는 전화번호를 가린다', !(await s.p.locator('main').innerText()).includes('1234-5678'))
     await card.click()
     t('누르면 전화 걸기 링크가 있는 상세가 열린다', await s.p.getByRole('dialog').locator('a[href="tel:01012345678"]').waitFor({ timeout: 4000 }).then(() => true, () => false))

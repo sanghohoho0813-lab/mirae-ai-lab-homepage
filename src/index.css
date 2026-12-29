@@ -457,3 +457,8 @@
 @media (prefers-reduced-motion: reduce) {
   .card-float, .card-dots, .card-comet, .card-comet-slow, .card-twinkle, .card-spin { animation: none; }
 }
+
+/* 아이폰은 글씨가 16px 보다 작은 칸을 누르면 화면을 확대해 버린다 — 손으로 쓰는 기기에서는 작은 글씨 칸도 16px 로 */
+@media (pointer: coarse) {
+  :is(input, textarea, select):is(.text-xs, .text-sm, .text-\[13px\], .text-\[14px\], .text-\[15px\]) { font-size: 16px; }
+}

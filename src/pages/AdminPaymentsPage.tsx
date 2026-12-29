@@ -145,7 +145,7 @@ export default function AdminPaymentsPage() {
             아래 통계는 <span className={summary.environment === 'live' ? 'text-emerald-600' : 'text-amber-600'}>{summary.environment === 'live' ? '실결제(live)' : '테스트(test)'}</span> 주문만 집계합니다. 전액취소·금액불일치 건은 매출에 포함되지 않습니다.
           </p>
         )}
-        <div className="grid gap-3 sm:grid-cols-5">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5 sm:gap-3">
           {[
             { label: '오늘 결제금액', value: summary ? won(summary.todayAmount) : '—' },
             { label: '이번 달 결제금액', value: summary ? won(summary.monthAmount) : '—' },
@@ -153,7 +153,7 @@ export default function AdminPaymentsPage() {
             { label: '결제 확인 필요', value: summary ? `${summary.needsReview}건` : '—', warn: (summary?.needsReview ?? 0) > 0 },
             { label: '취소·부분취소', value: summary ? `${summary.cancelledCount}건` : '—' },
           ].map((c) => (
-            <div key={c.label} className={`rounded-2xl border bg-white p-4 ${c.warn ? 'border-orange-300 bg-orange-50' : 'border-slate-200'}`}>
+            <div key={c.label} className={`rounded-2xl border bg-white p-4 last:col-span-2 sm:last:col-span-1 ${c.warn ? 'border-orange-300 bg-orange-50' : 'border-slate-200'}`}>
               <p className="text-xs font-black text-slate-400">{c.label}</p>
               <p className={`mt-1 text-xl font-black tabular-nums ${c.warn ? 'text-orange-700' : 'text-slate-900'}`}>{c.value}</p>
             </div>
@@ -230,9 +230,9 @@ export default function AdminPaymentsPage() {
             <option value="live">실결제만</option>
             <option value="test">테스트만</option>
           </select>
-          <input type="date" value={fFrom} onChange={(e) => setFFrom(e.target.value)} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
+          <input type="date" aria-label="이 날짜부터" value={fFrom} onChange={(e) => setFFrom(e.target.value)} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
           <span className="text-slate-400">~</span>
-          <input type="date" value={fTo} onChange={(e) => setFTo(e.target.value)} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
+          <input type="date" aria-label="이 날짜까지" value={fTo} onChange={(e) => setFTo(e.target.value)} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
           <input
             type="search" value={search} onChange={(e) => setSearch(e.target.value)}
             placeholder="회사명·구매자·주문번호 검색"

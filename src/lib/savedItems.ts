@@ -5,12 +5,14 @@ import { useMemo, useSyncExternalStore } from 'react'
 const LIKES_KEY = 'mirae:likes:v1'
 const CART_KEY = 'mirae:cart:v1'
 const EVENT = 'mirae:saved-changed'
+/** 저장소를 막아 둔 브라우저(쿠키 차단)용 — 담기를 눌러도 반응이 없던 것을, 이 화면을 보는 동안은 기억하게 */
+const memory: Record<string, string> = {}
 
 function rawOf(key: string): string {
   try {
     return localStorage.getItem(key) ?? ''
   } catch {
-    return ''
+    return memory[key] ?? ''
   }
 }
 
@@ -28,7 +30,7 @@ function write(key: string, slugs: string[]) {
   try {
     localStorage.setItem(key, JSON.stringify(slugs))
   } catch {
-    /* storage 불가 환경은 조용히 무시 */
+    memory[key] = JSON.stringify(slugs)
   }
   window.dispatchEvent(new CustomEvent(EVENT))
 }
