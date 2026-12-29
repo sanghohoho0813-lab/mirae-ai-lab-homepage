@@ -733,8 +733,8 @@ export type BannerAccent = 'blue' | 'sky' | 'indigo' | 'cyan' | 'slate'
 export const packageBanner: Record<string, { title: string; subtitle: string; accent: BannerAccent }> = {
   'funding-consulting': { title: '정책자금 컨설팅', subtitle: '운전자금·시설자금 가능성 진단', accent: 'blue' },
   'employment-subsidy': { title: '고용지원금 패키지', subtitle: '신청부터 사후관리까지', accent: 'sky' },
-  'venture-innovation': { title: '벤처인증 · 혁신성장형', subtitle: '기술성·성장성 중심 준비', accent: 'indigo' },
-  'venture-investment': { title: '벤처인증 · 투자유형', subtitle: '절세 전략으로 많이 활용', accent: 'indigo' },
+  'venture-innovation': { title: '벤처기업확인 · 혁신성장형', subtitle: '기술성·성장성 중심 준비', accent: 'indigo' },
+  'venture-investment': { title: '벤처기업확인 · 투자유형', subtitle: '절세 전략으로 많이 활용', accent: 'indigo' },
   'responsive-homepage': { title: '반응형 홈페이지', subtitle: '24시간 일하는 온라인 영업사원', accent: 'cyan' },
   'ai-ax-system': { title: 'AI 업무 자동화 프로그램', subtitle: '반복업무 자동화 · 상담 후 최종 견적', accent: 'cyan' },
   'ax-full-package': { title: 'AX 풀 패키지', subtitle: '회사의 모든 것, PC·폰에서 한눈에', accent: 'cyan' },

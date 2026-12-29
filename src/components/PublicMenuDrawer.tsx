@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useHere } from '../lib/prerendered'
 import { loadHistory } from '../lib/businessDiagnosisStorage'
 import { getCart, getLikes } from '../lib/savedItems'
 import { useAuth } from '../lib/auth'
@@ -212,6 +213,7 @@ export default function PublicMenuDrawer({
   const [historyCount, setHistoryCount] = useState(0)
   const [savedCount, setSavedCount] = useState(0)
   const location = useLocation()
+  const here = useHere()
   const navigate = useNavigate()
   const panelRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -557,7 +559,7 @@ export default function PublicMenuDrawer({
                 </div>
               ) : (
                 <div className="mt-4 grid grid-cols-2 gap-2">
-                  <Link to={loginPathWithNext(location.pathname + location.search)} onClick={(e) => goItem(e, loginPathWithNext(location.pathname + location.search))} className="flex min-h-11 items-center justify-center rounded-xl border border-slate-300 px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50">로그인</Link>
+                  <Link to={loginPathWithNext(here)} onClick={(e) => goItem(e, loginPathWithNext(here))} className="flex min-h-11 items-center justify-center rounded-xl border border-slate-300 px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50">로그인</Link>
                   <Link to="/signup" onClick={(e) => goItem(e, '/signup')} className="flex min-h-11 items-center justify-center rounded-xl bg-slate-900 px-4 py-3 text-sm font-bold text-white hover:bg-slate-700">회원가입</Link>
                 </div>
               )}

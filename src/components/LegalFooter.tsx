@@ -6,6 +6,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import BrandLogo from './BrandLogo'
 import { businessInfo, consultLinks, legalLinks } from '../config/businessInfo'
+import { useClientValue } from '../lib/prerendered'
 
 const serviceLinks = [
   { to: '/business-services/venture-mvp', label: '2주 기술사업 빌드' },
@@ -25,7 +26,8 @@ export default function LegalFooter({
 }) {
   const dark = tone === 'dark'
   const b = businessInfo
-  const year = new Date().getFullYear()
+  // 해가 바뀐 뒤에도 미리 그린 화면과 어긋나지 않게 이어받은 뒤에 맞춘다
+  const year = useClientValue(() => new Date().getFullYear(), __BUILD_YEAR__)
 
   const infoRows: string[] = [
     `상호 ${b.companyName} (${b.brandName})`,

@@ -10,26 +10,22 @@
 //   · 움직임 줄이기(prefers-reduced-motion)를 켠 분께는 저절로 흐르지 않는다(넘겨 보기 · 확대는 그대로).
 //   · PC(1024px 이상)는 따로(대표님 방향 2026-12-07 'PC에 맞게'): 겹치지 않고 같은 크기로 간격을 두고 나란히 흐른다.
 //     화면 끝에서 끝까지 퍼지지 않게 가운데 폭(최대 1400px) 안에 담고, ‹ › 버튼은 그 바깥 여백에 둔다.
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useClientValue } from '../../lib/prerendered'
 
 export function usePrefersReducedMotion() {
-  const [reduce] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
-  return reduce
+  return useClientValue(() => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, false)
 }
 
 const DESK_Q = '(min-width: 1024px)'
+const onDeskChange = (notify: () => void) => {
+  const mq = window.matchMedia?.(DESK_Q)
+  mq?.addEventListener?.('change', notify)
+  return () => mq?.removeEventListener?.('change', notify)
+}
 /** PC 폭인지 — 창 크기를 바꾸면 따라 바뀐다 */
 export function useDesk() {
-  const [desk, setDesk] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(DESK_Q).matches)
-  useEffect(() => {
-    const mq = window.matchMedia?.(DESK_Q)
-    if (!mq) return
-    const on = () => setDesk(mq.matches)
-    on()
-    mq.addEventListener?.('change', on)
-    return () => mq.removeEventListener?.('change', on)
-  }, [])
-  return desk
+  return useSyncExternalStore(onDeskChange, () => !!window.matchMedia?.(DESK_Q).matches, () => false)
 }
 
 /** PC: 카드 사이 간격(px) */

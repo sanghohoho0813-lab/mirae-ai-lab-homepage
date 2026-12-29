@@ -21,6 +21,7 @@ import { CONSULT_INTEREST_AREAS } from '../lib/consultApi'
 import { captureUtmOnce, clearSession, loadSession, newSession, saveResultToHistory, saveSession } from '../lib/businessDiagnosisStorage'
 import { AX_START_PATH, BUSINESS_CHOOSER_PATH, VENTURE_MVP_PATH } from '../lib/businessRoutes'
 import { syncInterestFromUrl } from '../lib/interestTrack'
+import { useHydrated } from '../lib/prerendered'
 import type { AxFitReport, DiagnosisSession, InlineFeedback, LeadFormData } from '../types/businessDiagnosis'
 
 type Screen = 'start' | 'question' | 'report' | 'gate'
@@ -56,7 +57,10 @@ export default function BusinessDiagnosisPage() {
   const [homeConfirm, setHomeConfirm] = useState(false)
 
   // 유입 트랙 — 주소의 ?interest= 를 우선 적용해 기억한다. "홈으로" 는 온 트랙으로 되돌려 보낸다.
-  const [track] = useState(() => syncInterestFromUrl(window.location.search))
+  const [storedTrack] = useState(() => (typeof window === 'undefined' ? null : syncInterestFromUrl(window.location.search)))
+  // 미리 그린 화면은 '처음 온 사람' 상태 — 기억해 둔 트랙 · 이어하기는 이어받은 뒤에 반영한다
+  const hydrated = useHydrated()
+  const track = hydrated ? storedTrack : null
   const backHref = track === 'venture-mvp' ? VENTURE_MVP_PATH : track === 'ax' ? AX_START_PATH : BUSINESS_CHOOSER_PATH
 
   // 결과 화면 폰 하단 고정 CTA — 결과가 길어(약 4천px) 상담 버튼이 맨 아래에만 있으면 읽는 동안 행동할 곳이 없다.
@@ -253,7 +257,7 @@ export default function BusinessDiagnosisPage() {
   // (예: 신청 폼에서 결과를 다시 보려다 이탈) 돌아와도 결과 대신 시작 화면이 뜬다.
   // 시작 화면이 아닐 땐 기록을 하나 쌓아 두고, 뒤로가기가 오면 진단 안에서 한 단계 되돌린다.
   //   질문 → 이전 질문(첫 질문이면 시작 화면) · 신청 폼 → 결과 · 접수 완료 알림 → 닫기 · 결과·시작 → 진단 밖으로
-  const pagePathRef = useRef(window.location.pathname)
+  const pagePathRef = useRef(typeof window === 'undefined' ? '' : window.location.pathname)
   const leavingRef = useRef(false)
   const isDiagEntry = () => Boolean((window.history.state as { miraeDiag?: boolean } | null)?.miraeDiag)
   const armBack = () => {
@@ -408,7 +412,7 @@ export default function BusinessDiagnosisPage() {
       )}
 
       <main className="flex flex-1 flex-col">
-        {screen === 'start' && <DiagnosisStart hasSaved={hasSaved} onStart={handleStart} onResume={handleResume} />}
+        {screen === 'start' && <DiagnosisStart hasSaved={hydrated && hasSaved} onStart={handleStart} onResume={handleResume} />}
 
         {screen === 'question' && current && (
           <>

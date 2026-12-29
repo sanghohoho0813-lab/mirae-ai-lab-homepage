@@ -12,6 +12,7 @@
 // 동작은 history.back()/forward() 그대로라, 각 페이지의 뒤로가기 처리(진단 화면 등)와 폰 뒤로가기가 똑같이 움직인다.
 import { useEffect, useLayoutEffect, useReducer, useState } from 'react'
 import { useLocation } from 'react-router-dom'
+import { useHydrated } from '../lib/prerendered'
 
 const POS = '__miraePos'
 const MAX_KEY = 'miraeNavMax'
@@ -132,7 +133,9 @@ function useNavState() {
       listeners.delete(rerender)
     }
   }, [])
-  const pos = typeof window !== 'undefined' ? (posOf(window.history.state) ?? 0) : 0
+  // 미리 그린 화면을 이어받는 첫 순간에는 갈 곳이 없는 상태로 맞춘다
+  if (!useHydrated()) return { canBack: false, canForward: false }
+  const pos = posOf(window.history.state) ?? 0
   return { canBack: pos > 0, canForward: pos < max }
 }
 

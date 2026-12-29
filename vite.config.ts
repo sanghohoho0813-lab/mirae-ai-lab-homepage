@@ -1,10 +1,11 @@
-import { defineConfig, type Plugin } from 'vite'
+import { build, defineConfig, type Plugin, type ResolvedConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { execSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { PREVIEW_METAS } from './src/data/previewMetas'
 
 // 빌드 메타데이터(배포 커밋 확인용) — HTML dataset 에 주입
@@ -19,11 +20,21 @@ const BUILD_COMMIT = process.env.VERCEL_GIT_COMMIT_SHA || git('git rev-parse --s
 const BUILD_BRANCH = process.env.VERCEL_GIT_COMMIT_REF || git('git rev-parse --abbrev-ref HEAD', 'unknown')
 const BUILD_TIME = new Date().toISOString()
 
-// 주소마다 제목 · 설명이 다른 HTML — 카톡 · 문자 미리보기와 검색 로봇은 자바스크립트를 실행하지 않는다.
-// dist/index.html 을 복사해 <title> · description · og(제목 · 설명 · 그림)만 바꾼 dist/<주소>/index.html 을 만든다.
-// Vercel 은 실제 파일이 있으면 rewrites 보다 먼저 내주고, 목록에 없는 주소는 지금처럼 index.html 로 간다.
+const DEFINE = {
+  __BUILD_COMMIT__: JSON.stringify(BUILD_COMMIT),
+  __BUILD_BRANCH__: JSON.stringify(BUILD_BRANCH),
+  __BUILD_TIME__: JSON.stringify(BUILD_TIME),
+  __BUILD_YEAR__: String(new Date().getFullYear()),
+}
+
+// 공개 페이지마다 제목 · 설명 · 미리보기 그림 · 본문이 든 HTML 을 만든다 — 카톡 · 문자 미리보기와 네이버 같은 검색 로봇은
+// 자바스크립트를 실행하지 않아서, 이게 없으면 빈 화면으로 읽는다. 사람에게도 코드가 다 오기 전에 글이 먼저 보인다.
+//   dist/<주소>/index.html  미리 그린 페이지(목록: src/data/previewMetas.ts) — Vercel 은 실제 파일이 있으면 rewrites 보다 먼저 내준다
+//   dist/app.html           그 밖의 모든 주소(로그인 · 마이페이지 · 관리자 …)가 쓰는 빈 껍데기 — vercel.json 의 rewrites 가 여기로 보낸다
+// 본문은 src/entry-prerender.tsx 를 Node 용으로 한 번 더 빌드해 그린다. 브라우저에서는 main.tsx 가 그 화면을 이어받는다.
 function routeHtml(): Plugin {
-  let out = 'dist'
+  let config: ResolvedConfig
+  const chunks: Record<string, { file: string; imports: string[]; css: string[] }> = {}
   const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
   const swap = (html: string, re: RegExp, to: string) => {
     if (!re.test(html)) throw new Error(`routeHtml: index.html 에서 ${re} 를 찾지 못했습니다`)
@@ -33,23 +44,58 @@ function routeHtml(): Plugin {
     name: 'route-html',
     apply: 'build',
     configResolved(c) {
-      out = resolve(c.root, c.build.outDir)
+      config = c
     },
-    closeBundle() {
+    writeBundle(_, bundle) {
+      for (const c of Object.values(bundle))
+        if (c.type === 'chunk') chunks[c.isDynamicEntry ? c.name : c.fileName] = { file: c.fileName, imports: c.imports, css: [...(c.viteMetadata?.importedCss ?? [])] }
+    },
+    async closeBundle() {
+      const out = resolve(config.root, config.build.outDir)
       const base = readFileSync(join(out, 'index.html'), 'utf8')
+      writeFileSync(join(out, 'app.html'), base)
+
+      const ssr = resolve(config.root, 'node_modules/.cache/prerender')
+      await build({
+        root: config.root,
+        configFile: false,
+        mode: config.mode,
+        logLevel: 'warn',
+        plugins: [react()],
+        define: DEFINE,
+        publicDir: false,
+        build: { ssr: 'src/entry-prerender.tsx', outDir: ssr, emptyOutDir: true, rollupOptions: { output: { entryFileNames: 'entry.mjs', inlineDynamicImports: true } } },
+      })
+      const { render } = (await import(`${pathToFileURL(join(ssr, 'entry.mjs')).href}?t=${Date.now()}`)) as { render: (path: string, title: string) => Promise<{ html: string; page: string; jsonLd: string }> }
+
       for (const { path, title, desc, image, alt } of PREVIEW_METAS) {
         const [t, d, url] = [esc(title), esc(desc), `https://miraeailab.com${path}`]
         let h = swap(base, /<title>[^<]*<\/title>/, `<title>${t}</title>`)
         h = swap(h, /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/, `<meta name="description" content="${d}" />`)
         h = swap(h, /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/, `<meta property="og:title" content="${t}" />\n    <meta property="og:url" content="${url}" />`)
         h = swap(h, /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/, `<meta property="og:description" content="${d}" />`)
-        h = swap(h, /<\/head>/, `  <link rel="canonical" href="${url}" />\n  </head>`)
         if (image) {
           // 그림이 바뀌면 ?v= 도 바뀐다 — 카톡이 주소로 기억해 둔 옛 그림을 쓰지 않게. 파일이 없으면 여기서 빌드가 멈춘다
           const v = createHash('sha256').update(new Uint8Array(readFileSync(join(out, image)))).digest('hex').slice(0, 8)
           h = swap(h, /<meta property="og:image" content="[^"]*" \/>/, `<meta property="og:image" content="https://miraeailab.com${image}?v=${v}" />`)
           h = swap(h, /<meta property="og:image:alt" content="[^"]*" \/>/, `<meta property="og:image:alt" content="${esc(alt ?? title)}" />`)
         }
+
+        const { html, page, jsonLd } = await render(path, title)
+        // 첫 화면 그림을 미리 받으라는 줄은 React 가 본문 맨 앞에 붙여 준다 → <head> 로 옮긴다
+        const hints = html.match(/^(?:<link [^>]*>)+/)?.[0] ?? ''
+        const chunk = chunks[page]
+        if (!chunk) throw new Error(`routeHtml: ${path} 의 화면 코드(${page})를 찾지 못했습니다`)
+        const head = [
+          `<link rel="canonical" href="${url}" />`,
+          ...chunk.css.map((f) => `<link rel="stylesheet" crossorigin href="/${f}">`),
+          // 이 화면의 코드를 첫 코드와 나란히 받는다(순서대로 받으면 그만큼 늦게 눌린다)
+          ...[chunk.file, ...chunk.imports].filter((f) => !base.includes(`/${f}"`)).map((f) => `<link rel="modulepreload" crossorigin href="/${f}">`),
+          hints,
+          `<script type="application/ld+json">${jsonLd}</script>`,
+        ]
+        h = swap(h, /<\/head>/, `  ${head.filter(Boolean).join('\n    ')}\n  </head>`)
+        h = swap(h, /<div id="root"><\/div>/, `<div id="root" data-page="${path}">${html.slice(hints.length)}</div>\n    ${EARLY_TAP}`)
         const file = join(out, path, 'index.html')
         mkdirSync(dirname(file), { recursive: true })
         writeFileSync(file, h)
@@ -58,12 +104,12 @@ function routeHtml(): Plugin {
   }
 }
 
+// 코드가 다 오기 전에 버튼을 누르면 기억해 두었다가 이어받은 뒤 눌러 준다(src/lib/prerendered.ts 의 replayEarlyTap)
+const EARLY_TAP =
+  "<script>!function(r){function f(e){var b=e.target.closest&&e.target.closest('button');if(b)window.__tap=b}r.addEventListener('click',f,!0);window.__tapOff=function(){r.removeEventListener('click',f,!0)}}(document.getElementById('root'))</script>"
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss(), routeHtml()],
-  define: {
-    __BUILD_COMMIT__: JSON.stringify(BUILD_COMMIT),
-    __BUILD_BRANCH__: JSON.stringify(BUILD_BRANCH),
-    __BUILD_TIME__: JSON.stringify(BUILD_TIME),
-  },
+  define: DEFINE,
 })

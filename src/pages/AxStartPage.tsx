@@ -23,6 +23,7 @@ import { rememberInterest, withInterest } from '../lib/interestTrack'
 import { usePageMeta } from '../lib/pageMeta'
 import { AX_START_META } from '../data/routeMeta'
 import { useConsult } from '../lib/useConsult'
+import { useClientValue } from '../lib/prerendered'
 
 // AX 진입 페이지 (/business-services/ax-start) — 예전 /business-services 홈을 그대로 옮겨 보존한 화면.
 // /business-services 는 이제 AX 도입 / 기술사업·MVP 를 고르는 2-Track 선택 페이지이고,
@@ -49,7 +50,7 @@ const AX_DIAG_HREF = withInterest('/business-diagnosis', 'ax')
 const SHOW_STORY = false
 
 export default function AxStartPage() {
-  const [historyCount] = useState(() => loadHistory().length)
+  const historyCount = useClientValue(() => loadHistory().length, 0)
   const [atEnd, setAtEnd] = useState(false)
   const bridgeRef = useRef<HTMLDivElement>(null)
   const location = useLocation()

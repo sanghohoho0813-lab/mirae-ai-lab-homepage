@@ -7,6 +7,7 @@ export type RouteMeta = { path: string; title: string; desc: string }
 
 /** index.html 에 적힌 기본값(홈 포함 나머지 모든 주소) */
 export const DEFAULT_META = {
+  path: '/',
   title: '미래AI랩 | 경영컨설턴트가 설계하는 30인 미만 중소기업 맞춤형 AX',
   desc: '사업과 실제 업무를 먼저 분석하고, ERP·엑셀·카톡 사이에 남아 있는 회사 고유의 업무를 AI와 전용 시스템으로 연결합니다. 운영효율·매출성장·기업자산화를 만드는 30인 미만 중소기업 맞춤형 AX 설계·구축.',
 }
@@ -63,3 +64,11 @@ export const CATALOG_META: RouteMeta = {
   title: '컨설팅 상품 전체 | 미래 AI 랩',
   desc: '정책자금·고용지원금, 벤처기업확인·연구소·ISO·메인비즈, 홈페이지·업무자동화, 법인 컨설팅까지 미래AI랩의 상품을 한곳에서 볼 수 있어요.',
 }
+
+/** 약관 · 정책 — 제목은 LegalPageLayout 이 화면에서 붙이는 것과 같다 */
+export const LEGAL_METAS: RouteMeta[] = [
+  { path: '/terms', title: '이용약관 | 미래 AI 랩', desc: '미래 AI 랩 서비스 이용약관입니다.' },
+  { path: '/privacy', title: '개인정보처리방침 | 미래 AI 랩', desc: '미래 AI 랩이 어떤 개인정보를 왜 모으고 얼마나 보관하는지 안내합니다.' },
+  { path: '/refund-policy', title: '환불·취소 정책 | 미래 AI 랩', desc: '미래 AI 랩 서비스의 환불과 취소 기준을 안내합니다.' },
+  { path: '/business-info', title: '사업자정보 | 미래 AI 랩', desc: '미래 AI 랩을 운영하는 사업자의 정보와 연락처입니다.' },
+]

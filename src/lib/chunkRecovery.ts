@@ -6,7 +6,7 @@
 //
 // 대응: 한 번만 새로고침해 새 index.html(= 새 파일 이름)을 받게 한다.
 // 30초 안에 또 실패하면 새로고침하지 않고 에러 화면(직접 새로고침 버튼)으로 넘긴다 — 무한 새로고침 방지.
-import { lazy, type ComponentType } from 'react'
+import { createElement, lazy, useState, type ComponentProps, type ComponentType } from 'react'
 
 const KEY = 'miraeChunkReloadAt'
 const WINDOW_MS = 30_000
@@ -29,15 +29,18 @@ export function reloadOnce(): boolean {
   return true
 }
 
-/** React.lazy 와 같지만, 배포 직후 파일 이름이 바뀌어 못 받으면 한 번 새로고침한다 */
+/** React.lazy 와 같지만, 배포 직후 파일 이름이 바뀌어 못 받으면 한 번 새로고침한다.
+ *  preload() 로 미리 받아 두면 기다림 없이 바로 그린다 — 빌드 때 미리 그리기 · 그 화면을 이어받기에 쓴다 */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function lazyPage<T extends ComponentType<any>>(factory: () => Promise<{ default: T }>) {
-  return lazy(async () => {
+  let ready: T | null = null
+  const load = async (): Promise<{ default: T }> => {
     try {
       const mod = await factory()
       // main.tsx 의 vite:preloadError 처리기가 새로고침을 시작하며 오류를 삼키면 빈 값이 넘어온다.
       // 그대로 넘기면 React 가 오류를 내 에러 화면이 잠깐 번쩍이므로, 새로고침될 때까지 아무것도 그리지 않는다.
       if (!mod || !('default' in mod)) return await new Promise<{ default: T }>(() => {})
+      ready = mod.default
       return mod
     } catch (e) {
       if (isChunkLoadError(e) && reloadOnce()) {
@@ -46,5 +49,12 @@ export function lazyPage<T extends ComponentType<any>>(factory: () => Promise<{ 
       }
       throw e
     }
-  })
+  }
+  const Lazy = lazy(load)
+  function Page(props: ComponentProps<T>) {
+    // 한 번 그린 뒤에는 바꾸지 않는다(바꾸면 화면이 처음부터 다시 만들어진다)
+    const [Target] = useState<ComponentType<ComponentProps<T>>>(() => (ready ?? Lazy) as ComponentType<ComponentProps<T>>)
+    return createElement(Target, props)
+  }
+  return Object.assign(Page, { preload: load })
 }

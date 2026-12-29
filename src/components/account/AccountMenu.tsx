@@ -3,6 +3,7 @@
 // 드롭다운은 외부 클릭·ESC·라우트 이동 시 닫힌다.
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useHere } from '../../lib/prerendered'
 import { useAuth } from '../../lib/auth'
 import { accountEmail, displayName, memberTypeLabel, resolveAvatarUrl } from '../../lib/accountDisplay'
 import { loginPathWithNext } from '../../lib/authRouting'
@@ -21,6 +22,7 @@ export default function AccountMenu({ className = '', tone = 'light' }: { classN
   const { user, profile, roles, memberType, needsOnboarding, isAdmin, signOut } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
+  const here = useHere()
   const [open, setOpen] = useState(false)
   const wrapRef = useRef<HTMLDivElement>(null)
   const menuId = useId()
@@ -47,7 +49,7 @@ export default function AccountMenu({ className = '', tone = 'light' }: { classN
 
   // ── 로그아웃 상태 ──
   if (!user) {
-    const next = loginPathWithNext(location.pathname + location.search)
+    const next = loginPathWithNext(here)
     return (
       <div className={`flex items-center gap-2 ${className}`}>
         <Link

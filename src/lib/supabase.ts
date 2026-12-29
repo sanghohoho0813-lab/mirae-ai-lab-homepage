@@ -8,7 +8,7 @@ const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
 
 export const isSupabaseConfigured = Boolean(url && anonKey)
 
-export const supabase: SupabaseClient | null = isSupabaseConfigured
+export const supabase: SupabaseClient | null = isSupabaseConfigured && typeof window !== 'undefined' // 빌드 때 미리 그리기에서는 만들지 않는다
   ? createClient(url as string, anonKey as string, {
       // PKCE — OAuth(구글·카카오) code 교환 방식. /auth/callback 에서 세션이 확립됩니다.
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' },

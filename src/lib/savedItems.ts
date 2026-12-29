@@ -1,14 +1,22 @@
 // 찜(좋아요)·장바구니 — localStorage 기반 (비회원 포함 즉시 사용, 서버 불필요).
 // 상품 식별은 slug. 변경 시 커스텀 이벤트로 모든 구독 컴포넌트 동기화.
-import { useEffect, useState } from 'react'
+import { useMemo, useSyncExternalStore } from 'react'
 
 const LIKES_KEY = 'mirae:likes:v1'
 const CART_KEY = 'mirae:cart:v1'
 const EVENT = 'mirae:saved-changed'
 
+function rawOf(key: string): string {
+  try {
+    return localStorage.getItem(key) ?? ''
+  } catch {
+    return ''
+  }
+}
+
 function read(key: string): string[] {
   try {
-    const raw = localStorage.getItem(key)
+    const raw = rawOf(key)
     const v = raw ? JSON.parse(raw) : []
     return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []
   } catch {
@@ -45,15 +53,17 @@ export function toggleCart(slug: string): boolean {
 
 /** 찜·장바구니 실시간 구독 훅 */
 export function useSavedItems(): { likes: string[]; cart: string[] } {
-  const [state, setState] = useState(() => ({ likes: getLikes(), cart: getCart() }))
-  useEffect(() => {
-    const sync = () => setState({ likes: getLikes(), cart: getCart() })
-    window.addEventListener(EVENT, sync)
-    window.addEventListener('storage', sync)
-    return () => {
-      window.removeEventListener(EVENT, sync)
-      window.removeEventListener('storage', sync)
-    }
-  }, [])
-  return state
+  // 저장된 글 그대로를 비교 값으로 쓴다(바뀐 게 없으면 다시 그리지 않게). 빌드 때 미리 그릴 때는 빈 목록
+  const raw = useSyncExternalStore(subscribe, () => `${rawOf(LIKES_KEY)}\n${rawOf(CART_KEY)}`, () => '\n')
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  return useMemo(() => (raw === '\n' ? { likes: [], cart: [] } : { likes: getLikes(), cart: getCart() }), [raw])
+}
+
+function subscribe(notify: () => void) {
+  window.addEventListener(EVENT, notify)
+  window.addEventListener('storage', notify)
+  return () => {
+    window.removeEventListener(EVENT, notify)
+    window.removeEventListener('storage', notify)
+  }
 }

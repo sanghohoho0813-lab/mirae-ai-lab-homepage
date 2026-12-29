@@ -8,7 +8,9 @@ import {
   CASE_MEDWASTE_META,
   CATALOG_META,
   CONSULTANTS_META,
+  DEFAULT_META,
   DIAGNOSIS_META,
+  LEGAL_METAS,
   SERVICES_META,
   STORIES_META,
   VENTURE_META,
@@ -19,6 +21,7 @@ import { SAMPLES_META } from './samplesMeta'
 export type PreviewMeta = RouteMeta & { image?: string; alt?: string }
 
 export const PREVIEW_METAS: PreviewMeta[] = [
+  DEFAULT_META,
   { ...SERVICES_META, image: '/og/services.jpg', alt: '본업을 넓힐 새 사업을 만들어 드립니다 — 미래AI랩' },
   { ...AX_START_META, image: '/og/ax-start.jpg', alt: '경쟁력 있는 회사로 만드는 Full AX 구축 — 미래AI랩' },
   { ...VENTURE_META, image: '/og/venture-mvp.jpg', alt: '아이디어는 작동하는 웹앱, 회사는 벤처기업 — 미래AI랩' },
@@ -37,4 +40,5 @@ export const PREVIEW_METAS: PreviewMeta[] = [
   })),
   // funding-consulting 은 Full AX 구축으로 보내는 주소라 뺀다
   ...businessPackages.filter((p) => p.slug !== 'funding-consulting').map(packageMeta),
+  ...LEGAL_METAS,
 ]

@@ -17,6 +17,7 @@ import { CONSULT_TOPIC_GROUPS, type ConsultContextRow } from '../lib/consultApi'
 import { businessPackages, categoryToneClass, DISCLAIMER, getPackageBySlug, packageMeta } from '../data/businessPackages'
 import { DEFAULT_META } from '../data/routeMeta'
 import { usePageMeta } from '../lib/pageMeta'
+import { useClientValue } from '../lib/prerendered'
 import { paymentsEnabled, paymentsPreparingNotice } from '../config/commerce'
 import { getDetailContent } from '../data/businessDetailContent'
 import { clearDiagnosisReturn, getDiagnosisReturn } from '../lib/diagnosisReturn'
@@ -95,7 +96,7 @@ export default function BusinessServiceDetailPage() {
   const [showBar, setShowBar] = useState(false)
   const [consultOpen, setConsultOpen] = useState(false)
   // 진단 결과에서 넘어온 경우에만 노출되는 "돌아가기" 대상 경로 (없으면 null)
-  const [diagReturn] = useState(() => getDiagnosisReturn())
+  const diagReturn = useClientValue(getDiagnosisReturn, null)
 
   const meta = pkg ? packageMeta(pkg) : { ...DEFAULT_META, path: '/business-services' }
   usePageMeta(meta.title, meta.desc, meta.path)
