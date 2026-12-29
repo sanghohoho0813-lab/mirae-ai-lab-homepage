@@ -884,7 +884,7 @@ export default function ConsultModal({
   const reviewRows: [string, string][] = ([
     ['진행방식', program],
     ['성함', name.trim()],
-    ['연락처', contact.trim()],
+    ['연락처', cleanContact(contact)],
     ['회사명', companyName.trim()],
     ['사업자 형태', bizForm],
     ['업종', company['업종'] === '기타' && industryEtc.trim() ? `기타 - ${industryEtc.trim()}` : company['업종'] || ''],
@@ -949,7 +949,7 @@ export default function ConsultModal({
   // 서버가 멈춰 있어도 상담 요청이 사라지지 않게 한다.
   const mailBody = [
     name.trim() && `성함: ${name.trim()}`,
-    contact.replace(/\D/g, '').length > 3 && `연락처: ${contact.trim()}`,
+    contact.replace(/\D/g, '').length > 3 && `연락처: ${cleanContact(contact)}`,
     companyName.trim() && `회사명: ${companyName.trim()}`,
     presetService && `신청 서비스: ${presetService}`,
     message.trim() && `문의 내용: ${message.trim()}`,
@@ -1068,7 +1068,7 @@ export default function ConsultModal({
               </div>
               <p className="mt-4 text-lg font-black text-slate-900">상담 신청이 접수됐어요</p>
               <p data-consult-done className="mt-1.5 break-keep text-[0.98rem] leading-relaxed text-slate-600">
-                남겨 주신 연락처 <b className="font-bold text-slate-900 [overflow-wrap:anywhere]">{contact.trim()}</b>
+                남겨 주신 연락처 <b className="font-bold text-slate-900 [overflow-wrap:anywhere]">{cleanContact(contact)}</b>
                 <br />
                 담당 컨설턴트가 차례로 연락드릴게요.
               </p>

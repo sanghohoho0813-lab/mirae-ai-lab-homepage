@@ -99,5 +99,22 @@ for (const [W, H] of [[390, 760], [1280, 800]]) {
     await ctx.close()
   }
 }
+{
+  h('연락처 칸에 이메일 · 대표번호')
+  const sent = []
+  const { ctx, p } = await newPage(b, 390, 760, { api: (r) => { if (r.request().url().endsWith('/api/consult')) sent.push(JSON.parse(r.request().postData() || '{}')); return r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }) } })
+  for (const [typed, want] of [['010-name@example.com', 'name@example.com'], ['1588-0000', '1588-0000']]) {
+    await go(p, '/business-services')
+    await p.locator('button:visible', { hasText: /^상담 신청/ }).first().click()
+    await p.locator(DLG).waitFor()
+    await p.fill('#consult-name', '테스트')
+    await p.fill('#consult-contact', typed)
+    await p.locator(`${DLG} input[type="checkbox"]`).last().check({ force: true })
+    await p.locator(`${DLG} button[type="submit"]`).click()
+    await p.locator('[data-consult-done]').waitFor({ timeout: 8000 }).catch(() => {})
+    ok(`${typed} → ${want} 로 접수`, sent.at(-1)?.contact === want, JSON.stringify(sent.at(-1)?.contact))
+  }
+  await ctx.close()
+}
 await b.close()
 done()

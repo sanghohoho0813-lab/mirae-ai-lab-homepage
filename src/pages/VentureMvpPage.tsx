@@ -89,7 +89,7 @@ export default function VentureMvpPage() {
               to="/"
               tagline="중소기업 기술사업 · MVP"
               imgClassName="h-8 max-w-[132px] sm:h-10 sm:max-w-[190px]"
-              taglineClassName="text-[0.64rem]! tracking-[0.08em]! sm:text-[0.7rem]! sm:tracking-[0.16em]!"
+              taglineClassName="text-[0.76rem]! tracking-[0.02em]! sm:text-[0.7rem]! sm:tracking-[0.16em]!"
             />
             <Link
               to={BUSINESS_CHOOSER_PATH}

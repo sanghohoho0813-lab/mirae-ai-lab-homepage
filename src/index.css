@@ -299,6 +299,18 @@
   opacity: 0;
   animation: hero-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
+/* 폰: 차례로 나타나길 기다리지 않게 — 첫 화면 글을 처음부터 보이게 두고 살짝만 올라온다(느린 휴대폰에서 첫 화면이 0.5초쯤 빨라진다) */
+@media (max-width: 639px) {
+  .hero-anim {
+    opacity: 1;
+    animation: hero-rise-now 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: 0s !important;
+  }
+}
+@keyframes hero-rise-now {
+  from { opacity: 0.45; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-in,

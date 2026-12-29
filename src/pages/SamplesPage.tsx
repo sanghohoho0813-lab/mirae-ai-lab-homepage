@@ -163,7 +163,7 @@ export default function SamplesPage() {
               to="/"
               tagline="샘플 모아보기"
               imgClassName="h-8 max-w-[132px] sm:h-10 sm:max-w-[190px]"
-              taglineClassName="text-[0.64rem]! tracking-[0.08em]! sm:text-[0.7rem]! sm:tracking-[0.16em]!"
+              taglineClassName="text-[0.76rem]! tracking-[0.02em]! sm:text-[0.7rem]! sm:tracking-[0.16em]!"
             />
           </div>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">

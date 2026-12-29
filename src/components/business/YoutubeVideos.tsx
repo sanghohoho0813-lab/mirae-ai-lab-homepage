@@ -35,7 +35,7 @@ export default function YoutubeVideos() {
         </div>
 
         <ul className="-mx-4 mt-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:mt-5 sm:grid sm:snap-none sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden">
-          {VIDEOS.map((v) => (
+          {VIDEOS.map((v, i) => (
             <li key={v.id} className="w-[58%] shrink-0 snap-start sm:w-auto">
               <a
                 href={`https://www.youtube.com/watch?v=${v.id}`}
@@ -48,10 +48,14 @@ export default function YoutubeVideos() {
                 <span className="relative block aspect-video overflow-hidden rounded-xl bg-[#171B20] shadow-[0_8px_18px_-10px_rgba(23,27,32,0.45)] ring-1 ring-black/5">
                   <img
                     src={`/assets/youtube/${v.id}.webp`}
+                    srcSet={`/assets/youtube/${v.id}-sm.webp 480w, /assets/youtube/${v.id}.webp 720w`}
+                    sizes="(min-width: 640px) 380px, 56vw"
                     alt=""
                     width={720}
                     height={405}
-                    loading="lazy"
+                    // 폰 첫 화면에 보이는 두 장은 바로 받는다(기다렸다 받으면 첫 화면이 그만큼 늦게 완성된다)
+                    loading={i < 2 ? 'eager' : 'lazy'}
+                    fetchPriority={i === 0 ? 'high' : undefined}
                     decoding="async"
                     className="block h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                   />
