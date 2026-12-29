@@ -32,6 +32,26 @@ function escapeHtml(v: string): string {
   return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
 
+/** 메일 속 전화번호를 누르면 바로 전화가 걸리게 — 이미 escapeHtml 을 거친 글에만 쓴다 */
+function linkPhones(html: string): string {
+  return html.replace(/(?<![\d-])0\d{1,2}[- ]?\d{3,4}[- ]?\d{4}(?![\d-])/g, (n) => `<a href="tel:${n.replace(/\D/g, '')}" style="color:#1d4ed8;font-weight:700">${n}</a>`)
+}
+
+/** 알림 메일 보내기 — 잠깐의 통신 오류로 놓치지 않게 실패하면 한 번 더. 같은 열쇠(key)라 두 번 도착하지는 않는다 */
+async function sendWithRetry(resend: any, mail: unknown, key: string): Promise<{ data?: { id?: string } | null; error?: unknown }> {
+  const once = async () => {
+    try {
+      return await resend.emails.send(mail, { idempotencyKey: key })
+    } catch (error) {
+      return { error }
+    }
+  }
+  const first = await once()
+  if (!first.error) return first
+  await new Promise((r) => setTimeout(r, 1200))
+  return once()
+}
+
 // ── 관심 분야 목차 ────────────────────────────────────────
 // 화면(src/lib/consultApi.ts CONSULT_INTEREST_GROUPS)과 같은 순서·묶음으로 메일에도 박스로 보여준다.
 // ⚠️ 이 파일은 외부 helper 를 import 하지 않는 규칙이라 목록을 여기에 한 벌 더 둔다. 화면 쪽을 고치면 여기도 같이 고칠 것.
@@ -195,7 +215,7 @@ async function sendDiagnosisEmail(p: {
   const kv: Array<[string, string]> = [
     ['회사명', p.companyName],
     ['대표자명', p.repName],
-    ['연락처', p.phone],
+    ['연락처', p.phone.replace(/^(01\d)(\d{3,4})(\d{4})$/, '$1-$2-$3')],
     ['이메일', p.email || '-'],
     ...(p.businessType ? ([['사업자 유형', bizTypeLabel(p.businessType)]] as Array<[string, string]>) : []),
     ['상담 방식', p.contactMethod || '-'],
@@ -230,7 +250,7 @@ async function sendDiagnosisEmail(p: {
     .map(
       ([k, v]) => `<tr>
         <td style="padding:9px 12px;background:#f8fafc;border:1px solid #e2e8f0;font-weight:600;color:#64748b;width:88px;vertical-align:top;font-size:11.5px;line-height:1.4">${escapeHtml(k)}</td>
-        <td style="padding:9px 12px;border:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;line-height:1.55;white-space:pre-wrap">${escapeHtml(v)}</td>
+        <td style="padding:9px 12px;border:1px solid #e2e8f0;color:#0f172a;font-size:14px;font-weight:600;line-height:1.55;white-space:pre-wrap">${k === '연락처' ? linkPhones(escapeHtml(v)) : escapeHtml(v)}</td>
       </tr>`,
     )
     .join('')
@@ -299,14 +319,15 @@ async function sendDiagnosisEmail(p: {
 
   const mod: any = await import('resend')
   const resend = new mod.Resend(apiKey)
-  const { error } = await resend.emails.send({
+  const mail = {
     from,
     to: [to],
     subject: `[미래 AI 랩 AX Fit] ${p.companyName}${axGrade ? ` · ${axGrade}` : ''} · 우선순위 ${p.grade} ${p.score}점`,
     html,
     text,
     ...(p.email && p.email.includes('@') ? { replyTo: p.email } : {}),
-  })
+  }
+  const { error } = await sendWithRetry(resend, mail, `diagnosis-${globalThis.crypto.randomUUID()}`)
   if (error) throw new Error(detailOf(error))
 }
 

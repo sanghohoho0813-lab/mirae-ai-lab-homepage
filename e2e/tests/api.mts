@@ -38,6 +38,31 @@ for (const c of ['01012345678', '011-234-5678', '02-123-4567', '031-1234-5678', 
   ok(`정상 연락처(${c}) 는 통과`, r.out.debugCode === 'no_env', JSON.stringify(r))
 }
 
+console.log('\n■ 상담 알림 메일(실제로 보내지 않고 내용만 받아 본다)')
+{
+  const real = globalThis.fetch, sent: any[] = []
+  let failFirst = false
+  globalThis.fetch = (async (u: any, init: any) => {
+    if (!String(u?.url ?? u).startsWith('https://api.resend.com/')) throw new Error('뜻밖의 주소: ' + u)
+    sent.push({ ...JSON.parse(init.body), key: new Headers(init.headers).get('idempotency-key') })
+    if (failFirst && sent.length === 1) return new Response(JSON.stringify({ name: 'internal_server_error', message: '잠깐 오류', statusCode: 500 }), { status: 500 })
+    return new Response(JSON.stringify({ id: 'qa' }), { status: 200, headers: { 'content-type': 'application/json' } })
+  }) as typeof fetch
+  process.env.RESEND_API_KEY = 're_qa'
+  const form = { name: '홍길동', contact: '010-1234-5678 / a@b.com', company: '<b>예시</b>정밀', message: '첫 줄\n둘째 줄 <script>x</script>' }
+  r = await call(consult, form)
+  ok('한 통이 나가고 신청은 성공', r.status === 200 && r.out.ok === true && sent.length === 1, JSON.stringify([r, sent.length]))
+  ok('제목에 이름 · 회사, 답장은 신청자에게', /홍길동/.test(sent[0]?.subject) && JSON.stringify(sent[0]).includes('"reply_to":"a@b.com"'), JSON.stringify(sent[0])?.slice(0, 300))
+  ok('전화번호를 누르면 전화가 걸린다', sent[0]?.html.includes('href="tel:01012345678"'))
+  ok('적은 글은 코드로 실행되지 않는다', !/<script>|<b>예시/.test(sent[0]?.html ?? '<script>'))
+  sent.length = 0
+  failFirst = true
+  r = await call(consult, form)
+  ok('첫 발송이 실패하면 한 번 더 보낸다(같은 열쇠라 두 통이 되지 않게)', r.status === 200 && sent.length === 2 && !!sent[0].key && sent[0].key === sent[1].key, JSON.stringify([r, sent.map((x) => x.key)]))
+  globalThis.fetch = real
+  delete process.env.RESEND_API_KEY
+}
+
 console.log('\n■ /api/phone-verification')
 r = await call(phone, { action: 'send', phone: '01012345678' })
 ok('SMS 연동 전에는 닫혀 있음(503) · 인증번호 응답 없음', r.status === 503 && !('devCode' in r.out), JSON.stringify(r.out))

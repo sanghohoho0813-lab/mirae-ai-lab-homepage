@@ -117,6 +117,26 @@ function escapeHtml(value: string): string {
     .replace(/"/g, '&quot;')
 }
 
+/** 메일 속 전화번호를 누르면 바로 전화가 걸리게 — 이미 escapeHtml 을 거친 글에만 쓴다 */
+function linkPhones(html: string): string {
+  return html.replace(/(?<![\d-])0\d{1,2}[- ]?\d{3,4}[- ]?\d{4}(?![\d-])/g, (n) => `<a href="tel:${n.replace(/\D/g, '')}" style="color:#1d4ed8;font-weight:700">${n}</a>`)
+}
+
+/** 알림 메일 보내기 — 잠깐의 통신 오류로 놓치지 않게 실패하면 한 번 더. 같은 열쇠(key)라 두 번 도착하지는 않는다 */
+async function sendWithRetry(resend: any, mail: unknown, key: string): Promise<{ data?: { id?: string } | null; error?: unknown }> {
+  const once = async () => {
+    try {
+      return await resend.emails.send(mail, { idempotencyKey: key })
+    } catch (error) {
+      return { error }
+    }
+  }
+  const first = await once()
+  if (!first.error) return first
+  await new Promise((r) => setTimeout(r, 1200))
+  return once()
+}
+
 // ── 관심 분야 목차 ────────────────────────────────────────
 // 화면(src/lib/consultApi.ts CONSULT_INTEREST_GROUPS)과 같은 순서·묶음으로 메일에도 박스로 보여준다.
 // ⚠️ 이 파일은 외부 helper 를 import 하지 않는 규칙이라 목록을 여기에 한 벌 더 둔다. 화면 쪽을 고치면 여기도 같이 고칠 것.
@@ -335,6 +355,10 @@ async function handle(req: any, res: any) {
       (interestsText ? '\n\n' + interestsText : '') +
       '\n'
 
+    const cell = (label: string, value: string) => {
+      const safe = escapeHtml(value).replace(/\n/g, '<br/>')
+      return label === '연락처' ? linkPhones(safe) : safe
+    }
     const tableRows = rows
       .map(
         ([label, value]) => `
@@ -342,9 +366,7 @@ async function handle(req: any, res: any) {
           <td style="padding:12px 16px;background:#f8fafc;border:1px solid #e2e8f0;font-weight:600;color:#334155;width:200px;vertical-align:top;font-size:14px">${escapeHtml(
             label,
           )}</td>
-          <td style="padding:12px 16px;border:1px solid #e2e8f0;color:#0f172a;font-size:14px;line-height:1.6;white-space:pre-wrap">${escapeHtml(
-            value,
-          ).replace(/\n/g, '<br/>')}</td>
+          <td style="padding:12px 16px;border:1px solid #e2e8f0;color:#0f172a;font-size:14px;line-height:1.6;white-space:pre-wrap">${cell(label, value)}</td>
         </tr>`,
       )
       .join('')
@@ -380,7 +402,7 @@ async function handle(req: any, res: any) {
     }
 
     // 5) Resend 모듈 동적 import
-    let resend: { emails: { send: (opts: unknown) => Promise<{ data?: { id?: string }; error?: unknown }> } }
+    let resend: any
     try {
       const mod: any = await import('resend')
       resend = new mod.Resend(apiKey)
@@ -398,14 +420,15 @@ async function handle(req: any, res: any) {
 
     // 6) 발송
     const subjectTag = source ? `상담·${source}` : '상담'
-    const { data, error } = await resend.emails.send({
+    const mail = {
       from,
       to: [to],
       subject: `[${SITE_NAME} ${subjectTag}] ${name}${company ? ` · ${company}` : ''}`,
       html,
       text,
       ...(replyTo ? { replyTo } : {}),
-    })
+    }
+    const { data, error } = await sendWithRetry(resend, mail, `consult-${leadId || globalThis.crypto.randomUUID()}`)
 
     if (error) {
       console.error('[consult] resend send error:', detailOf(error))
