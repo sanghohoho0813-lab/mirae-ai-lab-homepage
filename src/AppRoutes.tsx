@@ -55,6 +55,7 @@ const RefundPolicyPage = lazyPage(() => import('./pages/legal/RefundPolicyPage')
 const BusinessInfoPage = lazyPage(() => import('./pages/legal/BusinessInfoPage'))
 const MyProjectsPage = lazyPage(() => import('./pages/MyProjectsPage'))
 const MyProjectDetailPage = lazyPage(() => import('./pages/MyProjectDetailPage'))
+const NotFoundPage = lazyPage(() => import('./pages/NotFoundPage'))
 const MyReportPage = lazyPage(() => import('./pages/MyReportPage'))
 
 // 빌드 때 미리 그려 두는 공개 페이지 — 이어받기 전에 그 화면의 코드를 먼저 받아 둔다(그동안은 미리 그린 화면이 보인다).
@@ -160,7 +161,7 @@ export default function AppRoutes() {
             <Route path="/privacy" element={<PrivacyPolicyPage />} />
             <Route path="/refund-policy" element={<RefundPolicyPage />} />
             <Route path="/business-info" element={<BusinessInfoPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
       </AuthProvider>

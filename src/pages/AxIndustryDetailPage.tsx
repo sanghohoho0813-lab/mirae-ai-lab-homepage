@@ -4,7 +4,8 @@
 //      AX 확장 예시 2개 / 예상되는 신규매출 구조 / 성과가 남으면(2차 가치) / 진행 4단계 / FAQ / 진단 CTA
 // 브랜드 정비(0차): 정책자금·벤처·특허 연결 섹션과 가격 프로그램 카드는 텍스트·단계 설명으로 교체했다.
 import { useEffect } from 'react'
-import { Link, Navigate, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
+import NotFoundPage from './NotFoundPage'
 import HeaderAccount from '../components/account/HeaderAccount'
 import KakaoFloat from '../components/KakaoFloat'
 import LegalFooter from '../components/LegalFooter'
@@ -37,7 +38,7 @@ export default function AxIndustryDetailPage() {
     window.scrollTo(0, 0)
   }, [slug])
 
-  if (!industry) return <Navigate to="/business-services" replace />
+  if (!industry) return <NotFoundPage />
 
   const others = AX_V2_INDUSTRIES.filter((i) => i.slug !== industry.slug).slice(0, 6)
 
@@ -48,10 +49,11 @@ export default function AxIndustryDetailPage() {
           <Link to="/business-services" className="flex items-center gap-1.5 text-[1.13rem] sm:text-[1.03rem] font-bold text-slate-300 transition-colors hover:text-white">
             <span aria-hidden>←</span> 미래 AI 랩
           </Link>
-          <HeaderAccount />
+          <HeaderAccount tone="dark" />
         </div>
       </header>
 
+      <main>
       {/* 1. 업종 Hero */}
       <section className={`${band} border-b border-white/10 bg-slate-900`}>
         <div className={inner}>
@@ -63,7 +65,7 @@ export default function AxIndustryDetailPage() {
           </h1>
           <p className="mt-4 max-w-2xl break-keep text-[1.26rem] leading-relaxed text-slate-300 sm:text-[1.26rem]">{industry.overview}</p>
           <div className="mt-6 flex flex-col gap-2.5 sm:max-w-lg sm:flex-row">
-            <Link to="/business-diagnosis" className="flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-blue-500 px-5 text-[1.26rem] sm:text-[1.15rem] font-black text-white transition-transform hover:-translate-y-0.5 hover:bg-blue-400">
+            <Link to="/business-diagnosis" className="flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 text-[1.26rem] sm:text-[1.15rem] font-black text-white transition-transform hover:-translate-y-0.5 hover:bg-blue-400">
               우리 회사 AX 가능성 진단
             </Link>
             <Link to={AX_SAMPLES_HREF} className="flex min-h-[52px] items-center justify-center rounded-xl border border-white/25 bg-white/5 px-5 text-[1.26rem] sm:text-[1.15rem] font-bold text-white transition-colors hover:bg-white/10">
@@ -159,7 +161,7 @@ export default function AxIndustryDetailPage() {
           <p className="mt-4 break-keep rounded-2xl border border-teal-400/25 bg-teal-400/[0.08] p-4 text-[1.24rem] font-bold leading-relaxed text-teal-100 sm:text-[1.21rem]">
             심사 직전에 급히 만든 화면 말고, 매일 실제로 쓰는 화면을 만듭니다.
           </p>
-          <p className="mt-3 break-keep text-[1.1rem] sm:text-[1.0rem] leading-relaxed text-slate-500">
+          <p className="mt-3 break-keep text-[1.1rem] sm:text-[1.0rem] leading-relaxed text-slate-400">
             정책지원·R&D·정책금융의 결과는 각 기관의 독립적인 판단으로 결정됩니다.
           </p>
         </div>
@@ -248,13 +250,15 @@ export default function AxIndustryDetailPage() {
           </h2>
           <Link
             to="/business-diagnosis"
-            className="mt-5 inline-flex min-h-[56px] items-center gap-2 rounded-xl bg-blue-500 px-6 text-[1.33rem] sm:text-[1.21rem] font-black text-white transition-transform hover:-translate-y-0.5 hover:bg-blue-400"
+            className="mt-5 inline-flex min-h-[56px] items-center gap-2 rounded-xl bg-blue-600 px-6 text-[1.33rem] sm:text-[1.21rem] font-black text-white transition-transform hover:-translate-y-0.5 hover:bg-blue-400"
           >
             우리 회사 AX 가능성 진단
           </Link>
-          <p className="mt-5 break-keep text-[1.1rem] sm:text-[1.0rem] leading-relaxed text-slate-500">{AX_V2_DISCLAIMER}</p>
+          <p className="mt-5 break-keep text-[1.1rem] sm:text-[1.0rem] leading-relaxed text-slate-400">{AX_V2_DISCLAIMER}</p>
         </div>
       </section>
+
+      </main>
 
       <LegalFooter />
       <KakaoFloat />

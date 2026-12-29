@@ -102,6 +102,13 @@ function detailOf(e: unknown): string {
   return String(e).slice(0, 180)
 }
 
+/** 연락할 수 있는 연락처인가 — 전화번호나 이메일(화면 src/lib/contact.ts 와 같은 기준) */
+function reachable(contact: string): boolean {
+  if (/[^\s@/]+@[^\s@/]+\.[^\s@/]{2,}/.test(contact)) return true
+  const digits = contact.replace(/\D/g, '')
+  return digits.length >= (digits.startsWith('010') ? 11 : digits.startsWith('01') ? 10 : 9)
+}
+
 function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
@@ -193,7 +200,20 @@ function hideErrorDetail(res: any, tag: string) {
 }
 
 // req/res 는 Vercel Node 런타임 객체. 외부 타입 import 를 피하기 위해 any 사용.
-export default async function handler(req: any, res: any) {
+/** 화면에 먼저 답한 뒤에도 메일이 나갈 때까지 함수를 살려 둔다(@vercel/functions 의 waitUntil 과 같은 방식 — 이 파일은 바깥 도구를 들이지 않는다).
+ *  Vercel 이 아닌 곳에서는 아무 일도 하지 않는다 */
+function keepAlive(work: Promise<unknown>) {
+  const ctx = (globalThis as any)[Symbol.for('@vercel/request-context')]?.get?.()
+  ctx?.waitUntil?.(work.catch(() => {}))
+}
+
+export default function handler(req: any, res: any) {
+  const work = handle(req, res)
+  keepAlive(work)
+  return work
+}
+
+async function handle(req: any, res: any) {
   hideErrorDetail(res, 'consult')
   try {
     if (req.method === 'GET') {
@@ -244,6 +264,10 @@ export default async function handler(req: any, res: any) {
         message: '필수 항목(성함, 연락처)을 입력해주세요.',
         debugCode: 'bad_body',
       })
+    }
+
+    if (!reachable(contact)) {
+      return res.status(400).json({ ok: false, message: '연락처를 끝까지 적어 주세요. 예: 010-1234-5678', debugCode: 'bad_contact' })
     }
 
     // 2) env
@@ -347,8 +371,8 @@ export default async function handler(req: any, res: any) {
 
     // 4) 저장이 끝났으면 응답을 먼저 보낸다.
     //    메일(Resend 왕복 + 모듈 로드)을 기다리느라 제출이 몇 초씩 걸렸고, 함수 실행시간 상한에
-    //    걸리면 저장은 됐는데 화면에는 오류가 뜨는 일이 있었다. Node 런타임은 핸들러가 끝날 때까지
-    //    살아 있으므로 응답 뒤에도 메일은 그대로 나간다.
+    //    걸리면 저장은 됐는데 화면에는 오류가 뜨는 일이 있었다. 응답 뒤에도 메일이 나갈 때까지
+    //    keepAlive 가 함수를 살려 둔다.
     //    ⚠️ 저장에 실패했다면(leadId 없음) 메일이 유일한 전달 수단이므로 예전처럼 끝까지 기다렸다가 결과를 알린다.
     const respondedEarly = !!leadId
     if (respondedEarly) {

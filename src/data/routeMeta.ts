@@ -72,3 +72,6 @@ export const LEGAL_METAS: RouteMeta[] = [
   { path: '/refund-policy', title: '환불·취소 정책 | 미래 AI 랩', desc: '미래 AI 랩 서비스의 환불과 취소 기준을 안내합니다.' },
   { path: '/business-info', title: '사업자정보 | 미래 AI 랩', desc: '미래 AI 랩을 운영하는 사업자의 정보와 연락처입니다.' },
 ]
+
+/** 없는 주소 */
+export const NOT_FOUND_META = { title: '페이지를 찾을 수 없어요 | 미래AI랩', desc: '주소가 바뀌었거나 없어진 페이지예요. 아래에서 찾으시는 내용을 골라 주세요.' }

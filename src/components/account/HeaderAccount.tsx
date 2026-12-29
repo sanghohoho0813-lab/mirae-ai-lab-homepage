@@ -4,10 +4,11 @@
 import PublicMenuDrawer, { type PublicMenuVariant } from '../PublicMenuDrawer'
 import AccountMenu from './AccountMenu'
 
-export default function HeaderAccount({ variant = 'business' }: { variant?: PublicMenuVariant }) {
+/** tone: 어두운 머리글(업종 · 사례 페이지)에서는 'dark' — 기본 회색 글자는 검은 바탕에서 거의 안 보인다 */
+export default function HeaderAccount({ variant = 'business', tone }: { variant?: PublicMenuVariant; tone?: 'light' | 'dark' }) {
   return (
     <div className="flex items-center gap-1.5">
-      <AccountMenu className="hidden sm:block" />
+      <AccountMenu tone={tone} className="hidden sm:block" />
       <PublicMenuDrawer variant={variant} />
     </div>
   )

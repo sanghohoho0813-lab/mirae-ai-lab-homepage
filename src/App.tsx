@@ -319,6 +319,7 @@ function App() {
         </div>
       </header>
 
+      <main>
       {/* 1. Hero */}
       <section id="top" className="relative overflow-hidden bg-slate-950">
         <div aria-hidden className="pointer-events-none absolute inset-0" style={gridBackground} />
@@ -693,6 +694,8 @@ function App() {
           </div>
         </div>
       </section>
+
+      </main>
 
       {/* Footer */}
       <LegalFooter

@@ -9,6 +9,7 @@ import type { LeadFormData } from '../../types/businessDiagnosis'
 import { PRIVACY_CONSENT, PRIVACY_CONSENT_VERSION } from '../../config/privacyConsent'
 import { CONSULT_COMPANY_FIELDS, CONSULT_METHODS } from '../../lib/consultApi'
 import { consultLinks } from '../../config/businessInfo'
+import { contactProblem } from '../../lib/contact'
 import InterestPicker from '../consult/InterestPicker'
 
 type Props = {
@@ -48,12 +49,20 @@ export default function LeadGate({ submitting, errorMessage, interests, onIntere
   }, [])
 
   const phoneDigits = phone.replace(/\D/g, '')
-  const phoneOk = phoneDigits.length >= 10 && phoneDigits.length <= 11 && phoneDigits.startsWith('01')
+  const phoneOk = phoneDigits.startsWith('01') && phoneDigits.length <= 11 && !contactProblem(phoneDigits)
   const canSubmit = companyName.trim() && repName.trim() && phoneOk && privacyOk && !submitting
 
   function handleSubmit() {
     setTouched(true)
-    if (!canSubmit) return
+    if (submitting) return
+    if (!canSubmit) {
+      // 버튼은 맨 아래, 빠진 칸은 위에 있어서 무엇이 문제인지 안 보인다 — 첫 번째 빠진 칸으로 데려간다
+      const missing = !companyName.trim() ? 'lg-company' : !repName.trim() ? 'lg-name' : !phoneOk ? 'lg-phone' : 'lg-privacy'
+      const el = document.getElementById(missing)
+      el?.scrollIntoView({ block: 'center' })
+      el?.focus({ preventScroll: true })
+      return
+    }
     onSubmit({
       companyName: companyName.trim().slice(0, 80),
       representativeName: repName.trim().slice(0, 40),
@@ -175,7 +184,7 @@ export default function LeadGate({ submitting, errorMessage, interests, onIntere
         {/* 동의 — 필수/선택 분리, 기본 미체크 */}
         <div className="space-y-2.5 rounded-2xl bg-slate-50 p-4">
           <label className="flex cursor-pointer items-start gap-2.5">
-            <input type="checkbox" checked={privacyOk} onChange={(e) => setPrivacyOk(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#B37744]" />
+            <input id="lg-privacy" type="checkbox" checked={privacyOk} onChange={(e) => setPrivacyOk(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#B37744]" />
             <span className="min-w-0">
               <span className="text-sm font-bold text-slate-800">{PRIVACY_CONSENT.required.label}</span>
               <span className="mt-0.5 block text-xs leading-snug text-slate-500">{PRIVACY_CONSENT.required.summary}</span>

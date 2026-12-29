@@ -29,6 +29,14 @@ console.log('\n■ /api/consult')
 r = await call(consult, { name: '홍길동', contact: '010-1234-5678 / a@b.com', message: '상담', page: 1 })
 ok('page 가 숫자여도 멈추지 않음', r.out.debugCode === 'no_env' || r.status < 500, JSON.stringify(r))
 ok('응답에 detail 없음 · 환경변수 이름 없음', !('detail' in r.out) && !/RESEND/.test(String(r.out.message)), JSON.stringify(r.out))
+for (const c of ['010-', '010-1234-567', '02-123', 'a@b']) {
+  r = await call(consult, { name: '홍길동', contact: c })
+  ok(`연락할 수 없는 연락처(${c}) → 400 · 한국어 안내`, r.status === 400 && r.out.debugCode === 'bad_contact' && /연락처/.test(r.out.message), JSON.stringify(r))
+}
+for (const c of ['01012345678', '011-234-5678', '02-123-4567', '031-1234-5678', 'ceo@company.co.kr', '+82 10-1234-5678']) {
+  r = await call(consult, { name: '홍길동', contact: c })
+  ok(`정상 연락처(${c}) 는 통과`, r.out.debugCode === 'no_env', JSON.stringify(r))
+}
 
 console.log('\n■ /api/phone-verification')
 r = await call(phone, { action: 'send', phone: '01012345678' })

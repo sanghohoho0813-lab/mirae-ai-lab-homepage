@@ -92,6 +92,7 @@ export default function AxStartPage() {
         onConsult={isPreviewEmbedded ? undefined : () => consult.openFrom('머리글 상담 신청')}
       />
 
+      <main>
       {/* 1. Hero — 무엇을 파는 회사인지 5초 안에 */}
       <AxHeroV2 onConsult={isPreviewEmbedded ? undefined : () => consult.openFrom('첫 화면 상담 신청하기')} />
 
@@ -180,6 +181,8 @@ export default function AxStartPage() {
           </div>
         </>
       )}
+
+      </main>
 
       <LegalFooter tone="dark" />
       {/* 폰에서 하단 바가 떠 있으면 카톡은 바 안에 들어가 있다 */}

@@ -70,7 +70,18 @@ try {
   }
   ok('제목과 본문이 모두 보임', blank.length === 0, blank.join(' '))
   ok('목록에 없는 주소(/login)는 빈 껍데기 — 홈 내용이 섞이지 않음', /<div id="root"><\/div>/.test(await (await fetch(`${BASE}/login`)).text()))
-  ok('없는 파일(/assets/…)은 화면 대신 404', (await fetch(`${BASE}/assets/none-abcdefgh.js`)).status === 404)
+  ok('없는 파일(/assets/…) · 없는 주소는 404', (await fetch(`${BASE}/assets/none-abcdefgh.js`)).status === 404 && (await fetch(`${BASE}/no-such-page`)).status === 404)
+  for (const u of ['/no-such-page', '/business-services/no-such', '/ax-industries/no-such']) {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 } })
+    const p = await ctx.newPage()
+    await p.goto(BASE + u, { waitUntil: 'networkidle' })
+    ok(`${u}: "페이지를 찾을 수 없어요" 화면 · 갈 곳 4개 · 주소 그대로`, (await p.locator('[data-not-found] h1').innerText().catch(() => '')).includes('찾을 수 없어요') && (await p.locator('[data-not-found] main li a').count()) === 4 && p.url() === BASE + u)
+    await ctx.close()
+  }
+  {
+    const r = await fetch(`${BASE}/for-consultants?utm_source=x`, { redirect: 'manual' })
+    ok('예전 주소 /for-consultants → /consultants(꼬리표 유지)', r.status === 308 && r.headers.get('location') === '/consultants?utm_source=x')
+  }
 
   h('다시 온 사람 · 움직임 줄이기 · 값이 붙은 주소')
   const KEYS = { likes: readFileSync(join(dirname(ROOT), 'src/lib/savedItems.ts'), 'utf8').match(/LIKES_KEY = '([^']+)'/)[1] }
@@ -114,6 +125,19 @@ try {
     await p.locator('[role="dialog"]:visible').first().waitFor({ timeout: 8000 }).catch(() => {})
     const after = await p.locator('[role="dialog"]:visible').count()
     ok(`${u}: "${name}" — 코드가 온 뒤 창이 한 번 열림`, l && early === 0 && after === 1 && msgs.length === 0, `전 ${early} · 후 ${after} ${msgs[0]?.slice(0, 200) ?? ''}`)
+    await ctx.close()
+  }
+
+  h('배포가 바뀌는 순간 — 코드 파일이 잠깐 없어도(404) 스스로 한 번 새로고침해 회복')
+  for (const [name, re] of [['첫 코드', /\/assets\/index-[^/]+\.js$/], ['화면 코드', /\/assets\/BusinessServicesPage-[^/]+\.js$/]]) {
+    let misses = 0, loads = 0
+    const { ctx, p } = await open('/business-services', 390, { before: async (pg) => {
+      pg.on('request', (r) => { if (r.resourceType() === 'document') loads++ })
+      await pg.route(re, (r) => (loads <= 1 && misses++ < 5 ? r.fulfill({ status: 404, contentType: 'text/plain', body: '404' }) : r.continue()))
+    } })
+    const back = await p.waitForFunction(alive, null, { timeout: 15000 }).then(() => true, () => false)
+    await p.waitForTimeout(400)
+    ok(`${name}가 없음 → 새로고침 한 번 뒤 정상`, back && misses > 0 && loads === 2 && (await p.locator('[data-error-fallback]').count()) === 0, `되살아남 ${back} · 못 받음 ${misses} · 연 횟수 ${loads}`)
     await ctx.close()
   }
 } finally {

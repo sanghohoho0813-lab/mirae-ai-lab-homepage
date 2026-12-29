@@ -66,6 +66,7 @@ export default function BusinessCatalogPage() {
         </div>
       </header>
 
+      <main>
       {/* Breadcrumb */}
       <div className="border-b border-slate-100 bg-slate-50/60">
         <div className="mx-auto max-w-6xl px-5 py-2.5 text-[0.95rem] text-slate-500 sm:px-6 sm:text-[1.05rem]">
@@ -160,9 +161,11 @@ export default function BusinessCatalogPage() {
         </div>
       </section>
 
+      </main>
+
       <LegalFooter
         topSlot={
-          <Link to={DETAIL} className="inline-flex min-h-11 items-center text-[0.96rem] font-semibold text-slate-500 transition-colors hover:text-slate-900 sm:text-sm">
+          <Link to={DETAIL} className="inline-flex min-h-11 items-center text-[0.96rem] font-semibold text-slate-600 transition-colors hover:text-slate-900 sm:text-sm">
             ← 정책자금 × AX 상세로
           </Link>
         }

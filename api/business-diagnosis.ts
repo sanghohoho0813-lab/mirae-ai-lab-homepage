@@ -320,7 +320,7 @@ const strip = (v: unknown, max = 200): string =>
 
 const normPhone = (v: unknown): string => String(v ?? '').replace(/\D/g, '').slice(0, 11)
 
-const isValidPhone = (p: string) => /^01[016789]\d{7,8}$/.test(p)
+const isValidPhone = (p: string) => /^(010\d{8}|01[16789]\d{7,8})$/.test(p)
 const isValidEmail = (e: string) => e === '' || (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) && e.length <= 120)
 
 const BIZ_TYPES = ['individual', 'corp', 'pre']
@@ -468,7 +468,20 @@ function hideErrorDetail(res: any, tag: string) {
   }
 }
 
-export default async function handler(req: any, res: any) {
+/** 화면에 먼저 답한 뒤에도 메일이 나갈 때까지 함수를 살려 둔다(@vercel/functions 의 waitUntil 과 같은 방식 — 이 파일은 바깥 도구를 들이지 않는다).
+ *  Vercel 이 아닌 곳에서는 아무 일도 하지 않는다 */
+function keepAlive(work: Promise<unknown>) {
+  const ctx = (globalThis as any)[Symbol.for('@vercel/request-context')]?.get?.()
+  ctx?.waitUntil?.(work.catch(() => {}))
+}
+
+export default function handler(req: any, res: any) {
+  const work = handle(req, res)
+  keepAlive(work)
+  return work
+}
+
+async function handle(req: any, res: any) {
   hideErrorDetail(res, 'business-diagnosis')
   try {
     if (req.method === 'GET') return res.status(200).json({ ok: true, message: 'business-diagnosis api alive' })
@@ -723,8 +736,8 @@ export default async function handler(req: any, res: any) {
       // 리드는 위에서 이미 저장됐으므로 여기서 바로 응답한다.
       // 알림 메일·이벤트 기록은 응답 뒤에 처리한다 — 메일(Resend 왕복 + 모듈 로드)을 기다리느라
       // 제출 응답이 몇 초씩 걸렸고, 함수 실행시간 상한에 걸리면 저장은 됐는데 화면에는
-      // 오류가 뜨는 일이 있었다. Node 런타임은 핸들러가 끝날 때까지 살아 있으므로
-      // 응답 이후의 작업도 그대로 수행된다.
+      // 오류가 뜨는 일이 있었다. 응답 이후의 작업이 끝날 때까지
+      // keepAlive 가 함수를 살려 둔다.
       res.status(200).json({ ok: true, leadId })
 
       const after = await Promise.allSettled([

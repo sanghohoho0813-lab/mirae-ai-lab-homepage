@@ -33,8 +33,10 @@ for (const W of [390, 1280]) {
         ctx = opened.ctx
         const { p, errs } = opened
         const cons = [], bad = []
+        // 없는 주소는 화면을 보여 주되 '없음(404)'으로 답해야 한다(검색에 남지 않게)
+        const gone = r === '/no-such-page'; let answered = 0
         p.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource: net::ERR_NAME_NOT_RESOLVED|googletagmanager|kakao|daum|ERR_NAME/.test(m.text())) cons.push(m.text().slice(0, 140)) })
-        p.on('response', (res) => { const u = res.url(); if (u.startsWith(BASE) && res.status() >= 400 && !u.includes('/api/')) bad.push(`${res.status()} ${u.replace(BASE, '')}`) })
+        p.on('response', (res) => { const u = res.url(); if (u === BASE + r && gone) return void (answered = res.status()); if (u.startsWith(BASE) && res.status() >= 400 && !u.includes('/api/')) bad.push(`${res.status()} ${u.replace(BASE, '')}`) })
         p.on('requestfailed', (q) => { const u = q.url(); if (u.startsWith(BASE) && !/\.(mp4|webm)$/.test(u)) bad.push(`FAIL ${u.replace(BASE, '')} ${q.failure()?.errorText}`) })
         try { await go(p, r) } catch (e) { ok(`${r}: 열림`, false, String(e).slice(0, 120)); await ctx.close(); break }
         const final = new URL(p.url()); const at = final.pathname + final.search
@@ -54,7 +56,9 @@ for (const W of [390, 1280]) {
         }
         const tag = `${r}${at !== r ? ' → ' + at : ''}`
         ok(`${tag}: 스크립트 오류 없음`, errs.length === 0, errs.join(' | ').slice(0, 200))
-        ok(`${tag}: 콘솔 오류 없음`, cons.length === 0, cons.join(' | ').slice(0, 300))
+        if (gone) ok(`${tag}: '없음(404)'으로 답함`, answered === 404 && !!(await p.$('[data-not-found]')), answered)
+        const said = gone ? cons.filter((c) => !/status of 404/.test(c)) : cons
+        ok(`${tag}: 콘솔 오류 없음`, said.length === 0, said.join(' | ').slice(0, 300))
         ok(`${tag}: 못 받은 파일 없음`, bad.length === 0, bad.slice(0, 4).join(' | '))
         ok(`${tag}: 깨진 이미지 없음`, info.broken.length === 0, info.broken.join(','))
         ok(`${tag}: 가로 넘침 없음`, info.over <= 0, String(info.over))

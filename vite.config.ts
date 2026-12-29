@@ -7,6 +7,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { PREVIEW_METAS } from './src/data/previewMetas'
+import { NOT_FOUND_META } from './src/data/routeMeta'
 
 // 빌드 메타데이터(배포 커밋 확인용) — HTML dataset 에 주입
 function git(cmd: string, fallback: string): string {
@@ -30,7 +31,8 @@ const DEFINE = {
 // 공개 페이지마다 제목 · 설명 · 미리보기 그림 · 본문이 든 HTML 을 만든다 — 카톡 · 문자 미리보기와 네이버 같은 검색 로봇은
 // 자바스크립트를 실행하지 않아서, 이게 없으면 빈 화면으로 읽는다. 사람에게도 코드가 다 오기 전에 글이 먼저 보인다.
 //   dist/<주소>/index.html  미리 그린 페이지(목록: src/data/previewMetas.ts) — Vercel 은 실제 파일이 있으면 rewrites 보다 먼저 내준다
-//   dist/app.html           그 밖의 모든 주소(로그인 · 마이페이지 · 관리자 …)가 쓰는 빈 껍데기 — vercel.json 의 rewrites 가 여기로 보낸다
+//   dist/app.html           화면은 있지만 미리 그리지 않는 주소(로그인 · 마이페이지 · 관리자 …)가 쓰는 빈 껍데기 — vercel.json 의 rewrites 가 여기로 보낸다
+//   dist/404.html           그 밖의 없는 주소 — Vercel 이 404 로 답하며 내준다. 앱이 떠서 '찾을 수 없어요' 화면(NotFoundPage)을 그린다
 // 본문은 src/entry-prerender.tsx 를 Node 용으로 한 번 더 빌드해 그린다. 브라우저에서는 main.tsx 가 그 화면을 이어받는다.
 function routeHtml(): Plugin {
   let config: ResolvedConfig
@@ -54,6 +56,8 @@ function routeHtml(): Plugin {
       const out = resolve(config.root, config.build.outDir)
       const base = readFileSync(join(out, 'index.html'), 'utf8')
       writeFileSync(join(out, 'app.html'), base)
+      const lost = swap(base, /<title>[^<]*<\/title>/, `<title>${esc(NOT_FOUND_META.title)}</title>\n    <meta name="robots" content="noindex" />`)
+      writeFileSync(join(out, '404.html'), lost)
 
       const ssr = resolve(config.root, 'node_modules/.cache/prerender')
       await build({

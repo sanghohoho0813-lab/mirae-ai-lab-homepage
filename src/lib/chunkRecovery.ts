@@ -1,11 +1,12 @@
 // 코드 분할된 화면 파일(청크)을 못 불러왔을 때의 복구.
 //
 // 왜 필요한가: 배포가 새로 되면 예전 화면을 열어 둔 탭은 이미 사라진 파일 이름을 요청한다.
-// Vercel 은 없는 파일 대신 index.html(200, text/html)을 돌려주므로 브라우저가 스크립트로 읽지 못해 실패한다.
 // 하루에도 여러 번 배포하므로 실제로 일어나는 일이다.
 //
 // 대응: 한 번만 새로고침해 새 index.html(= 새 파일 이름)을 받게 한다.
 // 30초 안에 또 실패하면 새로고침하지 않고 에러 화면(직접 새로고침 버튼)으로 넘긴다 — 무한 새로고침 방지.
+// 배포가 퍼지는 몇 초 사이에는 새 파일도 '없음(404)'으로 올 수 있고 브라우저가 그 답을 기억한다 → 새로고침 전에 그 기억을 지운다.
+// 못 받은 파일의 주소는 index.html 의 짧은 스크립트가 모은다(첫 코드 자체를 못 받은 경우도 그 스크립트가 되살린다).
 import { createElement, lazy, useState, type ComponentProps, type ComponentType } from 'react'
 
 const KEY = 'miraeChunkReloadAt'
@@ -18,6 +19,8 @@ export function isChunkLoadError(e: unknown): boolean {
 
 /** 최근 30초 안에 이미 새로고침했거나, 저장소가 막혀 기록을 못 남기면 새로고침하지 않고 false */
 export function reloadOnce(): boolean {
+  const w = window as Window & { __missing?: string[]; __reloading?: boolean }
+  if (w.__reloading) return true
   try {
     const last = Number(sessionStorage.getItem(KEY) || 0)
     if (Date.now() - last < WINDOW_MS) return false
@@ -25,7 +28,9 @@ export function reloadOnce(): boolean {
   } catch {
     return false
   }
-  window.location.reload()
+  w.__reloading = true
+  const forget = Promise.all((w.__missing ?? []).map((u) => fetch(u, { cache: 'reload' }).catch(() => null)))
+  void Promise.race([forget, new Promise((r) => setTimeout(r, 1500))]).then(() => window.location.reload())
   return true
 }
 

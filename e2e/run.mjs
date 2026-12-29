@@ -12,7 +12,7 @@ import { serveDist } from './lib/serve.mjs'
 const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO = dirname(HERE)
 const OUT = join(HERE, '.out')
-const ALL = ['menu', 'films', 'pages', 'hydrate', 'a11y', 'seo', 'api'] // 오래 걸리는 것부터 — 나란히 돌릴 때 빨리 끝난다
+const ALL = ['menu', 'films', 'pages', 'hydrate', 'a11y', 'consult', 'seo', 'api'] // 오래 걸리는 것부터 — 나란히 돌릴 때 빨리 끝난다
 const TS = ['api', 'seo'] // 브라우저 없이 도는 것(tsx)
 const SELF = [...TS, 'hydrate'] // 스스로 빌드하거나 서버가 필요 없는 것
 const pick = process.argv.slice(2).filter((a) => !a.startsWith('-'))

@@ -1,8 +1,24 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/for-consultants",
+      "destination": "/consultants",
+      "permanent": true
+    },
+    {
+      "source": "/business-services/funding-consulting",
+      "destination": "/business-services/ax-start",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
-      "source": "/((?!api/|assets/|fonts/|og/).*)",
+      "source": "/((?:login|signup|forgot-password|welcome|auth|mypage|account|my-tools|my-orders|my-projects|saved|dashboard|pass|admin|checkout|payment)(?:/.*)?)",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/(business-services/ax|business-diagnosis/results(?:/.*)?)",
       "destination": "/app.html"
     }
   ],
@@ -18,15 +34,21 @@
     },
     {
       "source": "/(assets|brand|business|portfolio|ax-cases|ax-home-story-v3|ax-industries|ax-showcase|ax-showcase-v2|icons|og|thumbnails|why-now)/(.*)\\.(webp|png|jpg|svg|ico)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400" }]
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400" }
+      ]
     },
     {
       "source": "/assets/([^/]+)-([A-Za-z0-9_-]{8})\\.(js|css)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=31536000" }
+      ]
     },
     {
       "source": "/fonts/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=2592000" }]
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=2592000" }
+      ]
     }
   ]
 }

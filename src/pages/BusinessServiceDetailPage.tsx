@@ -8,7 +8,8 @@
 // 하단 상담 폼은 제거 — 상담은 모든 CTA에서 구글폼으로 연결(모바일은 하단 고정바가 따라다님).
 // 결제: /checkout/:slug 별도 페이지 (PortOne V2). ⚠️ 결제/PortOne/API/slug/amount 로직은 미변경.
 import { useEffect, useState, type ReactNode } from 'react'
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import NotFoundPage from './NotFoundPage'
 import HeaderAccount from '../components/account/HeaderAccount'
 import BrandLogo from '../components/BrandLogo'
 import LegalFooter from '../components/LegalFooter'
@@ -28,7 +29,7 @@ const inner = 'mx-auto max-w-[720px]'
 // 섹션별 컬러 칩(아이브로우) 톤 — 리듬용 포인트 컬러
 const CHIP = {
   blue: 'bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-600/15',
-  rose: 'bg-rose-50 text-rose-600 ring-1 ring-inset ring-rose-500/15',
+  rose: 'bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-500/15',
   emerald: 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/15',
   violet: 'bg-violet-50 text-violet-700 ring-1 ring-inset ring-violet-600/15',
   sky: 'bg-sky-50 text-sky-700 ring-1 ring-inset ring-sky-600/15',
@@ -122,7 +123,7 @@ export default function BusinessServiceDetailPage() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  if (!pkg) return <Navigate to="/business-services" replace />
+  if (!pkg) return <NotFoundPage />
 
   const content = getDetailContent(pkg.id, pkg.name)
   const flagship = pkg.flagship
@@ -133,9 +134,9 @@ export default function BusinessServiceDetailPage() {
   const others = businessPackages.filter((p) => p.id !== pkg.id).slice(0, 3)
 
   // 강조 색 (대표 상품은 골드)
-  const accentText = flagship ? 'text-amber-600' : 'text-blue-600'
+  const accentText = flagship ? 'text-amber-700' : 'text-blue-600'
   const checkBg = flagship ? 'bg-amber-500' : 'bg-blue-600'
-  const priceColor = consult ? 'text-slate-800' : flagship ? 'text-amber-600' : 'text-slate-900'
+  const priceColor = consult ? 'text-slate-800' : flagship ? 'text-amber-700' : 'text-slate-900'
 
   // 결제 대신 상담(구글폼) — consult 상품이거나 결제 시스템 준비 중(paymentsEnabled=false)일 때
   const inquiryOnly = consult || !paymentsEnabled
@@ -172,7 +173,7 @@ export default function BusinessServiceDetailPage() {
         >
           가능성 진단 신청하기 →
         </button>
-        <p className="text-center text-xs font-medium text-slate-400">{consult ? '무료 · 신청 1~2분 · 진행 여부는 상담 후 결정' : paymentsPreparingNotice}</p>
+        <p className="text-center text-xs font-medium text-slate-500">{consult ? '무료 · 신청 1~2분 · 진행 여부는 상담 후 결정' : paymentsPreparingNotice}</p>
       </div>
     ) : (
       <div>
@@ -259,6 +260,8 @@ export default function BusinessServiceDetailPage() {
         </div>
       </header>
 
+      <main>
+
       {/* 진단에서 넘어온 경우 — 결과로 돌아가기 (진단 응답은 그대로 보존됨) */}
       {diagReturn && (
         <div className="border-b border-cyan-100 bg-cyan-50/70">
@@ -294,7 +297,7 @@ export default function BusinessServiceDetailPage() {
             {flagship ? (
               <span className="rounded-full bg-amber-400 px-2.5 py-1 text-xs font-black text-slate-900">★ 대표 상품</span>
             ) : (
-              <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-500">{pkg.badge}</span>
+              <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">{pkg.badge}</span>
             )}
             <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">가능성 진단 무료</span>
           </div>
@@ -371,7 +374,7 @@ export default function BusinessServiceDetailPage() {
             {content.losses.map((l, i) => (
               <div key={l.t} className="rounded-3xl border border-rose-100 bg-white p-6 shadow-sm">
                 <div className="flex items-center gap-2">
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-rose-500 text-xs font-black text-white" aria-hidden>{`0${i + 1}`}</span>
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-rose-600 text-xs font-black text-white" aria-hidden>{`0${i + 1}`}</span>
                   <span className="text-[0.82rem] font-black tracking-wide text-rose-600">{l.tag}</span>
                 </div>
                 <p className="mt-3.5 text-[1.12rem] font-extrabold leading-snug text-slate-900">{l.t}</p>
@@ -389,7 +392,7 @@ export default function BusinessServiceDetailPage() {
       <section className={`bg-slate-900 ${band}`}>
         <div className="mx-auto max-w-[640px] px-1 text-center">
           <Chip tone={CHIP.dark}>🎯 사실, 대표님께 필요한 건</Chip>
-          <p className="mt-7 text-[1.1rem] font-bold text-slate-500 line-through decoration-slate-600 sm:text-[1.3rem]">{content.realBuyNot}</p>
+          <p className="mt-7 text-[1.1rem] font-bold text-slate-400 line-through decoration-slate-600 sm:text-[1.3rem]">{content.realBuyNot}</p>
           <h2 className="mt-2.5 text-[1.9rem] font-black leading-[1.24] tracking-tight text-white sm:text-[2.5rem]">
             <span className="text-amber-300">{content.realBuyIs}</span>입니다
           </h2>
@@ -421,7 +424,7 @@ export default function BusinessServiceDetailPage() {
               </div>
             ))}
           </div>
-          <p className="mx-auto mt-6 max-w-xl text-center text-xs leading-relaxed text-slate-400">
+          <p className="mx-auto mt-6 max-w-xl text-center text-xs leading-relaxed text-slate-500">
             {content.benefitsNote ?? '※ 예시 수치는 이해를 돕기 위한 것으로, 실제 적용 여부와 금액은 제도·시점·기업 요건·심사 결과에 따라 달라질 수 있습니다.'}
           </p>
         </div>
@@ -466,7 +469,7 @@ export default function BusinessServiceDetailPage() {
             {content.afters.map((a) => (
               <div key={a.after} className="rounded-3xl border border-slate-200 bg-slate-50 p-6">
                 <p className="text-xs font-black uppercase tracking-wide text-slate-500">진행 전</p>
-                <p className="mt-1 text-[0.95rem] font-semibold leading-snug text-slate-400">{a.before}</p>
+                <p className="mt-1 text-[0.95rem] font-semibold leading-snug text-slate-500">{a.before}</p>
                 <p className="my-2.5 text-center text-slate-300" aria-hidden>↓</p>
                 <div className={`rounded-xl px-4 py-3 ${flagship ? 'bg-amber-50' : 'bg-blue-50'}`}>
                   <p className={`text-xs font-black uppercase tracking-wide ${accentText}`}>진행 후</p>
@@ -692,10 +695,12 @@ export default function BusinessServiceDetailPage() {
         </div>
       </section>
 
+      </main>
+
       {/* Footer */}
       <LegalFooter
         topSlot={
-          <Link to="/business-services" className="inline-flex min-h-11 items-center text-sm font-semibold text-slate-500 transition-colors hover:text-slate-900">
+          <Link to="/business-services" className="inline-flex min-h-11 items-center text-sm font-semibold text-slate-600 transition-colors hover:text-slate-900">
             ← 서비스몰 홈으로
           </Link>
         }

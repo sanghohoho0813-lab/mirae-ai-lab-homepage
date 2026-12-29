@@ -134,7 +134,7 @@ function Avatar({ who, hidden = false }: { who: 'me' | '대표' | '이사' | und
 /** 카카오톡 모양 말풍선 — 노란색 김 팀장(오른쪽), 흰색 고객사(왼쪽). 시각은 말풍선 옆 */
 function Bubble({ m, first = true }: { m: ChatMsg; first?: boolean }) {
   const me = m.r === 'me'
-  const time = <span className="shrink-0 pb-0.5 text-[0.7rem] tabular-nums text-[#4E5968]">{m.hm}</span>
+  const time = <span className="shrink-0 pb-0.5 text-[0.76rem] tabular-nums text-[#4E5968]">{m.hm}</span>
   return (
     <div className={`flex items-start gap-2 ${me ? 'flex-row-reverse' : ''}`}>
       <Avatar who={me ? 'me' : m.who} hidden={!first} />
@@ -329,7 +329,7 @@ function TermHint({ children, tone, term = 'newborn', small = false }: { childre
           >
             <div className="flex items-center gap-2">
               <p className="text-[0.98rem] font-extrabold text-[#171B20]">{def.title}</p>
-              <span className="shrink-0 rounded-full bg-[#FBF6EE] px-2 py-px text-[0.7rem] font-bold text-[#8B5A2B] ring-1 ring-[#EADBC4]">{def.tag}</span>
+              <span className="shrink-0 rounded-full bg-[#FBF6EE] px-2 py-px text-[0.76rem] font-bold text-[#8B5A2B] ring-1 ring-[#EADBC4]">{def.tag}</span>
               {mode === 'click' && (
                 <button type="button" onClick={() => setMode(null)} className="ml-auto min-h-8 rounded-full px-2 text-[0.8rem] font-bold text-[#646E78] hover:bg-[#F7F4EF]" aria-label="용어 풀이 닫기">
                   닫기 ✕
@@ -342,7 +342,7 @@ function TermHint({ children, tone, term = 'newborn', small = false }: { childre
               </p>
             ))}
             {def.facts && <p className="mt-2 rounded-lg bg-[#F7F4EF] px-2.5 py-1.5 text-[0.8rem] font-semibold text-[#171B20]">{def.facts}</p>}
-            {def.source && <p className="mt-1.5 text-[0.74rem] leading-snug text-[#8A939D]">{def.source}</p>}
+            {def.source && <p className="mt-1.5 text-[0.8rem] leading-snug text-[#646E78]">{def.source}</p>}
           </div>,
           document.body,
         )}
@@ -616,7 +616,7 @@ export default function CaseMedwastePage() {
           <Link to={back} className="flex items-center gap-1.5 text-[1.05rem] font-bold text-slate-300 transition-colors hover:text-white">
             <span aria-hidden>←</span> 실제 프로젝트로
           </Link>
-          <HeaderAccount />
+          <HeaderAccount tone="dark" />
         </div>
       </header>
 
@@ -888,7 +888,7 @@ export default function CaseMedwastePage() {
                         >
                           <span className="whitespace-nowrap font-bold tabular-nums text-[#171B20]">
                             {r.d}
-                            {r.wd && <small className={`ml-1 text-[0.78rem] font-semibold ${r.wd === '토' || r.wd === '일' ? BRONZE : 'text-[#8A939D]'}`}>{r.wd}</small>}
+                            {r.wd && <small className={`ml-1 text-[0.78rem] font-semibold ${r.wd === '토' || r.wd === '일' ? BRONZE : 'text-[#646E78]'}`}>{r.wd}</small>}
                           </span>
                           <span className="break-keep">
                             {r.win && <span aria-hidden>🎉 </span>}
@@ -1110,7 +1110,7 @@ export default function CaseMedwastePage() {
               </Link>
             </div>
           </section>
-          <p className="px-1 text-center text-[0.82rem] text-[#8A939D]">심사 결과는 기업마다 다릅니다.</p>
+          <p className="px-1 text-center text-[0.86rem] text-[#646E78]">심사 결과는 기업마다 다릅니다.</p>
         </main>
       </div>
 

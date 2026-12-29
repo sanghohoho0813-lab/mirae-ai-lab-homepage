@@ -18,6 +18,9 @@ import { reloadOnce } from './lib/chunkRecovery'
 import { captureUtmOnce } from './lib/landing'
 import { canTakeOver, markPrerendered, replayEarlyTap } from './lib/prerendered'
 
+// 첫 코드는 받았다 — 이제부터 못 받은 파일은 아래와 lib/chunkRecovery 가 맡는다(index.html 의 짧은 스크립트는 물러난다)
+;(window as Window & { __app?: boolean }).__app = true
+
 // Vite 가 화면 파일을 미리 받다(preload) 실패한 경우 — 배포 직후 흔하다. 한 번만 새로고침한다.
 // 30초 안에 또 실패하면 막지 않고 에러 경계(직접 새로고침 버튼)로 넘긴다.
 window.addEventListener('vite:preloadError', (event) => {

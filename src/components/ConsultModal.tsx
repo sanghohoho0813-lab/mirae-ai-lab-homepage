@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom'
 import { submitConsult, CONSULT_COMPANY_FIELDS, CONSULT_METHODS, type ConsultContextRow, type ConsultTopicGroup } from '../lib/consultApi'
 import InterestPicker from './consult/InterestPicker'
 import { INTEREST_LABEL, loadInterest } from '../lib/interestTrack'
+import { contactProblem } from '../lib/contact'
 import { consultLinks } from '../config/businessInfo'
 import {
   PROGRAM_CHOICES,
@@ -177,6 +178,7 @@ export default function ConsultModal({
   const panelRef = useRef<HTMLDivElement>(null)
   const nameRef = useRef<HTMLInputElement>(null)
   const contactRef = useRef<HTMLInputElement>(null)
+  const agreeRef = useRef<HTMLInputElement>(null)
 
   const isAx = programSelect && program === AX_PROGRAM_NAME
   const wizard = programSelect
@@ -342,13 +344,19 @@ export default function ConsultModal({
 
   if (!open) return null
 
+  /** 성함 · 연락처 확인 — 문제가 있으면 무엇인지 적고 그 칸으로 데려간다 */
+  function checkNameContact(): boolean {
+    const problem = !name.trim() ? '성함을 적어 주세요.' : contactProblem(contact)
+    if (!problem) return true
+    setStepError(problem)
+    if (wizard) setStep(1)
+    setTimeout(() => (!name.trim() ? nameRef.current : contactRef.current)?.focus(), 0)
+    return false
+  }
+
   function goNext() {
     setStepError('')
-    if (step === 1 && (!name.trim() || !contact.trim())) {
-      setStepError('성함과 연락처를 입력해주세요.')
-      setTimeout(() => (!name.trim() ? nameRef.current : contactRef.current)?.focus(), 0)
-      return
-    }
+    if (step === 1 && !checkNameContact()) return
     const next = Math.min(3, step + 1)
     setStep(next)
     setMaxStep((m) => Math.max(m, next))
@@ -375,14 +383,11 @@ export default function ConsultModal({
     }
     const fullName = name.trim()
     const contactVal = contact.trim()
-    if (!fullName || !contactVal) {
-      setStepError('성함과 연락처를 입력해주세요.')
-      if (wizard) setStep(1)
-      setTimeout(() => (!fullName ? nameRef.current : contactRef.current)?.focus(), 0)
-      return
-    }
+    if (!checkNameContact()) return
+    setStepError('')
     if (!agree) {
       setAgreeError(true)
+      agreeRef.current?.focus()
       return
     }
     // AX 결합 성장자금형 — 레퍼런스 필수 동의 2건 확인
@@ -575,16 +580,16 @@ export default function ConsultModal({
           <label htmlFor="consult-name" className={labelClass}>
             성함 <span className="text-rose-500">*</span>
           </label>
-          <input id="consult-name" ref={nameRef} name="name" type="text" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="예: 김대표" className={inputClass} />
+          <input id="consult-name" ref={nameRef} name="name" type="text" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} aria-describedby={stepError ? 'consult-basic-err' : undefined} placeholder="예: 김대표" className={inputClass} />
         </div>
         <div>
           <label htmlFor="consult-contact" className={labelClass}>
             연락처 <span className="text-rose-500">*</span>
           </label>
-          <input id="consult-contact" ref={contactRef} name="contact" type="tel" inputMode="tel" autoComplete="tel-national" value={contact} onChange={(e) => setContact(e.target.value)} placeholder="휴대폰 번호" className={inputClass} />
+          <input id="consult-contact" ref={contactRef} name="contact" type="tel" inputMode="tel" autoComplete="tel-national" value={contact} onChange={(e) => setContact(e.target.value)} aria-describedby={stepError ? 'consult-basic-err' : undefined} placeholder="휴대폰 번호" className={inputClass} />
         </div>
       </div>
-      {stepError && <p role="alert" className="mt-2 text-[0.82rem] font-bold text-rose-600">{stepError}</p>}
+      {stepError && <p id="consult-basic-err" role="alert" className="mt-2 text-[0.82rem] font-bold text-rose-600">{stepError}</p>}
     </div>
   )
 
@@ -917,9 +922,12 @@ export default function ConsultModal({
   )
 
   const agreeBlock = (
+    <div>
     <label className="flex cursor-pointer items-start gap-2.5">
       <input
+        ref={agreeRef}
         type="checkbox"
+        aria-describedby={agreeError ? 'consult-agree-err' : undefined}
         checked={agree}
         onChange={(e) => {
           setAgree(e.target.checked)
@@ -932,6 +940,8 @@ export default function ConsultModal({
         <Link to="/privacy" target="_blank" className="underline underline-offset-2 hover:text-slate-700">개인정보처리방침</Link>
       </span>
     </label>
+    {agreeError && <p id="consult-agree-err" role="alert" className="mt-1.5 pl-7 text-[0.86rem] font-bold text-rose-600">동의에 체크해 주셔야 신청할 수 있어요.</p>}
+    </div>
   )
 
   // 보내지 못했을 때 — 무엇이 문제인지 한 줄(한국어만, 기술 코드는 콘솔로), 입력은 남아 있다는 것,
@@ -987,7 +997,7 @@ export default function ConsultModal({
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-100 bg-white px-6 pb-4 pt-6">
           <div className="min-w-0">
             <h2 className="text-xl font-black tracking-tight text-slate-900">{heading}</h2>
-            {!(wizard && status !== 'success') && <p className="mt-1.5 text-[0.92rem] leading-relaxed text-slate-500">{intro}</p>}
+            {!wizard && status !== 'success' && <p className="mt-1.5 text-[0.92rem] leading-relaxed text-slate-500">{intro}</p>}
           </div>
           <button
             type="button"
@@ -1057,7 +1067,12 @@ export default function ConsultModal({
                 </svg>
               </div>
               <p className="mt-4 text-lg font-black text-slate-900">상담 신청이 접수됐어요</p>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-500">담당 컨설턴트가 차례로 연락드릴게요.</p>
+              <p data-consult-done className="mt-1.5 break-keep text-[0.98rem] leading-relaxed text-slate-600">
+                남겨 주신 연락처 <b className="font-bold text-slate-900 [overflow-wrap:anywhere]">{contact.trim()}</b>
+                <br />
+                담당 컨설턴트가 차례로 연락드릴게요.
+              </p>
+              <p className="mt-1.5 break-keep text-[0.9rem] leading-relaxed text-slate-500">번호가 틀렸거나 급하시면 카카오톡으로 알려 주세요.</p>
               <button
                 type="button"
                 onClick={requestClose}
@@ -1065,6 +1080,14 @@ export default function ConsultModal({
               >
                 확인
               </button>
+              <a
+                href={consultLinks.kakaoChat}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2.5 inline-flex min-h-12 w-full items-center justify-center gap-1 rounded-xl bg-[#FEE500] px-6 text-[0.98rem] font-bold text-[#181600]"
+              >
+                카카오톡으로 이야기하기 <span aria-hidden>↗</span>
+              </a>
             </div>
           </div>
         ) : (

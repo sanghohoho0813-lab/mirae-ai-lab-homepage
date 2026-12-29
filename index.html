@@ -17,6 +17,35 @@
         if (c) document.documentElement.style.backgroundColor = c
       } catch (e) {}
     </script>
+    <!-- 배포 직후 코드 파일을 못 받으면: 주소를 모아 두고(lib/chunkRecovery 가 씀), 첫 코드도 못 받은 상태면 브라우저가 기억한 '없음'을 지우고
+         한 번만 새로고침한다. 인터넷이 끊긴 경우는 새로고침하지 않는다(미리 그린 글은 계속 읽을 수 있게) -->
+    <script>
+      ;(function () {
+        var K = 'miraeChunkReloadAt'
+        var list = (window.__missing = [])
+        addEventListener(
+          'error',
+          function (e) {
+            var u = e.target && (e.target.src || e.target.href)
+            if (typeof u !== 'string' || u.indexOf(location.origin + '/assets/') !== 0 || !/\.(js|css)$/.test(u)) return
+            list.push(u)
+            if (window.__app || window.__reloading) return
+            try {
+              if (Date.now() - (sessionStorage.getItem(K) || 0) < 30000) return
+            } catch (x) {
+              return
+            }
+            fetch(u, { cache: 'reload' }).then(function () {
+              if (window.__app || window.__reloading) return
+              window.__reloading = true
+              sessionStorage.setItem(K, String(Date.now()))
+              location.reload()
+            }, function () {})
+          },
+          true,
+        )
+      })()
+    </script>
     <!-- Google Search Console 소유권 확인 -->
     <meta name="google-site-verification" content="btggGlr9ZK98b7m2qYQ0oK00gw0RtENu-0-cAaER_zE" />
     <title>미래AI랩 | 경영컨설턴트가 설계하는 30인 미만 중소기업 맞춤형 AX</title>

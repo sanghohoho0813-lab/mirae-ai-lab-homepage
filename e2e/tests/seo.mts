@@ -53,7 +53,16 @@ try {
   const cssText = css && existsSync(join(out, css)) ? readFileSync(join(out, css), 'utf8') : ''
   const files = [...cssText.matchAll(/url\(\.\/([^)]+)\)/g)].map((m) => join(out, dirname(css), m[1]))
   ok('글꼴: 바깥 CDN 없이 우리 사이트에서 · 나눠진 파일이 모두 있고 하나가 200KB 이하', !html.includes('jsdelivr') && files.length > 50 && files.every((f) => existsSync(f) && statSync(f).size < 200_000), `${css} ${files.length}`)
-  ok('빈 껍데기(app.html): 본문 없음 · 그 밖의 주소가 여기로 온다(vercel.json)', shell.includes('<div id="root"></div>') && JSON.parse(readFileSync(join(REPO, 'vercel.json'), 'utf8')).rewrites[0].destination === '/app.html')
+  ok('빈 껍데기(app.html): 본문 없음', shell.includes('<div id="root"></div>'))
+  const lost = readFileSync(join(out, '404.html'), 'utf8')
+  ok('없는 주소(404.html): 검색에 올리지 않음 · 앱은 뜸', lost.includes('content="noindex"') && lost.includes('찾을 수 없어요') && read(lost).scripts === 1)
+  // 화면이 있는 주소는 모두 미리 그렸거나 vercel.json 이 app.html 로 보낸다 — 빠지면 서버가 404 로 답한다
+  const conf = JSON.parse(readFileSync(join(REPO, 'vercel.json'), 'utf8')) as { rewrites: { source: string; destination: string }[]; redirects: { source: string }[] }
+  const known = [...conf.rewrites, ...conf.redirects].map((r) => new RegExp(`^${r.source}$`))
+  const routes = [...readFileSync(join(REPO, 'src/AppRoutes.tsx'), 'utf8').matchAll(/<Route\s+path="([^"]+)"/g)].map((x) => x[1]).filter((x) => x !== '*')
+  const drawn = new Set(PREVIEW_METAS.map((m) => m.path))
+  const missed = routes.filter((r) => !drawn.has(r) && !/^\/(business-services|ax-industries)\/:slug$/.test(r) && !known.some((k) => k.test(r.replace(/:\w+/g, 'x'))))
+  ok('모든 화면 주소가 서버 규칙에 있음', routes.length > 35 && missed.length === 0 && conf.rewrites.every((r) => r.destination === '/app.html'), `${routes.length} ${missed.join(' ')}`)
   const all = PREVIEW_METAS
   const sitemap = readFileSync(join(REPO, 'public/sitemap.xml'), 'utf8')
   for (const m of all) {

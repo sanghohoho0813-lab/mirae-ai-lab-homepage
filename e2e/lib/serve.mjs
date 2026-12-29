@@ -1,4 +1,4 @@
-// 배포될 결과물(dist)을 Vercel 과 같은 규칙으로 내준다 — 실제 파일 → <주소>/index.html → vercel.json 의 rewrites, 그리고 headers.
+// 배포될 결과물(dist)을 Vercel 과 같은 규칙으로 내준다 — vercel.json 의 redirects → 실제 파일 → <주소>/index.html → rewrites → 404.html(상태 404), 그리고 headers.
 //   node lib/serve.mjs [폴더=../dist] [포트=4580]
 import { createServer } from 'node:http'
 import { existsSync, readFileSync, statSync } from 'node:fs'
@@ -12,17 +12,22 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
 export function serveDist(dir, port, host = '127.0.0.1') {
   const conf = JSON.parse(readFileSync(join(REPO, 'vercel.json'), 'utf8'))
   const re = (s) => new RegExp(`^${s}$`)
+  const redirects = (conf.redirects ?? []).map((r) => [re(r.source), r.destination, r.permanent ? 308 : 307])
   const rewrites = (conf.rewrites ?? []).map((r) => [re(r.source), r.destination])
   const headers = (conf.headers ?? []).map((h) => [re(h.source), h.headers])
   const zipped = new Map()
   const server = createServer((req, res) => {
-    const path = decodeURIComponent(new URL(req.url, 'http://x').pathname)
+    const { pathname, search } = new URL(req.url, 'http://x')
+    const path = decodeURIComponent(pathname)
+    const moved = redirects.find(([r]) => r.test(path))
+    if (moved) return res.writeHead(moved[2], { Location: moved[1] + search }).end()
     const h = { 'Cache-Control': 'public, max-age=0, must-revalidate' }
     for (const [r, list] of headers) if (r.test(path)) for (const { key, value } of list) h[key] = value
     let file = join(dir, normalize(path))
     const real = (f) => (existsSync(f) ? (statSync(f).isDirectory() ? real(join(f, 'index.html')) : f) : null)
     file = real(file) ?? rewrites.filter(([r]) => r.test(path)).map(([, d]) => real(join(dir, d))).find(Boolean)
-    if (!file) return res.writeHead(404, { ...h, 'Content-Type': 'text/plain' }).end('404')
+    const status = file ? 200 : 404
+    if (!file && (path.startsWith('/api/') || !(file = real(join(dir, '404.html'))))) return res.writeHead(404, { ...h, 'Content-Type': 'text/plain' }).end('404')
     const ext = extname(file)
     let body = readFileSync(file)
     h['Content-Type'] = MIME[ext] ?? 'application/octet-stream'
@@ -36,7 +41,7 @@ export function serveDist(dir, port, host = '127.0.0.1') {
       body = zipped.get(file)
       h['Content-Encoding'] = 'gzip'
     }
-    res.writeHead(200, { ...h, 'Content-Length': body.length }).end(body)
+    res.writeHead(status, { ...h, 'Content-Length': body.length }).end(body)
   })
   return new Promise((done) => server.listen(port, host, () => done(server)))
 }

@@ -53,7 +53,7 @@ function ampm(hm: string) {
 }
 
 function Time({ hm }: { hm: string }) {
-  return <time className="shrink-0 pb-0.5 text-[0.74rem] leading-none text-[#3A4855]">{ampm(hm)}</time>
+  return <time className="shrink-0 pb-0.5 text-[0.78rem] leading-none text-[#3A4855]">{ampm(hm)}</time>
 }
 
 export function KakaoCard({ s, real }: { s: Slide; real: boolean }) {

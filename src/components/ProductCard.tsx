@@ -79,7 +79,7 @@ export default function ProductCard({ pkg }: { pkg: BusinessPackage }) {
         <div className="flex items-start justify-between gap-1.5">
           <div className="flex min-w-0 flex-wrap items-center gap-1.5">
             <span className={`rounded-full px-2 py-0.5 text-[0.76rem] font-bold sm:px-2.5 sm:py-1 sm:text-[0.82rem] ${categoryToneClass[pkg.category] ?? 'bg-slate-100 text-slate-600'}`}>{pkg.categoryLabel ?? pkg.category}</span>
-            {!flagship && pkg.badge && <span className="hidden shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-[0.82rem] font-semibold text-slate-500 sm:inline">{pkg.badge}</span>}
+            {!flagship && pkg.badge && <span className="hidden shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-[0.82rem] font-semibold text-slate-600 sm:inline">{pkg.badge}</span>}
           </div>
           <div className="-mr-1 -mt-0.5 flex shrink-0 items-center gap-0.5">
             <button
@@ -134,7 +134,7 @@ export default function ProductCard({ pkg }: { pkg: BusinessPackage }) {
         {/* 가격 존 — 가격 강조 (결제/상담 구분 배지는 노출하지 않음) */}
         <div className="mt-2.5 sm:mt-3.5">
           <div className="flex items-baseline gap-1.5">
-            <span className={`font-black tracking-tight ${pkg.priceType === 'consult' ? 'text-[1.2rem] text-slate-700 sm:text-[1.6rem]' : flagship ? 'text-[1.35rem] text-amber-600 sm:text-[1.85rem]' : 'text-[1.35rem] text-slate-900 sm:text-[1.85rem]'}`}>{priceText}</span>
+            <span className={`font-black tracking-tight ${pkg.priceType === 'consult' ? 'text-[1.2rem] text-slate-700 sm:text-[1.6rem]' : flagship ? 'text-[1.35rem] text-amber-700 sm:text-[1.85rem]' : 'text-[1.35rem] text-slate-900 sm:text-[1.85rem]'}`}>{priceText}</span>
           </div>
           {pkg.priceHighlight && <p className="mt-1 text-[0.8rem] font-bold leading-snug text-rose-600 sm:mt-1.5 sm:text-[0.9rem]">{formatKoreanMoney(pkg.priceHighlight)}</p>}
         </div>
