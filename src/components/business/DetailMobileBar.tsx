@@ -37,7 +37,8 @@ export default function DetailMobileBar({
     )
 
   return (
-    <div
+    <nav
+      aria-label="빠른 상담"
       {...dataAttrs}
       data-bottom-bar
       className="fixed inset-x-0 bottom-0 z-40 flex items-stretch gap-1.5 border-t border-[#E7EAEE] bg-[#FAFAF8]/95 px-2.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-4px_16px_rgba(23,27,32,0.08)] backdrop-blur-md sm:hidden"
@@ -57,6 +58,6 @@ export default function DetailMobileBar({
         </svg>
       </a>
       <HistoryNavInline />
-    </div>
+    </nav>
   )
 }

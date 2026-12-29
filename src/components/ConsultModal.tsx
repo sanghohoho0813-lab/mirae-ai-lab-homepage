@@ -516,7 +516,7 @@ export default function ConsultModal({
   // ── 재사용 필드 블록 ─────────────────────────────────────────────
   const contextBlock = contextRows.length > 0 && (
     <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-      <p className="text-[0.78rem] font-black uppercase tracking-wide text-slate-400">신청 내용</p>
+      <p className="text-[0.78rem] font-black uppercase tracking-wide text-slate-600">신청 내용</p>
       <dl className="mt-2 space-y-1.5">
         {contextRows.map((row) => (
           <div key={`${row.label}-${row.value}`} className="flex gap-2 text-[0.92rem]">
@@ -555,7 +555,7 @@ export default function ConsultModal({
             기업 분석, 자금 전략, AX 실행 설계를 먼저 진행하고, 비용은 상담 때 안내해 드립니다. 본개발비는 자금 조달 뒤 구현 수준에 맞춰 정산합니다. 조달 결과와 금액은 기관 심사에 따라 달라집니다. 상담 접수만으로는 비용이 들지 않으며, 유료 컨설팅은 적합성 검토 후 별도 계약과 결제로 시작합니다.
           </p>
           <div className="mt-3">
-            <p className="mb-1.5 text-[0.82rem] font-semibold text-slate-500">희망 구현단계 <span className="font-normal text-slate-400">(선택 · 진단 후 정해도 돼요)</span></p>
+            <p className="mb-1.5 text-[0.82rem] font-semibold text-slate-500">희망 구현단계 <span className="font-normal text-slate-500">(선택 · 진단 후 정해도 돼요)</span></p>
             <div className="flex flex-wrap gap-1.5">
               {BUILD_LEVEL_CHOICES.map((lv) => {
                 const on = buildLevel === lv
@@ -595,7 +595,7 @@ export default function ConsultModal({
 
   const methodBlock = showContactMethod && (
     <div>
-      <p className={labelClass}>상담 희망 방식 <span className="font-normal text-slate-400">(선택)</span></p>
+      <p className={labelClass}>상담 희망 방식 <span className="font-normal text-slate-500">(선택)</span></p>
       <div className="flex flex-wrap gap-2">
         {CONSULT_METHODS.map((m) => {
           const on = method === m
@@ -620,7 +620,7 @@ export default function ConsultModal({
   const companyNameBlock = (
     <div>
       <label htmlFor="consult-company" className={labelClass}>
-        회사명 <span className="font-normal text-slate-400">(선택)</span>
+        회사명 <span className="font-normal text-slate-500">(선택)</span>
       </label>
       <input id="consult-company" name="company" type="text" autoComplete="organization" value={companyName} onChange={(e) => setCompanyName(e.target.value)} placeholder="예: (주)미래상사" className={inputClass} />
     </div>
@@ -633,7 +633,7 @@ export default function ConsultModal({
   const companyFieldsBlock = showCompanyFields && (
     <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
       <p className="text-sm font-semibold text-slate-800">
-        기업 정보 <span className="font-normal text-slate-400">(선택 · 채워주시면 상담이 더 정확해져요)</span>
+        기업 정보 <span className="font-normal text-slate-500">(선택 · 채워주시면 상담이 더 정확해져요)</span>
       </p>
       <div className="mt-3 space-y-3">
         {CONSULT_COMPANY_FIELDS.map((f) => (
@@ -675,7 +675,7 @@ export default function ConsultModal({
   const fundingBlock = programSelect && (
     <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
       <p className="text-sm font-semibold text-slate-800">
-        자금 계획 <span className="font-normal text-slate-400">(선택 · 실제로 필요한지는 진단 후 함께 확인해요)</span>
+        자금 계획 <span className="font-normal text-slate-500">(선택 · 실제로 필요한지는 진단 후 함께 확인해요)</span>
       </p>
       <div className="mt-3 space-y-3">
         <Chips label="목표 조달금액" options={FUNDING_GOAL_OPTIONS} single value={goal} onPick={(v) => setGoal(goal === v ? '' : v)} />
@@ -744,7 +744,7 @@ export default function ConsultModal({
             <span className="text-[0.82rem] leading-snug text-slate-600">[필수] {AX_FORM.requiredConsents[1]}</span>
           </label>
           {axConsentError && <p role="alert" className="mt-1.5 text-[0.78rem] font-bold text-rose-600">AX 성장형 참여에는 위 2가지 동의가 필요합니다.</p>}
-          <p className="mt-2 text-[0.75rem] leading-snug text-slate-400">
+          <p className="mt-2 text-[0.75rem] leading-snug text-slate-500">
             좋은 말만 해 달라고 하지 않아요. 써 보신 그대로 솔직하게 알려 주세요.
           </p>
         </div>
@@ -763,7 +763,7 @@ export default function ConsultModal({
   // 선택 UI 가 아니라 "이미 선택됨" 표시다(다른 상품으로 바꾸는 드롭다운을 두지 않는다).
   const serviceBlock = presetService && (
     <div className="rounded-2xl border-2 border-[#D47A4A]/35 bg-[#E8B89A]/15 p-4">
-      <p className="text-[0.78rem] font-black uppercase tracking-wide text-[#B35E32]">신청 서비스</p>
+      <p className="text-[0.78rem] font-black uppercase tracking-wide text-[#9A4A22]">신청 서비스</p>
       <p className="mt-1.5 flex items-start gap-2 text-[1.02rem] font-black leading-snug text-[#171B20]">
         <span aria-hidden className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#D47A4A] text-[0.72rem] text-white">✓</span>
         {presetService}
@@ -775,9 +775,9 @@ export default function ConsultModal({
   const areasBlock = topicGroups.length === 0 && (
     <div>
       <p className={labelClass}>
-        {presetService ? '추가로 관심 있는 항목' : '함께 검토하고 싶은 분야'} <span className="font-normal text-slate-400">(선택)</span>
+        {presetService ? '추가로 관심 있는 항목' : '함께 검토하고 싶은 분야'} <span className="font-normal text-slate-500">(선택)</span>
       </p>
-      {presetService && <p className="-mt-0.5 mb-2 text-[0.8rem] leading-snug text-slate-400">여러 개 골라도 되고, 안 골라도 신청돼요.</p>}
+      {presetService && <p className="-mt-0.5 mb-2 text-[0.8rem] leading-snug text-slate-500">여러 개 골라도 되고, 안 골라도 신청돼요.</p>}
       <div className="mt-1.5">
         <InterestPicker idPrefix="cm" value={areas} onChange={setAreas} />
       </div>
@@ -786,8 +786,8 @@ export default function ConsultModal({
 
   const topicsBlock = topicGroups.length > 0 && (
     <div>
-      <p className={labelClass}>{isAx ? '관심 상품·추가 모듈' : '관심 상품'} <span className="font-normal text-slate-400">(선택)</span></p>
-      <p className="-mt-0.5 mb-2 text-[0.8rem] leading-snug text-slate-400">안 고르셔도 상담에서 상황에 맞게 추천해 드려요.</p>
+      <p className={labelClass}>{isAx ? '관심 상품·추가 모듈' : '관심 상품'} <span className="font-normal text-slate-500">(선택)</span></p>
+      <p className="-mt-0.5 mb-2 text-[0.8rem] leading-snug text-slate-500">안 고르셔도 상담에서 상황에 맞게 추천해 드려요.</p>
       <div className="space-y-1.5">
         {topicGroups.map((g) => {
           const isOpen = expanded.includes(g.title)
@@ -806,7 +806,7 @@ export default function ConsultModal({
                   {g.title}
                   {picked > 0 && <span className="ml-1.5 text-xs font-bold text-blue-600">· {picked}개 선택</span>}
                 </span>
-                <svg viewBox="0 0 24 24" className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <svg viewBox="0 0 24 24" className={`h-4 w-4 shrink-0 text-slate-500 transition-transform ${isOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                   <path d="M6 9l6 6 6-6" />
                 </svg>
               </button>
@@ -851,7 +851,7 @@ export default function ConsultModal({
   const messageBlock = (
     <div>
       <label htmlFor="consult-message" className={labelClass}>
-        {programSelect ? '지금 가장 어려운 점' : '문의 내용'} <span className="font-normal text-slate-400">(선택)</span>
+        {programSelect ? '지금 가장 어려운 점' : '문의 내용'} <span className="font-normal text-slate-500">(선택)</span>
       </label>
       <textarea
         id="consult-message"
@@ -868,7 +868,7 @@ export default function ConsultModal({
   const messageExtraBlock = programSelect && (
     <div>
       <label htmlFor="consult-message-extra" className={labelClass}>
-        추가 문의 <span className="font-normal text-slate-400">(선택)</span>
+        추가 문의 <span className="font-normal text-slate-500">(선택)</span>
       </label>
       <textarea
         id="consult-message-extra"
@@ -909,7 +909,7 @@ export default function ConsultModal({
 
   const reviewBlock = programSelect && reviewRows.length > 0 && (
     <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-      <p className="text-[0.78rem] font-black uppercase tracking-wide text-slate-400">입력하신 내용 한눈에 보기</p>
+      <p className="text-[0.78rem] font-black uppercase tracking-wide text-slate-600">입력하신 내용 한눈에 보기</p>
       <dl className="mt-2 space-y-1">
         {reviewRows.map(([k, v]) => (
           <div key={k} className="flex gap-2 text-[0.85rem]">
@@ -978,7 +978,7 @@ export default function ConsultModal({
     </div>
   )
 
-  const stepHint = <p className="mt-2.5 text-center text-xs text-slate-400">무료 · 신청 1~2분 · 진행 여부는 상담 후 결정</p>
+  const stepHint = <p className="mt-2.5 text-center text-xs text-slate-500">무료 · 신청 1~2분 · 진행 여부는 상담 후 결정</p>
 
   return (
     <div
@@ -1003,7 +1003,7 @@ export default function ConsultModal({
             type="button"
             onClick={requestClose}
             aria-label="닫기"
-            className="-mr-1.5 -mt-1.5 grid h-9 w-9 shrink-0 place-items-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+            className="-mr-1.5 -mt-1.5 grid h-9 w-9 shrink-0 place-items-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700"
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
               <path d="M6 6l12 12M18 6L6 18" />
@@ -1031,12 +1031,12 @@ export default function ConsultModal({
                     >
                       <span
                         className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[0.78rem] font-black ${
-                          state === 'current' ? 'bg-blue-600 text-white' : state === 'done' ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-400'
+                          state === 'current' ? 'bg-blue-600 text-white' : state === 'done' ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-600'
                         }`}
                       >
                         {state === 'done' ? '✓' : n}
                       </span>
-                      <span className={`text-[0.82rem] font-bold ${state === 'current' ? 'text-slate-900' : state === 'done' ? 'text-blue-700' : 'text-slate-400'}`}>{title}</span>
+                      <span className={`text-[0.82rem] font-bold ${state === 'current' ? 'text-slate-900' : state === 'done' ? 'text-blue-700' : 'text-slate-500'}`}>{title}</span>
                     </button>
                     {n < stepTitles.length && <span className={`h-[2px] flex-1 rounded-full ${n < step ? 'bg-blue-200' : 'bg-slate-100'}`} />}
                   </li>

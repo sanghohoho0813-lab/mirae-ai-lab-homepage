@@ -53,11 +53,11 @@ type MenuConfig = {
 
 // 넘버·라인·배지 수준으로만 색을 쓰고, 본문 텍스트는 통일된 네이비 계열을 유지합니다.
 const ACCENT: Record<MenuAccent, { no: string; dot: string; line: string; activeBg: string; activeText: string; badge: string; groupBg: string }> = {
-  blue: { no: 'text-blue-600', dot: 'bg-blue-500', line: 'bg-blue-200', activeBg: 'bg-blue-100', activeText: 'text-blue-800', badge: 'bg-blue-600', groupBg: 'bg-blue-50' },
-  cyan: { no: 'text-cyan-600', dot: 'bg-cyan-500', line: 'bg-cyan-200', activeBg: 'bg-cyan-100', activeText: 'text-cyan-800', badge: 'bg-cyan-600', groupBg: 'bg-cyan-50' },
-  violet: { no: 'text-violet-600', dot: 'bg-violet-500', line: 'bg-violet-200', activeBg: 'bg-violet-100', activeText: 'text-violet-800', badge: 'bg-violet-600', groupBg: 'bg-violet-50' },
+  blue: { no: 'text-blue-700', dot: 'bg-blue-500', line: 'bg-blue-200', activeBg: 'bg-blue-100', activeText: 'text-blue-800', badge: 'bg-blue-600', groupBg: 'bg-blue-50' },
+  cyan: { no: 'text-cyan-800', dot: 'bg-cyan-500', line: 'bg-cyan-200', activeBg: 'bg-cyan-100', activeText: 'text-cyan-800', badge: 'bg-cyan-700', groupBg: 'bg-cyan-50' },
+  violet: { no: 'text-violet-700', dot: 'bg-violet-500', line: 'bg-violet-200', activeBg: 'bg-violet-100', activeText: 'text-violet-800', badge: 'bg-violet-600', groupBg: 'bg-violet-50' },
   amber: { no: 'text-[#A84F26]', dot: 'bg-[#D47A4A]', line: 'bg-[#F0D2BE]', activeBg: 'bg-[#F9DFC6]', activeText: 'text-[#7A3A17]', badge: 'bg-[#B35A2A]', groupBg: 'bg-[#FBF1E8]' },
-  slate: { no: 'text-slate-500', dot: 'bg-slate-400', line: 'bg-slate-200', activeBg: 'bg-slate-200', activeText: 'text-slate-900', badge: 'bg-slate-600', groupBg: 'bg-slate-100' },
+  slate: { no: 'text-slate-600', dot: 'bg-slate-400', line: 'bg-slate-200', activeBg: 'bg-slate-200', activeText: 'text-slate-900', badge: 'bg-slate-600', groupBg: 'bg-slate-100' },
 }
 
 // 대표자용 — 선택 페이지의 두 서비스(기술사업·MVP / Full AX)와 1:1. 실제 존재하는 라우트·앵커만 사용한다.
@@ -394,7 +394,7 @@ export default function PublicMenuDrawer({
                 type="button"
                 onClick={requestClose}
                 aria-label="메뉴 닫기"
-                className="grid h-11 w-11 place-items-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500"
+                className="grid h-11 w-11 place-items-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500"
               >
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
                   <path d="m6 6 12 12M18 6 6 18" />
@@ -509,7 +509,7 @@ export default function PublicMenuDrawer({
                                 {m.no && <span className={`mt-0.5 shrink-0 text-[0.85rem] font-black tabular-nums ${acc.no}`}>{m.no}.</span>}
                                 <span className="min-w-0">
                                   <span className="block text-[0.95rem] font-semibold leading-snug">{m.label}</span>
-                                  {m.desc && <span className="mt-0.5 block text-xs leading-snug text-slate-400">{m.desc}</span>}
+                                  {m.desc && <span className="mt-0.5 block text-xs leading-snug text-slate-600">{m.desc}</span>}
                                 </span>
                               </span>
                               {active && <span className={`shrink-0 rounded-md px-1.5 py-0.5 text-xs font-black text-white ${acc.badge}`}>현재</span>}

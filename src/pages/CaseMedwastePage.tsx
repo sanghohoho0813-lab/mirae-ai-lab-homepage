@@ -134,7 +134,7 @@ function Avatar({ who, hidden = false }: { who: 'me' | '대표' | '이사' | und
 /** 카카오톡 모양 말풍선 — 노란색 김 팀장(오른쪽), 흰색 고객사(왼쪽). 시각은 말풍선 옆 */
 function Bubble({ m, first = true }: { m: ChatMsg; first?: boolean }) {
   const me = m.r === 'me'
-  const time = <span className="shrink-0 pb-0.5 text-[0.76rem] tabular-nums text-[#4E5968]">{m.hm}</span>
+  const time = <span className="shrink-0 pb-0.5 text-[0.76rem] tabular-nums text-[#3F4A58]">{m.hm}</span>
   return (
     <div className={`flex items-start gap-2 ${me ? 'flex-row-reverse' : ''}`}>
       <Avatar who={me ? 'me' : m.who} hidden={!first} />
@@ -320,7 +320,9 @@ function TermHint({ children, tone, term = 'newborn', small = false }: { childre
           <div
             ref={pop}
             id={popId}
-            role="tooltip"
+            // 눌러서 연 창에는 닫기 버튼이 있다 — 풍선말(tooltip)이 아니라 작은 창으로 알린다
+            role={mode === 'click' ? 'dialog' : 'tooltip'}
+            aria-label={mode === 'click' ? def.title : undefined}
             data-term-pop={term}
             onPointerEnter={() => window.clearTimeout(timer.current)}
             onPointerLeave={(e) => e.pointerType === 'mouse' && hideSoon()}
@@ -620,7 +622,7 @@ export default function CaseMedwastePage() {
       </header>
 
       {/* 글자 1.1배 — 머리띠와 본문만 */}
-      <div className="[zoom:1.1]">
+      <main className="[zoom:1.1]">
         {/* 머리 — 먹색 띠 + 골드 */}
         <section className="relative overflow-hidden bg-[#0B0E12] text-white">
           <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#D8A871]/15 blur-3xl" />
@@ -642,7 +644,7 @@ export default function CaseMedwastePage() {
           </div>
         </section>
 
-        <main className="mx-auto flex max-w-[780px] flex-col gap-5 px-4 pb-14">
+        <div className="mx-auto flex max-w-[780px] flex-col gap-5 px-4 pb-14">
           {/* 결론 */}
           <div data-case-answer className="relative z-10 -mt-10 flex flex-col gap-3.5 rounded-2xl bg-white px-5 pb-6 pt-8 shadow-[0_1px_2px_rgba(23,27,32,0.06),0_14px_34px_rgba(23,27,32,0.12)] sm:px-7 sm:pb-7 sm:pt-9">
             <p className="flex items-center gap-2.5 text-[1.24rem] font-extrabold leading-snug text-[#171B20]">
@@ -843,13 +845,13 @@ export default function CaseMedwastePage() {
                   <div data-case-form-heads className="grid gap-3 sm:grid-cols-2">
                     <button type="button" onClick={() => openForm(DOCS.form.memo.page)} className="flex flex-col gap-1.5 rounded-xl bg-[#ECE6DC] p-2 text-left transition-shadow hover:shadow-md" aria-label="처음 받은 양식의 리틀펭귄 표시 쪽을 미리 보기로 열기">
                       <img src="/business/ax/case-medwaste-form-p16-head.webp" width={830} height={168} loading="lazy" alt="처음 받은 양식 머리말: 리틀펭귄 / 퍼스트펭귄 / Pre-ICON 보증용 (사업계획서 별첨)" className="block h-auto w-full rounded-lg bg-white" />
-                      <span className="px-1 text-[0.86rem] text-[#646E78]">
+                      <span className="px-1 text-[0.86rem] text-[#4F5862]">
                         처음 받은 양식(착오로 받은 양식) <span className={`font-semibold ${BRONZE}`}>· 눌러서 양식 보기</span>
                       </span>
                     </button>
                     <figure className="flex flex-col gap-1.5 rounded-xl bg-[#ECE6DC] p-2">
                       <img src="/business/ax/case-medwaste-final-p26-head.webp" width={830} height={168} loading="lazy" alt="실제 제출한 사업계획서 26쪽 머리말: 뉴본펭귄 보증용 (사업계획서 별첨)" className="block h-auto w-full rounded-lg bg-white" />
-                      <figcaption className="px-1 text-[0.86rem] text-[#646E78]">실제 제출본 · 26쪽 (최종 제출본, 머리말만)</figcaption>
+                      <figcaption className="px-1 text-[0.86rem] text-[#4F5862]">실제 제출본 · 26쪽 (최종 제출본, 머리말만)</figcaption>
                     </figure>
                   </div>
                 </li>
@@ -919,7 +921,7 @@ export default function CaseMedwastePage() {
                 {CASE_SCENES.map((s) => (
                   <article key={s.date} data-case-scene className="flex flex-col gap-3 rounded-xl bg-[#B2C7D9] p-3.5">
                     <header className="flex flex-col items-center gap-1 text-center">
-                      <p className="rounded-full bg-black/15 px-3 py-0.5 text-[0.76rem] font-semibold text-white">
+                      <p className="rounded-full bg-black/50 px-3 py-0.5 text-[0.76rem] font-semibold text-white">
                         2026년 {s.date} ({s.wd})
                         {s.night && ' · 밤'}
                         {s.weekend && ' · 주말'}
@@ -1110,8 +1112,8 @@ export default function CaseMedwastePage() {
             </div>
           </section>
           <p className="px-1 text-center text-[0.86rem] text-[#646E78]">심사 결과는 기업마다 다릅니다.</p>
-        </main>
-      </div>
+        </div>
+      </main>
 
       <LegalFooter />
       <KakaoFloat />

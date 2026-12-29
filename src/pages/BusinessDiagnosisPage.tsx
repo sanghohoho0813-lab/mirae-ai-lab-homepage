@@ -397,7 +397,7 @@ export default function BusinessDiagnosisPage() {
               <button
                 type="button"
                 onClick={handleRestart}
-                className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C99257]"
+                className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C99257]"
               >
                 처음부터
               </button>
@@ -407,11 +407,10 @@ export default function BusinessDiagnosisPage() {
         </div>
       </header>
 
-      {screen === 'question' && current && (
-        <DiagnosisProgress questionNumber={qIdx + 1} total={visibleQs.length} percent={percent} onBack={handlePrev} />
-      )}
-
       <main className="flex flex-1 flex-col">
+        {screen === 'question' && current && (
+          <DiagnosisProgress questionNumber={qIdx + 1} total={visibleQs.length} percent={percent} onBack={handlePrev} />
+        )}
         {screen === 'start' && <DiagnosisStart hasSaved={hydrated && hasSaved} onStart={handleStart} onResume={handleResume} />}
 
         {screen === 'question' && current && (

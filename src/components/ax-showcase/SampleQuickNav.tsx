@@ -161,10 +161,12 @@ export default function SampleQuickNav({
   if (pillTo) {
     // 모아보기에서 돌아오면 보던 위치로(useReturnScroll) — 누르는 순간의 위치를 기억해 둔다
     return (
-      <Link to={pillTo} onClick={() => saveBusinessReturn('samples')} aria-label={pillLabel} className={PILL_CLASS}>
-        <span aria-hidden className="text-[1.05rem] leading-none text-[#E8B89A]">▦</span>
-        <span className="whitespace-nowrap text-[1.05rem] font-black leading-none sm:text-[1.06rem]">{pillLabel}</span>
-      </Link>
+      <nav aria-label="샘플">
+        <Link to={pillTo} onClick={() => saveBusinessReturn('samples')} aria-label={pillLabel} className={PILL_CLASS}>
+          <span aria-hidden className="text-[1.05rem] leading-none text-[#E8B89A]">▦</span>
+          <span className="whitespace-nowrap text-[1.05rem] font-black leading-none sm:text-[1.06rem]">{pillLabel}</span>
+        </Link>
+      </nav>
     )
   }
 

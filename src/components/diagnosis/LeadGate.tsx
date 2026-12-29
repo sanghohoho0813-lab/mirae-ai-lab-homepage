@@ -82,9 +82,9 @@ export default function LeadGate({ submitting, errorMessage, interests, onIntere
   return (
     <div className="animate-rise-in mx-auto mt-8 w-full max-w-[640px] rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-900/5 sm:p-8">
       <p className="text-sm font-black uppercase tracking-widest text-[#94602F]">AX Fit 상담 신청</p>
-      <h2 className="mt-2 text-xl font-black leading-[1.3] tracking-tight text-slate-900 sm:text-2xl">
+      <h1 className="mt-2 text-xl font-black leading-[1.3] tracking-tight text-slate-900 sm:text-2xl">
         진단 결과를 보고,<br className="sm:hidden" /> 어디부터 손댈지 같이 정해 드려요
-      </h2>
+      </h1>
       <p className="mt-2.5 text-[0.95rem] leading-relaxed text-slate-600">
         답하신 질문과 결과를 보고 담당자가 연락드릴게요.
       </p>
@@ -243,7 +243,7 @@ export default function LeadGate({ submitting, errorMessage, interests, onIntere
         >
           {submitting ? '접수하고 있어요…' : 'AX Fit 상담 신청하기'}
         </button>
-        <p className="text-center text-sm font-medium text-slate-400">연락처는 상담 목적으로만 사용합니다.</p>
+        <p className="text-center text-sm font-medium text-slate-500">연락처는 상담 목적으로만 사용합니다.</p>
       </div>
     </div>
   )

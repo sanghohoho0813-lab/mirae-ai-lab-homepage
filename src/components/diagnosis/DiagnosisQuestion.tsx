@@ -56,7 +56,7 @@ export default function DiagnosisQuestion({ question, value, feedback, inlinePan
 
   return (
     <div key={question.id} className="animate-rise-in mx-auto flex w-full max-w-[720px] flex-1 flex-col px-5 pb-32 pt-6 sm:pb-10 sm:pt-9">
-      <h2 className="text-2xl font-black leading-[1.3] tracking-tight text-slate-900 sm:text-[1.8rem]">{glossed(question.title)}</h2>
+      <h1 className="text-2xl font-black leading-[1.3] tracking-tight text-slate-900 sm:text-[1.8rem]">{glossed(question.title)}</h1>
       {question.desc && <p className="mt-2 text-base leading-relaxed text-slate-500">{question.desc}</p>}
       {question.note && (
         <p className="mt-3 flex items-start gap-2 rounded-xl bg-slate-50 px-3.5 py-3 text-[0.88rem] leading-relaxed text-slate-600 ring-1 ring-inset ring-slate-200">
@@ -99,7 +99,7 @@ export default function DiagnosisQuestion({ question, value, feedback, inlinePan
             >
               <span className="min-w-0">
                 <span className={`block text-base font-bold leading-snug ${isSel ? 'text-[#7E4B22]' : 'text-slate-800'}`}>{opt.label}</span>
-                {opt.desc && <span className="mt-0.5 block text-sm leading-snug text-slate-400">{opt.desc}</span>}
+                {opt.desc && <span className="mt-0.5 block text-sm leading-snug text-slate-600">{opt.desc}</span>}
               </span>
               <span
                 aria-hidden
@@ -146,7 +146,7 @@ export default function DiagnosisQuestion({ question, value, feedback, inlinePan
               </button>
             )}
             {!isMulti && question.optional && onSkip && (
-              <button type="button" onClick={onSkip} className="ml-auto min-h-[52px] px-3 text-sm font-semibold text-slate-400 underline underline-offset-4 hover:text-slate-600">
+              <button type="button" onClick={onSkip} className="ml-auto min-h-[52px] px-3 text-sm font-semibold text-slate-500 underline underline-offset-4 hover:text-slate-600">
                 나중에 답하기
               </button>
             )}

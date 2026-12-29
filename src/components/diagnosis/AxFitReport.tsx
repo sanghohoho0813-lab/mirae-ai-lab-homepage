@@ -317,7 +317,7 @@ export default function AxFitReportView({ report, submitted, consultationConsent
                     ? 'bg-[#D8A871] text-[#0B0E12]'
                     : isTarget
                       ? 'bg-white/[0.04] text-[#E6C396] ring-1 ring-inset ring-[#D8A871]/70'
-                      : 'bg-white/[0.06] text-slate-500 print:bg-slate-100 print:text-slate-400'
+                      : 'bg-white/[0.06] text-slate-400 print:bg-slate-100 print:text-slate-600'
                 }`}
               >
                 <span className="block text-[0.7rem] font-bold opacity-80">{isStart ? '여기서 시작' : isTarget ? '목표' : `STEP ${i + 1}`}</span>

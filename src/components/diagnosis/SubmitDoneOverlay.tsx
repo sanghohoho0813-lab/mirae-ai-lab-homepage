@@ -77,7 +77,7 @@ export default function SubmitDoneOverlay({ open, onClose, consultationConsented
             ? '담당 컨설턴트가 차례로 연락드릴게요.'
             : '진단 결과도 저장했어요. 담당 컨설턴트가 차례로 연락드릴게요.'}
         </p>
-        <p className="mt-2 text-[0.85rem] leading-relaxed text-slate-400">
+        <p className="mt-2 text-[0.85rem] leading-relaxed text-slate-500">
           답하신 질문과 결과도 담당자에게 같이 전달됐어요.
         </p>
 
@@ -89,7 +89,7 @@ export default function SubmitDoneOverlay({ open, onClose, consultationConsented
         >
           확인
         </button>
-        <p className="mt-2.5 text-xs text-slate-400">닫으면 결과를 다시 보거나 PDF로 저장할 수 있어요.</p>
+        <p className="mt-2.5 text-xs text-slate-500">닫으면 결과를 다시 보거나 PDF로 저장할 수 있어요.</p>
       </div>
     </div>
   )

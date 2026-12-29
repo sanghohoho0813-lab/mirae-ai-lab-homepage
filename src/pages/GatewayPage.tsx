@@ -87,7 +87,7 @@ export default function GatewayPage() {
       </div>
 
       {/* 위 — 로고와 계정 */}
-      <div className="hero-anim relative z-20 mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-4 pt-3 sm:px-8 sm:pt-7">
+      <header className="hero-anim relative z-20 mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-4 pt-3 sm:px-8 sm:pt-7">
         {/* 모바일은 로고 자체를 키우는 대신 태그라인을 접는다 — 그래야 오른쪽 로그인 버튼이 잘리지 않는다 */}
         <BrandLogo
           to="/"
@@ -96,7 +96,7 @@ export default function GatewayPage() {
           taglineClassName="hidden! sm:block! sm:text-[0.74rem]! sm:tracking-[0.2em]!"
         />
         <AccountMenu tone="dark" className="shrink-0" />
-      </div>
+      </header>
 
       {/* 본문 */}
       <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 pb-6 pt-3 sm:px-8 sm:pb-14 sm:pt-10">
