@@ -35,7 +35,9 @@ export default function AxIndustryDetailPage() {
 
   if (!industry) return <NotFoundPage />
 
-  const others = AX_V2_INDUSTRIES.filter((i) => i.slug !== industry.slug).slice(0, 6)
+  // 목록에서 바로 다음 여섯 업종 — 앞의 몇 곳만 계속 보이지 않고 모든 업종이 고르게 이어진다
+  const at = AX_V2_INDUSTRIES.findIndex((i) => i.slug === industry.slug)
+  const others = Array.from({ length: 6 }, (_, i) => AX_V2_INDUSTRIES[(at + 1 + i) % AX_V2_INDUSTRIES.length])
 
   return (
     <div className="min-h-screen bg-slate-950 text-white">
@@ -84,7 +86,7 @@ export default function AxIndustryDetailPage() {
             ))}
           </div>
           <p className="mt-4 break-keep border-l-2 border-amber-400 pl-3.5 text-[1.26rem] font-bold leading-relaxed text-amber-100 sm:text-[1.24rem]">
-            {industry.targetCustomer}에게 특히 잘 맞아요.
+            {industry.targetCustomer}{(industry.targetCustomer.charCodeAt(industry.targetCustomer.length - 1) - 0xac00) % 28 ? '이라면' : '라면'} 특히 잘 맞아요.
           </p>
         </div>
       </section>
@@ -119,7 +121,7 @@ export default function AxIndustryDetailPage() {
           </h2>
           <div className="mt-4 grid gap-3 lg:grid-cols-2">
             {industry.ideas.map((idea) => (
-              <AxBusinessIdeaCard key={idea.no} heading="h3" idea={idea} industryName={industry.displayName} industrySlug={industry.slug} variant="full" />
+              <AxBusinessIdeaCard key={idea.no} heading="h3" idea={idea} variant="full" />
             ))}
           </div>
         </div>

@@ -6,8 +6,6 @@ import type { AxV2Idea } from '../../data/axIndustryShowcaseV2'
 
 export default function AxBusinessIdeaCard({
   idea,
-  industryName,
-  industrySlug,
   /** compact: 홈용(접힘 시작) / full: 상세용(펼침 시작) */
   variant = 'compact',
   /** 상세페이지 안에서는 '더 알아보기'가 같은 페이지를 다시 가리키므로 숨긴다 */
@@ -15,8 +13,6 @@ export default function AxBusinessIdeaCard({
   heading: Title = 'h4',
 }: {
   idea: AxV2Idea
-  industryName: string
-  industrySlug: string
   variant?: 'compact' | 'full'
   showDetailLink?: boolean
   /** 바로 위 제목이 h2 면 'h3', h3 이면 'h4'(기본) — 제목 단계를 건너뛰지 않게 */
@@ -79,7 +75,6 @@ export default function AxBusinessIdeaCard({
             우리 회사 AX 가능성 진단 <span aria-hidden>→</span>
           </Link>
         )}
-        <span className="sr-only">{industryName} 업종 AX 확장 예시 {industrySlug}</span>
       </div>
     </article>
   )

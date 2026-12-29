@@ -110,7 +110,7 @@ try {
   const lack = [...letters].filter((c) => !font.hangul.includes(c))
   ok('글꼴: 화면에 쓰인 한글이 사이트 글꼴에 거의 다 있음(빠진 글자 15개 이하) — 많아지면 python3 scripts/make-site-fonts.py', letters.size > 500 && lack.length <= 15, lack.join(''))
   const given = all.map((m) => m.image).filter(Boolean)
-  ok('그림이 서로 다르고, 업종 15 · 주요 8장이 모두 있음', given.length === 23 && new Set(given).size === 23, String(given.length))
+  ok('그림이 서로 다르고, 업종 15 · 주요 8 · 상품 16장이 모두 있음', given.length === 39 && new Set(given).size === 39, String(given.length))
   // 인증 · 확인은 기관 심사 사항 — '보장하나요?'에 '네'로 답하지 않는다
   const promise = businessPackages.flatMap((p) => p.faqs.filter((f) => /보장/.test(f.q) && !f.a.startsWith('아니요')).map((f) => `${p.slug}: ${f.a}`))
   ok("상품 안내: '보장하나요?' 질문에 모두 '아니요'로 답함", promise.length === 0, promise.join(' / '))

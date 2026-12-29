@@ -323,7 +323,7 @@ export default function BusinessServiceDetailPage() {
             <div className="mt-7 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-sm font-bold text-slate-500">
               <span className="inline-flex items-center gap-1.5"><span aria-hidden>🏆</span> 누적 자금조달 100억+</span>
               <span className="text-slate-300" aria-hidden>·</span>
-              <span>실무 경력 8년+</span>
+              <span>실무 경력 9년</span>
             </div>
           )}
         </div>
@@ -565,7 +565,7 @@ export default function BusinessServiceDetailPage() {
                 <div className="mx-auto mt-9 grid max-w-lg grid-cols-3 gap-3">
                   {[
                     { v: '100억+', l: '누적 자금조달' },
-                    { v: '8년+', l: '실무 경력' },
+                    { v: '9년', l: '실무 경력' },
                     { v: '무료', l: '가능성 진단' },
                   ].map((s) => (
                     <div key={s.l} className="rounded-2xl bg-slate-50 p-4 text-center ring-1 ring-slate-100">

@@ -665,7 +665,7 @@ export default function CaseMedwastePage() {
               </p>
             </div>
             <p className="leading-[1.8] text-[#343B44]">
-              업력 4년차, 2023·2024년 자본잠식, 작년 매출 5억대, 부채비율 6,925%. 봄에는 정책자금 두 곳에서 모두 거절됐습니다. 그 뒤 <b className="text-[#171B20]">연구개발전담부서, 특허 출원, 벤처기업확인, 직접 만든 운영 시스템</b>으로 기술 기업이라는 근거를 하나씩 쌓아, 신용보증기금 스타트업지점의 <b className="text-[#171B20]">뉴본펭귄(최대 10억원 프로그램)</b>에 선정됐습니다.
+              업력 4년차, 2023·2024년 자본잠식, 2025년 매출 5억대, 부채비율 6,925%. 봄에는 정책자금 두 곳에서 모두 거절됐습니다. 그 뒤 <b className="text-[#171B20]">연구개발전담부서, 특허 출원, 벤처기업확인, 직접 만든 운영 시스템</b>으로 기술 기업이라는 근거를 하나씩 쌓아, 신용보증기금 스타트업지점의 <b className="text-[#171B20]">뉴본펭귄(최대 10억원 프로그램)</b>에 선정됐습니다.
             </p>
             <div data-case-special className="rounded-xl bg-[#171B20] px-4 py-4 text-white sm:px-5">
               <p className="text-[0.86rem] font-bold text-[#E6C396]">이 사례가 특별한 이유</p>

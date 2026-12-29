@@ -39,6 +39,6 @@ export const PREVIEW_METAS: PreviewMeta[] = [
     alt: `${d.displayName} 업종 AX — 미래AI랩`,
   })),
   // funding-consulting 은 Full AX 구축으로 보내는 주소라 뺀다
-  ...businessPackages.filter((p) => p.slug !== 'funding-consulting').map(packageMeta),
+  ...businessPackages.filter((p) => p.slug !== 'funding-consulting').map((p) => ({ ...packageMeta(p), image: `/og/p-${p.slug}.jpg`, alt: `${packageMeta(p).title.split(' | ')[0]} — 미래AI랩` })),
   ...LEGAL_METAS,
 ]

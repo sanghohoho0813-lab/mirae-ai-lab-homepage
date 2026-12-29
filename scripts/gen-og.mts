@@ -1,4 +1,4 @@
-// 카카오톡 · 문자 · SNS 링크 미리보기 그림(1200×630) — 주요 페이지 8장 + 업종별 AX 15장을 public/og/ 에 만든다.
+// 카카오톡 · 문자 · SNS 링크 미리보기 그림(1200×630) — 주요 페이지 8장 + 업종별 AX 15장 + 상품 16장을 public/og/ 에 만든다.
 // 실행: cd e2e && CHROMIUM_PATH=/opt/pw-browsers/chromium npx tsx ../scripts/gen-og.mts [이름…]
 // 어느 주소가 어느 그림을 쓰는지는 src/data/previewMetas.ts. 그림을 다시 만들면 빌드가 주소 뒤 ?v= 를 알아서 바꾼다(카톡이 옛 그림을 붙들지 않게).
 // 카톡 대화창에서는 폭 5cm 남짓으로 보이므로 글자는 두세 줄 · 80px 이상, 위아래 15px 은 잘릴 수 있어 비워 둔다.
@@ -70,6 +70,30 @@ for (const d of AX_V2_INDUSTRIES)
     // 02번 그림 오른쪽의 폰 화면만 쓴다(왼쪽에 박힌 글은 가리고, 오른쪽 위 쪽번호는 잘라 낸다)
     art: `<div style="position:absolute;inset:0;overflow:hidden">${img(d.stages[1].img.src, 'right:-60px;top:-64px;height:740px')}<div style="position:absolute;inset:0;background:linear-gradient(90deg,#070C1C 0,#070C1C ${FADE[d.slug] ?? 55}%,rgba(7,12,28,0) ${(FADE[d.slug] ?? 55) + 10}%)"></div></div>`,
   }
+
+// 상품 페이지 — 목록 배너와 같은 색 계열. 금액 · 한도는 바뀔 수 있어 넣지 않는다. 서류 그림이 있는 상품은 그 서류를, 없으면 글자를 크게 쓴다
+const tint = (glow: string, hi: string, soft = '#D3D9E4'): Look => ({ bg: `radial-gradient(900px 700px at 100% 0,${glow} 0,#0B0F1A 72%)`, ink: '#FFFFFF', hi, soft, logo: 'light' })
+const TEAL = tint('#0E4A63', '#63D4FF'), WINE = tint('#5A1836', '#FFD35C', '#E4D3D9'), GREEN = tint('#14512A', '#FFD84D', '#D0E0D4'), BLUE = tint('#173C8C', '#FFD84D'), AMBER = tint('#54400C', '#FFB84A', '#E2DACA'), RED = tint('#6A1616', '#FFC24D', '#E6D3D0'), MINT = tint('#0C4F42', '#6FEBC0', '#CFE2DC')
+const doc = (p: string) => shot(p, 770, 96, 330, 8, 5)
+const products: Record<string, [Look, string, string, string?]> = {
+  'employment-subsidy': [GREEN, '직원 뽑기 전에<br><b>고용지원금</b>', '신규채용 · 고용유지 · 육아지원'],
+  'venture-innovation': [BLUE, '<b>벤처기업확인</b><br>혁신성장유형', '기술성 · 성장성 정리 · 특허 출원', doc('business/stories/cert-venture.webp')],
+  'venture-investment': [tint('#3B1C74', '#CBA6FF', '#DAD3E8'), '<b>벤처기업확인</b><br>투자유형', '투자 소득공제 · 요건 충족 시'],
+  'responsive-homepage': [TEAL, '24시간 일하는<br><b>회사 홈페이지</b>', '휴대폰 · PC 모두 잘 보이게', shot('portfolio/eduplaza.webp', 735, 90, 430, 12, 4) + shot('portfolio/expertmatch.webp', 780, 345, 430, 12, -3)],
+  'ai-ax-system': [TEAL, '반복업무 하나<br><b>빠르게 자동화</b>', '소형 업무자동화 MVP'],
+  'ax-full-package': [TEAL, '회사 일을<br><b>한 화면에서</b>', 'AX 풀 패키지 · PC · 스마트폰', img('assets/business-services/cards/ax-visual.webp', 'right:14px;top:92px;width:470px')],
+  'welfare-fund': [MINT, '오래 다니고 싶은<br>회사, <b>근로복지기금</b>', '사내 · 공동 근로복지기금 설립'],
+  'rnd-center': [GREEN, '우리 회사도<br><b>기업부설연구소</b>', '연구소 · 연구개발전담부서 설립부터 관리까지', doc('business/stories/cert-rnd.webp')],
+  'iso-certification': [AMBER, '거래 · 입찰 · 수출<br><b>ISO 인증</b>', '품질 · 환경 · 안전보건', shot('business/stories/cert-iso-3.webp', 700, 120, 470, 8, -4)],
+  'mainbiz-certification': [RED, '경영혁신형<br><b>메인비즈</b>', '정책자금 · 지원사업 가점 요소', doc('business/stories/cert-mainbiz.webp')],
+  'innobiz-certification': [BLUE, '기술혁신형<br><b>이노비즈</b>', '정책자금 · 지원사업 우대 요소'],
+  'growth-roadmap-package': [AMBER, '자금 · 인증 · AX<br><b>순서대로 한 번에</b>', '성장 로드맵 풀패키지'],
+  'provisional-payment': [WINE, '쌓인 <b>가지급금</b><br>계획 있게 정리', '세무사 등 전문가와 함께'],
+  'retained-earnings': [WINE, '회사에 쌓인 돈<br><b>이익잉여금</b> 정리', '배당 · 급여 · 퇴직금 조합'],
+  'business-succession': [WINE, '자녀에게 물려줄<br>회사, <b>가업승계</b>', '2027년 7월부터 요건이 바뀝니다'],
+  'spouse-stock-retirement': [WINE, '배우자 증여를<br>활용한 <b>이익소각</b>', '2027년부터 세금 방식이 바뀝니다'],
+}
+for (const [slug, [look, head, sub, art]] of Object.entries(products)) cards[`p-${slug}`] = { look, size: art ? 92 : 124, head, sub, art: art ?? '' }
 
 const only = process.argv.slice(2)
 const names = Object.keys(cards).filter((n) => !only.length || only.includes(n))

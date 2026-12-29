@@ -105,7 +105,7 @@ export default function AxIndustryShowcaseV2({
             <AxBusinessExpansion industryName={industry.displayName} inBox />
             <div className="mt-5 grid gap-3 border-t border-amber-400/20 pt-5 lg:grid-cols-2">
               {industry.ideas.map((idea) => (
-                <AxBusinessIdeaCard key={idea.no} idea={idea} industryName={industry.displayName} industrySlug={industry.slug} showDetailLink={showIdeaDetailLink} />
+                <AxBusinessIdeaCard key={idea.no} idea={idea} showDetailLink={showIdeaDetailLink} />
               ))}
             </div>
           </div>
