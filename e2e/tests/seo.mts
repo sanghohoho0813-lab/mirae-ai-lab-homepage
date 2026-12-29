@@ -53,6 +53,11 @@ try {
   const cssText = css && existsSync(join(out, css)) ? readFileSync(join(out, css), 'utf8') : ''
   const files = [...cssText.matchAll(/url\(\.\/([^)]+)\)/g)].map((m) => join(out, dirname(css), m[1]))
   ok('글꼴: 바깥 CDN 없이 우리 사이트에서 · 나눠진 파일이 모두 있고 하나가 200KB 이하', !html.includes('jsdelivr') && files.length > 50 && files.every((f) => existsSync(f) && statSync(f).size < 200_000), `${css} ${files.length}`)
+  // 사이트에 쓰인 글자만 담은 글꼴(scripts/make-site-fonts.py) — 글이 바뀌어 빠진 글자가 많아지면 다시 만들어야 가볍다
+  const font = JSON.parse(readFileSync(join(REPO, 'src/data/siteFonts.json'), 'utf8')) as { files: Record<string, string>; hangul: string }
+  const mainCss = readFileSync(join(out, shell.match(/href="(\/assets\/index-[^"]+\.css)"/)?.[1] ?? 'none'), 'utf8')
+  ok('글꼴: 사이트 글꼴 4개가 있고(하나 100KB 이하) 화면 모양 파일이 그것을 가리킴', Object.keys(font.files).length === 4 && Object.values(font.files).every((f) => mainCss.includes(f) && existsSync(join(out, f)) && statSync(join(out, f)).size < 100_000))
+  ok('글꼴: 묶음판은 화면을 막지 않고 나중에 받음 · 구글 글꼴 서버를 쓰지 않음', /dynamic-subset\.css" media="print"/.test(shell) && !/googleapis|gstatic/.test(shell))
   ok('빈 껍데기(app.html): 본문 없음', shell.includes('<div id="root"></div>'))
   const lost = readFileSync(join(out, '404.html'), 'utf8')
   ok('없는 주소(404.html): 검색에 올리지 않음 · 앱은 뜸', lost.includes('content="noindex"') && lost.includes('찾을 수 없어요') && read(lost).scripts === 1)
@@ -64,6 +69,7 @@ try {
   const missed = routes.filter((r) => !drawn.has(r) && !/^\/(business-services|ax-industries)\/:slug$/.test(r) && !known.some((k) => k.test(r.replace(/:\w+/g, 'x'))))
   ok('모든 화면 주소가 서버 규칙에 있음', routes.length > 35 && missed.length === 0 && conf.rewrites.every((r) => r.destination === '/app.html'), `${routes.length} ${missed.join(' ')}`)
   const all = PREVIEW_METAS
+  const letters = new Set<string>()
   const sitemap = readFileSync(join(REPO, 'public/sitemap.xml'), 'utf8')
   for (const m of all) {
     const f = join(out, m.path, 'index.html')
@@ -80,6 +86,9 @@ try {
     // 본문: 자바스크립트 없이도 읽힌다
     const body = un(page.slice(page.indexOf('<div id="root"')).replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ')
     ok(`${m.path}: 본문이 HTML 에 있음(제목 1개)`, page.includes(`data-page="${m.path}"`) && (page.match(/<h1[\s>]/g) ?? []).length === 1 && body.length > 250 && !body.includes('불러오는 중'), `${body.length}자`)
+    for (const c of body) if (c >= '가' && c <= '힣') letters.add(c)
+    const [face] = [...page.matchAll(/rel="preload" as="font"[^>]*href="([^"]+)"/g)].map((x) => x[1])
+    ok(`${m.path}: 첫 글꼴 파일을 미리 받음`, face === font.files[page.includes('Noto_Sans_KR') ? 'noto-a' : 'pretendard-a'], face)
     const preload = [...page.matchAll(/rel="modulepreload" crossorigin href="([^"]+)"/g)].map((x) => x[1])
     ok(`${m.path}: 미리 받는 파일이 실제로 있음`, preload.length > 0 && preload.every((x) => existsSync(join(out, x))))
     // 구조화 데이터: 읽히는 JSON · 홈은 회사 정보, 나머지는 현재 위치 · 질문은 화면에 있는 그대로
@@ -90,6 +99,8 @@ try {
     const bad = (m.title + m.desc + (m.alt ?? '') + body + JSON.stringify(ld)).match(BANNED)
     ok(`${m.path}: 금지 표현 없음(본문까지)`, !bad, bad ? body.slice(Math.max(0, body.indexOf(bad[0]) - 40), body.indexOf(bad[0]) + 40) : '')
   }
+  const lack = [...letters].filter((c) => !font.hangul.includes(c))
+  ok('글꼴: 화면에 쓰인 한글이 사이트 글꼴에 거의 다 있음(빠진 글자 15개 이하) — 많아지면 python3 scripts/make-site-fonts.py', letters.size > 500 && lack.length <= 15, lack.join(''))
   const given = all.map((m) => m.image).filter(Boolean)
   ok('그림이 서로 다르고, 업종 15 · 주요 8장이 모두 있음', given.length === 23 && new Set(given).size === 23, String(given.length))
   // 인증 · 확인은 기관 심사 사항 — '보장하나요?'에 '네'로 답하지 않는다

@@ -3,11 +3,12 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { execSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { PREVIEW_METAS } from './src/data/previewMetas'
 import { NOT_FOUND_META } from './src/data/routeMeta'
+import siteFonts from './src/data/siteFonts.json'
 
 // 빌드 메타데이터(배포 커밋 확인용) — HTML dataset 에 주입
 function git(cmd: string, fallback: string): string {
@@ -55,11 +56,15 @@ function routeHtml(): Plugin {
     async closeBundle() {
       const out = resolve(config.root, config.build.outDir)
       const base = readFileSync(join(out, 'index.html'), 'utf8')
-      writeFileSync(join(out, 'app.html'), base)
-      const lost = swap(base, /<title>[^<]*<\/title>/, `<title>${esc(NOT_FOUND_META.title)}</title>\n    <meta name="robots" content="noindex" />`)
+      // 가장 많이 쓰는 글자가 든 글꼴 파일은 HTML 을 읽자마자 받는다 — 기본 글꼴이 잠깐 보였다 바뀌는 시간을 줄인다
+      const font = (name: 'pretendard-a' | 'noto-a') => `<link rel="preload" as="font" type="font/woff2" crossorigin href="${siteFonts.files[name]}">`
+      const shell = swap(base, /<\/head>/, `  ${font('pretendard-a')}\n  </head>`)
+      writeFileSync(join(out, 'app.html'), shell)
+      const lost = swap(shell, /<title>[^<]*<\/title>/, `<title>${esc(NOT_FOUND_META.title)}</title>\n    <meta name="robots" content="noindex" />`)
       writeFileSync(join(out, '404.html'), lost)
 
-      const ssr = resolve(config.root, 'node_modules/.cache/prerender')
+      // 여러 빌드가 나란히 돌아도(테스트) 서로의 파일을 덮어쓰지 않게 결과 폴더마다 따로 둔다
+      const ssr = resolve(config.root, 'node_modules/.cache/prerender', createHash('sha256').update(out).digest('hex').slice(0, 8))
       await build({
         root: config.root,
         configFile: false,
@@ -92,6 +97,7 @@ function routeHtml(): Plugin {
         if (!chunk) throw new Error(`routeHtml: ${path} 의 화면 코드(${page})를 찾지 못했습니다`)
         const head = [
           `<link rel="canonical" href="${url}" />`,
+          font(html.includes('Noto_Sans_KR') ? 'noto-a' : 'pretendard-a'),
           ...chunk.css.map((f) => `<link rel="stylesheet" crossorigin href="/${f}">`),
           // 이 화면의 코드를 첫 코드와 나란히 받는다(순서대로 받으면 그만큼 늦게 눌린다)
           ...[chunk.file, ...chunk.imports].filter((f) => !base.includes(`/${f}"`)).map((f) => `<link rel="modulepreload" crossorigin href="/${f}">`),
@@ -104,6 +110,7 @@ function routeHtml(): Plugin {
         mkdirSync(dirname(file), { recursive: true })
         writeFileSync(file, h)
       }
+      rmSync(ssr, { recursive: true, force: true })
     },
   }
 }

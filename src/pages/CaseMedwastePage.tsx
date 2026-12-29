@@ -28,7 +28,7 @@ import {
 import { AX_START_PATH } from '../lib/businessRoutes'
 import { usePageMeta } from '../lib/pageMeta'
 import { CASE_MEDWASTE_META } from '../data/routeMeta'
-import { useNotoSansKr } from '../lib/notoFont'
+import { NOTO_FONT } from '../lib/notoFont'
 
 // 브랜드 색(index.css @theme 와 같은 값)
 const LINE = 'border-[#E7E1D8]'
@@ -325,7 +325,7 @@ function TermHint({ children, tone, term = 'newborn', small = false }: { childre
             onPointerEnter={() => window.clearTimeout(timer.current)}
             onPointerLeave={(e) => e.pointerType === 'mouse' && hideSoon()}
             style={{ left: pos.left, top: fit ?? pos.top, width: pos.w }}
-            className={`fixed z-[60] max-h-[min(78vh,520px)] overflow-y-auto overscroll-contain rounded-xl bg-white px-4 py-3.5 text-left text-[#343B44] shadow-[0_12px_32px_rgba(11,14,18,0.28)] ring-1 ring-[#E7E1D8] [font-family:'Noto_Sans_KR','Apple_SD_Gothic_Neo','Malgun_Gothic',sans-serif] [word-break:keep-all] ${pos.above && fit === null ? '-translate-y-full' : ''}`}
+            className={`fixed z-[60] max-h-[min(78vh,520px)] overflow-y-auto overscroll-contain rounded-xl bg-white px-4 py-3.5 text-left text-[#343B44] shadow-[0_12px_32px_rgba(11,14,18,0.28)] ring-1 ring-[#E7E1D8] ${NOTO_FONT} [word-break:keep-all] ${pos.above && fit === null ? '-translate-y-full' : ''}`}
           >
             <div className="flex items-center gap-2">
               <p className="text-[0.98rem] font-extrabold text-[#171B20]">{def.title}</p>
@@ -428,7 +428,7 @@ function FormViewer({ doc, page, onClose }: { doc: DocKey; page: number; onClose
   }, [])
   const sheetH = Math.max(240, h - 28)
   return (
-    <div role="dialog" aria-modal="true" aria-label={`${D.title} 미리 보기`} data-case-form-view={doc} className="fixed inset-0 z-50 flex flex-col bg-[#0B0E12] text-white [font-family:'Noto_Sans_KR','Apple_SD_Gothic_Neo','Malgun_Gothic',sans-serif]">
+    <div role="dialog" aria-modal="true" aria-label={`${D.title} 미리 보기`} data-case-form-view={doc} className={`fixed inset-0 z-50 flex flex-col bg-[#0B0E12] text-white ${NOTO_FONT}`}>
       <div className="flex shrink-0 items-center gap-3 border-b border-white/10 px-4 py-2.5 pt-[max(0.625rem,env(safe-area-inset-top))]">
         <p className="min-w-0 flex-1 break-keep text-[0.92rem] font-bold leading-snug text-slate-200">
           {D.title} <span className="font-normal text-slate-400">· {D.sub} · 스크롤하면 넘어가요</span>
@@ -607,10 +607,9 @@ export default function CaseMedwastePage() {
     return () => window.removeEventListener('popstate', onPop)
   }, [])
   // 노토산스 — lib/notoFont.ts(서비스 선택 · 고객사별로 자세히와 같은 글꼴)
-  useNotoSansKr()
 
   return (
-    <div data-case-page className="min-h-screen bg-[#F7F4EF] text-[#171B20] [font-family:'Noto_Sans_KR','Apple_SD_Gothic_Neo','Malgun_Gothic',sans-serif] [word-break:keep-all]">
+    <div data-case-page className={`min-h-screen bg-[#F7F4EF] text-[#171B20] ${NOTO_FONT} [word-break:keep-all]`}>
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0B0E12]/95 backdrop-blur">
         <div className="mx-auto flex max-w-[860px] items-center justify-between gap-3 px-4 py-3">
           <Link to={back} className="flex items-center gap-1.5 text-[1.05rem] font-bold text-slate-300 transition-colors hover:text-white">

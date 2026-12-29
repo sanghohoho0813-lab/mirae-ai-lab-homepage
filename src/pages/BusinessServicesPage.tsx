@@ -36,7 +36,7 @@ import { ConsultEase, HeroVoice } from '../components/business/HeroConsult'
 import ConsultModal from '../components/ConsultModal'
 import { CONSULT_TOPIC_GROUPS } from '../lib/consultApi'
 import { useHashScroll } from '../lib/businessPageScroll'
-import { NOTO_FONT, useNotoSansKr } from '../lib/notoFont'
+import { NOTO_FONT } from '../lib/notoFont'
 
 
 // "AX = 대기업" 이라는 인상을 먼저 걷어내는 자리.
@@ -192,7 +192,6 @@ export default function BusinessServicesPage() {
   // 고객사별 자세히 보기에서 '← 고객사 이야기로' 누르면 #stories 로 돌아온다
   useHashScroll()
   // 글꼴: 노토산스(뉴본펭귄 사례 페이지와 같게 — 대표님 방향 2026-12-06)
-  useNotoSansKr()
   const consult = useConsult()
 
   return (

@@ -12,14 +12,13 @@ import StoryCard from '../components/business/StoryCard'
 import { BUSINESS_CHOOSER_PATH, CLIENT_STORIES_PATH } from '../lib/businessRoutes'
 import { usePageMeta } from '../lib/pageMeta'
 import { STORIES_META } from '../data/routeMeta'
-import { NOTO_FONT, useNotoSansKr } from '../lib/notoFont'
+import { NOTO_FONT } from '../lib/notoFont'
 
 const BACK = `${BUSINESS_CHOOSER_PATH}#stories`
 
 export default function ClientStoriesPage() {
   usePageMeta(STORIES_META.title, STORIES_META.desc, CLIENT_STORIES_PATH)
   // 글꼴: 노토산스(서비스 선택 · 뉴본펭귄 사례와 같게)
-  useNotoSansKr()
   return (
     <div data-noto className={`relative flex min-h-dvh flex-col bg-[#F7F4EF] text-[#171B20] antialiased [word-break:keep-all] ${NOTO_FONT}`}>
       <header className="sticky top-0 z-30 border-b border-black/[0.06] bg-[#FBFAF7]/90 backdrop-blur-xl">

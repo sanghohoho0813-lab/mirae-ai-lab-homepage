@@ -1,8 +1,9 @@
 @import 'tailwindcss';
+@import './site-fonts.css';
 
 @theme {
   --font-sans: 'Pretendard Variable', Pretendard, ui-sans-serif, system-ui, -apple-system,
-    'Segoe UI', Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+    'Segoe UI', Roboto, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   /* 고급 톤 — 먹색 · 아이보리 · 샴페인 골드(AX 소개 영상과 같은 색) */
   --color-ink: #0B0E12;
   --color-ink-2: #171B20;

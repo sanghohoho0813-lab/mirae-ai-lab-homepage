@@ -425,7 +425,7 @@ for (const W of [390, 1280]) {
   const { ctx, p, errs } = await newPage(b, W, W < 768 ? 844 : 900)
   await go(p, '/business-services')
   ok('첫 화면 제목: 컨설팅에서 멈추지 않고, 본업을 넓힐 새 사업을 만들어 (AX · 플랫폼 등) 회사를 성장시켜 드립니다', (await text(p, 'h1')).replace(/\s+/g, ' ').trim() === '컨설팅에서 멈추지 않고, 본업을 넓힐 새 사업을 만들어 (AX · 플랫폼 등) 회사를 성장시켜 드립니다')
-  ok('글꼴: 노토산스(Noto Sans KR)', (await p.evaluate(() => getComputedStyle(document.querySelector('h1')).fontFamily)).startsWith('"Noto Sans KR"') && !!(await p.$('link#font-noto-sans-kr')))
+  ok('글꼴: 노토산스(Noto Sans KR)', (await p.evaluate(() => getComputedStyle(document.querySelector('h1')).fontFamily)).startsWith('"Noto Sans KR"') && (await p.evaluate(() => [...document.fonts].some((f) => /Noto Sans KR/.test(f.family) && f.status === 'loaded'))))
   const h1Lines = await p.evaluate(() => { const h = document.querySelector('h1'); const f = h.querySelector('[data-hero-form]'); const d = f.style.display; f.style.display = 'none'; const n = Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight)); f.style.display = d; return n })
   ok('첫 화면 제목은 딱 세 줄(가운데 줄이 넘어가지 않음 · 작은 (AX · 플랫폼 등) 제외)', h1Lines === 3, String(h1Lines))
   ok('유튜브 구간: \'영상으로 더 자세히\' 제목 없음', !(await text(p, '[data-youtube]')).includes('영상으로 더 자세히'))
